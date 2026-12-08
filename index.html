@@ -499,7 +499,7 @@ function renderStage(){
   let svg=`<svg viewBox="0 0 100 ${L.H}" aria-hidden="true">`;
   L.rings.forEach(r=>svg+=`<path d="M${50-r} ${L.cy} A${r} ${r} 0 0 1 ${50+r} ${L.cy}" fill="none" stroke="#2a4b5b" stroke-width=".25" stroke-dasharray="1 1"/>`);
   svg+=`<rect x="45" y="${L.cy-1.6}" width="10" height="4" rx="1" fill="#ff6b4a" opacity=".9"/><text x="50" y="${L.cy+1.3}" font-size="2.2" text-anchor="middle" fill="#1b0a05" font-weight="700">指揮</text></svg>`;
-  const cd=conductorOf(band);
+  const cd0=conductorOf(band),cd=cd0&&cd0.id===heroInfo().tid?null:cd0;
   st.innerHTML=svg+(cd?`<div class="seat" style="left:50%;top:${(L.cy-4.5)/L.H*100}%;pointer-events:none"><span class="av" style="border-color:#ff6b4a;width:54px;height:54px">${tAvatar(cd,48)}</span><span class="nm">${esc(cd.name)}</span></div>`:'')+L.out.map(({s,x,y})=>{const v=rec[s.id],c=v?ST[v][1]:'#2b4756';
     const px=s.pos&&isFinite(s.pos.x)?s.pos.x:x,py=s.pos&&isFinite(s.pos.y)?s.pos.y*100:y/L.H*100;
     return `<button class="seat ${pick===s.id?'picked':''}" data-sid="${esc(s.id)}" data-x="${px}" data-y="${py}" style="left:${px}%;top:${py}%" aria-label="${esc(s.name)} ${esc((SK[s.section]||{}).n||'')} ${v?ST[v][0]:'未點'}"><span class="av" style="border-color:${c}">${avatar(s,40)}</span><span class="nm">${esc(s.name)}</span>${v?`<span class="tag" style="background:${c}">${ST[v][0]}</span>`:''}</button>`}).join('');
@@ -854,7 +854,7 @@ function rehearsalImgEnts(I){
   for(let r=0;r<3;r++){const arr=rows[r],n=arr.length,k=Math.ceil(n/2),[Lp,Rp]=I.rows[r];
     arr.forEach((s,i)=>{const p=i<k?along(Lp,(i+.5)/k):along(Rp,(i-k+.5)/(n-k));spots.push([s,p])})}
   rows[3].forEach((s,i)=>{const p=i<I.pc.length?I.pc[i]:along([[560,362],[750,366]],(i+.5)/rows[3].length);spots.push([s,p])});
-  const cd=conductorOf(band),[px,py]=I.pod;
+  const cd0=conductorOf(band),cd=cd0&&cd0.id===heroInfo().tid?null:cd0,[px,py]=I.pod;
   out.push({fi:px/C,fj:py/C,block:[],act:()=>cd&&teacherCard(cd),html:cd?`<g transform="translate(${px-36},${py-74})">${tAvatar(cd,72)}</g>${tag(px,py-80,cd.name,'#ffd166',12)}`:tag(px,py-40,'指揮台','#ffb39f',13)});
   spots.forEach(([s,[x,y]])=>{const v=rec[s.id],sec=SK[s.section]||SEC[8],dx=px-x,dy=py-y,dl=Math.hypot(dx,dy)||1,sx=x+dx/dl*20,sy=y+dy/dl*12;
     out.push({fi:x/C,fj:y/C,sid:s.id,block:[[Math.floor(x/C),Math.floor(y/C)]],act:()=>openRoll(s.id),
@@ -933,7 +933,7 @@ function rehearsalEnts(){
   const seats=L.out.map(({s,x,y})=>{const px=s.pos&&isFinite(s.pos.x)?s.pos.x:x,py=s.pos&&isFinite(s.pos.y)?s.pos.y*100:y/L.H*100;return{s,r:raw(px,py)}});
   const mi=Math.min(0,...seats.map(o=>o.r[0])),mj=Math.min(0,...seats.map(o=>o.r[1]));
   const oi=3.2-mi,oj=3.2-mj,W=Math.ceil(oi+4),H=Math.ceil(oj+4),ci=oi+.9,cj=oj+.9;
-  const cd=conductorOf(band);
+  const cd0=conductorOf(band),cd=cd0&&cd0.id===heroInfo().tid?null:cd0;
   {const[x,y]=iso(ci,cj);out.push({fi:ci,fj:cj,block:[[Math.floor(ci),Math.floor(cj)]],act:()=>cd&&teacherCard(cd),
     html:box(ci-.6,cj-.6,1.2,1.2,14,'#ff8a5c','#9c3a22','#c24b2e')+(cd?`<g transform="translate(${x-28},${y-68})">${tAvatar(cd,56)}</g>${tag(x,y-74,cd.name,'#ffd166',12)}`:tag(x,y-26,'指揮台','#ffb39f',12))})}
   seats.forEach(({s,r})=>{
