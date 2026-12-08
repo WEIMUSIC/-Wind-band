@@ -352,7 +352,7 @@ td select,td input{min-height:38px;padding:4px 8px}
     <h3>教官名冊（老師角色）</h3>
     <form class="form" id="tForm" style="margin:0 0 12px">
       <input name="name" placeholder="老師姓名，例如：王老師" required>
-      <select name="role" aria-label="身分"><option value="cap">艦長</option><option value="cond">總指揮</option><option value="dir">團指導老師</option><option value="sec">分部老師</option></select>
+      <select name="role" aria-label="身分"><option value="cap">艦長</option><option value="cond">總指揮</option><option value="dir">團指導老師</option><option value="sec">分部老師</option><option value="care">課托老師</option></select>
       <select name="section" aria-label="分部">${''}</select>
       <span style="display:flex;gap:10px;align-items:center">負責 <label><input type="checkbox" name="b" value="A" style="min-height:0"> A</label><label><input type="checkbox" name="b" value="B" style="min-height:0"> B</label><label><input type="checkbox" name="b" value="C" style="min-height:0"> C</label></span>
       <input name="pw" type="password" minlength="4" required placeholder="登入密碼（至少 4 碼）" autocomplete="new-password" style="flex:1 1 160px"><button class="btn pri">新增老師</button>
@@ -417,7 +417,7 @@ const LOOK_OPTS=[['hs','髮型',['短髮','旁分','長髮','馬尾','捲髮','�
 function lookOf(t){const h=hsh(t.id+t.name),d={hs:h%2,hc:[0,1,2,3,5][(h>>3)%5],sk:(h%4)+0,ey:0,gl:(h>>6)%3===0?1:0,br:0,ac:0,ch:0,hat:1};return{...d,...(t.look||{})}}
 function tAvatar(t,sz,isBack){const back=isBack;
   if(t.img)return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><image href="/_blob/${encodeURIComponent(back&&t.imgBack?t.imgBack:t.img)}" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMax meet"/></svg>`;
-  const L=lookOf(t),cap=t.role==='cap',cond=t.role==='cond',dir=t.role==='dir',c=cap?'#ff6b4a':cond?'#ffd166':dir?'#5cc6f2':(SK[t.section]||SEC[8]).c;
+  const L=lookOf(t),cap=t.role==='cap',cond=t.role==='cond',dir=t.role==='dir',c=cap?'#ff6b4a':cond?'#ffd166':dir?'#5cc6f2':t.role==='care'?'#ff8fb1':(SK[t.section]||SEC[8]).c;
   const skin=SKINS[L.sk]||SKINS[1],hair=HAIRS[L.hc]||HAIRS[0],hat=+L.hat===1;
   if(back){let hb='';
     if(L.hs==2)hb=`<path d="M18 30 Q17 16 32 16 Q47 16 46 30 L47 48 Q32 52 17 48Z" fill="${hair}"/>`;
@@ -457,10 +457,10 @@ function tAvatar(t,sz,isBack){const back=isBack;
   const condExtra=cond?`<path d="M26 47 L32 50 L38 47 L38 53 L32 50 L26 53Z" fill="${c}"/><line x1="49" y1="58" x2="61" y2="38" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="49" cy="58" r="2.6" fill="${c}"/>`:`<path d="M29 47 L32 52 L35 47Z" fill="${c}"/>`;
   return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true">${bk}<path d="M10 64 Q10 44 32 44 Q54 44 54 64Z" fill="#e4edf2"/><path d="M10 64 Q10 46 22 45 L32 58 L42 45 Q54 46 54 64Z" fill="${cap?'#173445':'#2a4b5b'}"/><rect x="10" y="48" width="10" height="4" rx="2" fill="${c}"/><rect x="44" y="48" width="10" height="4" rx="2" fill="${c}"/>${condExtra}<circle cx="32" cy="31" r="13" fill="${skin}"/>${beard}${front}${blush}${eyes}${gls}<path d="M28 38.6 q4 3 8 0" stroke="#7a3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>${ac}${hatSvg}</svg>`;
 }
-const roleName=t=>t.role==='cap'?'艦長':t.role==='cond'?'總指揮':t.role==='dir'?((t.bands||[]).join('、')||'')+' 團指導老師':((SK[t.section]||{}).n||'')+'分部老師';
+const roleName=t=>t.role==='care'?((t.bands||[]).length?(t.bands||[]).join('、')+' 團':'')+'課托老師':t.role==='cap'?'艦長':t.role==='cond'?'總指揮':t.role==='dir'?((t.bands||[]).join('、')||'')+' 團指導老師':((SK[t.section]||{}).n||'')+'分部老師';
 const conductorOf=b=>teachers.find(t=>t.role==='dir'&&(t.bands||[]).includes(b))||teachers.find(t=>t.role==='cond')||teachers.find(t=>t.role==='cap');
 const coachesOf=(s,ts)=>(ts||teachers).filter(t=>(t.role==='dir'&&(t.bands||[]).includes(s.band))||t.role==='sec'&&t.section===s.section&&(!(t.bands||[]).length||(t.bands||[]).includes(s.band)));
-const RO={cap:0,cond:1,dir:2,sec:3};
+const RO={cap:0,cond:1,dir:2,sec:3,care:4};
 function crewCard(ts){return ts.map(t=>`<div class="tcard">${tAvatar(t,72)}<b>${esc(t.name)}</b><span>${esc(roleName(t))}${t.role!=='dir'&&(t.bands||[]).length?' · '+esc(t.bands.join('、'))+' 團':''}</span></div>`).join('')}
 
 /* ---- bridge ---- */
@@ -616,7 +616,7 @@ function reportHTML(b){
 }
 /* ---- energy stamps (C band) ---- */
 const STAMP_BANDS=['C'],FRAG='能量碎片',CRYS='能量晶石',DRINK_AT=30;
-const FRAG_REASONS=['7:45 就位','作業完成','演奏正確'];
+const FRAG_REASONS=['7:45 就位','作業完成','演奏正確','分部課表現優秀','樂器考試通過','吹得特別好'];
 const gemSvg=(c,sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M12 2 L20 9 L12 22 L4 9Z" fill="${c}"/><path d="M12 2 L20 9 L12 11 L4 9Z" fill="#fff" opacity=".45"/><path d="M12 11 L12 22" stroke="#fff" stroke-opacity=".3"/></svg>`;
 const shardSvg=sz=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M7 4 L15 2 L19 12 L11 21 L5 13Z" fill="#9fe4ff"/><path d="M7 4 L15 2 L13 10Z" fill="#fff" opacity=".55"/></svg>`;
 function stampStats(s,attDocs,list){
@@ -625,6 +625,22 @@ function stampStats(s,attDocs,list){
   const frag=mine.filter(x=>x.kind==='frag').length,crysM=mine.filter(x=>x.kind==='crys').length,drinks=mine.filter(x=>x.kind==='drink').length;
   const earned=Math.floor(on/5)+Math.floor(frag/10)+crysM;
   return{on,onR:on%5,frag,fragR:frag%10,earned,crys:earned-drinks*DRINK_AT,drinks,list:mine.slice().sort((a,b)=>b.ts-a.ts)}}
+let ensBad=new Set();
+function openEnsemble(){
+  if(!can('roll')){toast('合奏課結算由指揮或指導老師操作');return}
+  const list=students.filter(s=>s.band===band).sort((a,b)=>SECI(a.section)-SECI(b.section)||(a.chair||99)-(b.chair||99)),rec=(att[band+'_'+date]||{}).s||{};
+  const got=new Set(stamps.filter(x=>x.band===band&&x.reason==='合奏課表現'&&x.date===date).map(x=>x.sid));
+  const elig=list.filter(s=>!['A','E'].includes(rec[s.id])&&!got.has(s.id));
+  showPanel(`<h2 style="font-size:26px">合奏課結算・${esc(band)} 團</h2><p class="who" style="margin:6px 0 4px">${esc(date)}・沒被標「秩序不佳」的同學，每人得 1 個${FRAG}。缺席、請假和已經結算過的同學不會重複發。</p>
+    <p class="who" style="margin:0 0 10px">點同學可以切換「秩序不佳」。</p>
+    <div style="display:grid;gap:4px">${list.map(s=>{const st=rec[s.id],skip=['A','E'].includes(st)||got.has(s.id),bad=ensBad.has(s.id);
+      return `<button class="li" data-ens="${esc(s.id)}" ${skip?'disabled':''} style="${skip?'opacity:.45':''}${bad?';background:#3a1d14':''}">${avatar(s,32)}<span>${esc(s.name.replace('（示範）',''))}</span><span class="s">${got.has(s.id)?'已結算':st==='A'?'缺席':st==='E'?'請假':bad?'<b style="color:#ff8a5c">秩序不佳</b>':'✓ ＋1'}</span></button>`}).join('')}</div>
+    <button class="btn pri" id="ensGo" style="width:100%;margin-top:14px" ${elig.length?'':'disabled'}>發放給 ${elig.filter(s=>!ensBad.has(s.id)).length} 位同學</button>`,
+    el=>{el.querySelectorAll('[data-ens]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.ens;ensBad.has(id)?ensBad.delete(id):ensBad.add(id);const top=$('#drawer').scrollTop;openEnsemble();$('#drawer').scrollTop=top}));
+      $('#ensGo').addEventListener('click',async()=>{const go=elig.filter(s=>!ensBad.has(s.id));$('#ensGo').disabled=true;let n=0;
+        for(const s of go){try{await addStamp(s.id,'frag','合奏課表現',date);n++}catch(_){}}
+        ensBad=new Set();closeDrawer();toast(`合奏課結算完成：${n} 位同學各得 1 個${FRAG}`)})});
+}
 function addStamp(sid,kind,reason,d){if(!db||!canEdit)return Promise.reject();const s=students.find(x=>x.id===sid);
   return db.doc('stamps/'+rid(10)).set({sid,band:s?s.band:'',kind,reason:reason||'',date:d||today(),by:(heroInfo().name||'老師'),ts:Date.now()})}
 function stampCard(s,attDocs,list,ed){
@@ -818,9 +834,10 @@ function heroInfo(){if(heroId==='parent'&&parentInfo)return{name:`${parentInfo.b
 const heroValid=()=>!!((heroId==='parent'&&parentInfo)||teachers.find(x=>x.id===heroId&&authed.has(x.id))||VISITORS.find(x=>x.id===heroId));
 function ident(){if(heroId==='parent'&&parentInfo)return{role:'parent',bands:[parentInfo.band],p:parentInfo};const t=teachers.find(x=>x.id===heroId&&authed.has(x.id));if(t)return{role:t.role,bands:(t.bands||[]).length?t.bands:null,section:t.section||null,t};
   if(canEdit&&heroId!=='parent'&&!VISITORS.find(v=>v.id===heroId)&&!teachers.some(x=>x.role==='cap'))return{role:'cap'};return{role:'visitor'}}
-function allowBands(){const d=ident();if(d.role==='visitor')return[];if(d.role==='parent')return d.bands;if(d.role==='dir'||d.role==='sec')return d.bands||BANDS;return BANDS}
+function allowBands(){const d=ident();if(d.role==='visitor')return[];if(d.role==='parent')return d.bands;if(d.role==='dir'||d.role==='sec'||d.role==='care')return d.bands||BANDS;return BANDS}
 function can(k){const r=ident().role;
   if(k==='roll')return canEdit&&['cap','cond','dir'].includes(r);
+  if(k==='care')return canEdit&&r==='care';
   if(k==='practice')return r!=='visitor'&&r!=='parent';
   if(k==='crew')return canEdit&&(r==='cap'||(!teachers.some(t=>t.role==='cap')&&r!=='visitor'&&r!=='parent'));
   if(k==='staff')return canEdit&&r!=='visitor'&&r!=='parent';
@@ -858,7 +875,7 @@ const inPoly=(x,y,pts)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i
 const S=(fi,fj)=>G.img?[fi*G.img.C,fj*G.img.C]:iso(fi,fj);
 function imgFeats(n){
   if(n==='hub')return[
-   {t:'練團室',c:'#ff6b4a',hit:[585,115,720,290],at:[650,300],lab:[652,108],lock:!can('roll'),act:()=>can('roll')?chooseBand(true):toast(canEdit&&ident().role==='sec'?'練團室由指揮與指導老師點名，分部老師請到聲部艙':'練團室僅限指揮與指導老師使用')},
+   {t:'練團室',c:'#ff6b4a',hit:[585,115,720,290],at:[650,300],lab:[652,108],lock:!(can('roll')||can('care')),act:()=>(can('roll')||can('care'))?chooseBand(true):toast(canEdit&&ident().role==='sec'?'練團室由指揮與指導老師點名，分部老師請到聲部艙':'練團室僅限指揮與指導老師使用')},
    {t:'檔案室',c:'#5cc6f2',hit:[140,215,265,375],at:[225,405],lab:[200,205],act:()=>enter('archive')},
    {t:'聲部艙・暫停開放',c:'#8be07a',hit:[820,235,915,385],at:[870,405],lab:[868,225],lock:true,act:()=>toast('聲部艙暫時關閉，整修完成後開放')},
    {t:'訓練中心・建造中',c:'#ffd166',hit:[1025,330,1120,465],at:[1065,500],lab:[1072,322],lock:true,act:()=>toast('訓練中心正在建造中，敬請期待')},
@@ -935,7 +952,7 @@ function buildImgScene(n,d){
 function featTile(f){if(Array.isArray(f.at)&&G.img)return[Math.floor(f.at[0]/G.img.C),Math.floor(f.at[1]/G.img.C)];const k=f.at+Math.floor((f.span||1)/2);return f.w==='j'?[k,0]:[0,k]}
 function sceneDef(n){
   if(n==='hub')return{title:'艦橋大廳',sub:'點艙門進入各艙室，點老師可以打招呼',W:16,H:10,fl:['#1d3b4b','#1a3644'],
-    feats:[{w:'j',at:3,t:'練團室',kind:'door',c:'#ff6b4a',lock:!can('roll'),act:()=>can('roll')?chooseBand(true):toast(canEdit&&ident().role==='sec'?'練團室由指揮與指導老師點名，分部老師請到聲部艙':'練團室僅限指揮與指導老師使用')},
+    feats:[{w:'j',at:3,t:'練團室',kind:'door',c:'#ff6b4a',lock:!(can('roll')||can('care')),act:()=>(can('roll')||can('care'))?chooseBand(true):toast(canEdit&&ident().role==='sec'?'練團室由指揮與指導老師點名，分部老師請到聲部艙':'練團室僅限指揮與指導老師使用')},
       {w:'j',at:8,t:'檔案室',kind:'door',c:'#5cc6f2',act:()=>enter('archive')},
       {w:'j',at:13,t:'聲部艙',kind:'door',c:'#8be07a',lock:!can('practice'),act:()=>can('practice')?enter('practice'):toast('聲部艙僅限老師進入')},
       {w:'i',at:2,span:2,t:'公告欄',kind:'board',c:'#ffd166',act:()=>{location.hash='#board'}},
@@ -1063,11 +1080,13 @@ function placeMe(force){
 function hud(){
   const d=G.def,inR=G.sc==='rehearsal';
   let extra='';
-  if(inR){const list=students.filter(s=>s.band===band),rec=(att[band+'_'+date]||{}).s||{},n=list.filter(s=>rec[s.id]).length;
-    extra=`<span class="chip num" style="background:rgba(7,19,27,.85)">${esc(date)}・已點 ${n}/${list.length}</span><a class="btn sm pri" href="#rehearsal">快速點名</a>`}
+  if(inR&&can('care')){const list=students.filter(s=>s.band===band),n=list.filter(s=>stamps.some(x=>x.sid===s.id&&x.reason==='作業完成'&&x.date===date)).length;extra=`<span class="chip num" style="background:rgba(7,19,27,.85)">${esc(date)}・作業完成 ${n}/${list.length}</span>`}
+  else if(inR){const list=students.filter(s=>s.band===band),rec=(att[band+'_'+date]||{}).s||{},n=list.filter(s=>rec[s.id]).length;
+    extra=`<span class="chip num" style="background:rgba(7,19,27,.85)">${esc(date)}・已點 ${n}/${list.length}</span><a class="btn sm pri" href="#rehearsal">快速點名</a>`+(STAMP_BANDS.includes(band)?(()=>{const done=stamps.some(x=>x.band===band&&x.reason==='合奏課表現'&&x.date===date),thu=new Date().getDay()===4;return `<button class="btn sm ${!done&&thu?'pri':''}" id="ensBtn">${done?'✓ 合奏課已結算':'合奏課結算'}</button>`})():'')}
   if(G.sc==='archive')extra=ident().role==='visitor'?'':(can('staff')?'<a class="btn sm" href="#archive">航行日誌</a>':'')+'<a class="btn sm" href="#journal">生活日誌</a>';
   $('#hud').innerHTML=`<div class="room"><b>${esc(d.title)}</b><span>${esc(d.sub)}</span></div>${extra}<button class="btn sm" id="heroBtn" style="display:flex;align-items:center;gap:6px" title="換角色">${heroInfo().sprite(26)}${esc(identLabel())}・換角色</button>${heroInfo().tid&&canEdit?'<button class="btn sm" id="myLook">捏臉</button>':''}`;
   $('#heroBtn').addEventListener('click',openPick);
+  const eb=$('#ensBtn');if(eb)eb.addEventListener('click',openEnsemble);
   const mb=$('#myLook');if(mb)mb.addEventListener('click',()=>openLook(heroInfo().tid));
 }
 
@@ -1145,17 +1164,17 @@ function teacherCard(t){
 function openRoll(sid){
   const s=students.find(x=>x.id===sid);if(!s)return;const sec=SK[s.section]||SEC[8],cur=((att[band+'_'+date]||{}).s||{})[sid]||'',t=statsFor(s,att);
   showPanel(`<div style="display:flex;gap:14px;align-items:center">${avatar(s,84)}<div><h2 style="font-size:28px">${esc(s.name)}</h2><p style="margin:6px 0 0"><span class="pill" style="background:${sec.c};color:#07131b">${sec.n}</span> <span class="pill" style="background:var(--panel2)">${esc(s.band)} 團</span></p></div></div>
-  <p class="who" style="margin:16px 0 8px">${esc(date)} 點名${canEdit?'':'（僅老師可修改）'}</p>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.entries(ST).map(([k,[n,c]])=>`<button class="btn" data-st="${k}" style="min-height:56px;font-size:18px;${cur===k?`background:${c};border-color:${c};color:#07131b`:`border-color:${c}`}">${n}</button>`).join('')}</div>
-  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" data-st="">清除</button><span class="who" style="align-self:center;margin-left:auto">出席率 ${t.rate==null?'—':t.rate+'%'}</span></div>
+  <p class="who" style="margin:16px 0 8px">${esc(date)} ${can('care')?'課後作業檢查':'點名'+(canEdit?'':'（僅老師可修改）')}</p>
+  <div style="display:${can('roll')?'grid':'none'};grid-template-columns:1fr 1fr;gap:8px">${Object.entries(ST).map(([k,[n,c]])=>`<button class="btn" data-st="${k}" style="min-height:56px;font-size:18px;${cur===k?`background:${c};border-color:${c};color:#07131b`:`border-color:${c}`}">${n}</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:8px">${can('roll')?'<button class="btn sm" data-st="">清除</button>':''}<span class="who" style="align-self:center;margin-left:auto">出席率 ${t.rate==null?'—':t.rate+'%'}</span></div>
   ${STAMP_BANDS.includes(s.band)?(()=>{const st=stampStats(s,att),seated=stamps.some(x=>x.sid===sid&&x.kind==='frag'&&x.reason==='7:45 就位'&&x.date===date);
     return `<div class="card" style="margin-top:14px;padding:12px 14px;background:var(--panel2)"><div class="who" style="margin-bottom:6px">晨練能量・出席＝7:40 前準時到</div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px"><span>準時 <b class="num">${st.onR}</b>/5</span><span>${shardSvg(15)} <b class="num">${st.fragR}</b>/10</span><span>${gemSvg('#d59cff',15)} <b class="num">${st.crys}</b>/${DRINK_AT}</span></div>
-      ${can('roll')?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm ${seated?'pri':''}" id="rkSeat">${seated?'✓ 7:45 已就位':'7:45 就位 ＋1 碎片'}</button><button class="btn sm" data-fr="作業完成">作業完成 ＋1</button><button class="btn sm" data-fr="演奏正確">演奏正確 ＋1</button></div>`:''}</div>`})():''}
+      ${can('roll')?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm ${seated?'pri':''}" id="rkSeat">${seated?'✓ 7:45 已就位':'7:45 就位 ＋1 碎片'}</button>${['作業完成','演奏正確','樂器考試通過','吹得特別好'].map(r=>`<button class="btn sm" data-fr="${r}">${r} ＋1</button>`).join('')}</div>`:can('care')?`<div style="margin-top:10px">${stamps.some(x=>x.sid===sid&&x.reason==='作業完成'&&x.date===date)?'<span class="pill" style="background:#5fe0a0;color:#07131b">✓ 今天已記作業完成</span>':'<button class="btn pri" data-fr="作業完成">作業完成 ＋1 能量碎片</button>'}</div>`:''}</div>`})():''}
   <p style="margin-top:16px"><button class="btn" id="toArch">打開學習日誌</button></p>`,
   el=>{const sb=el.querySelector('#rkSeat');if(sb)sb.addEventListener('click',()=>{const ex=stamps.find(x=>x.sid===sid&&x.kind==='frag'&&x.reason==='7:45 就位'&&x.date===date);
       (ex?db.doc('stamps/'+ex.id).delete():addStamp(sid,'frag','7:45 就位',date)).then(()=>{toast(ex?'已取消就位':`${s.name} 7:45 就位，獲得 1 個${FRAG}`);setTimeout(()=>openRoll(sid),250)},()=>toast('沒有存到'))});
-    el.querySelectorAll('[data-fr]').forEach(b=>b.addEventListener('click',()=>addStamp(sid,'frag',b.dataset.fr,date).then(()=>{toast(`${s.name} 獲得 1 個${FRAG}（${b.dataset.fr}）`);setTimeout(()=>openRoll(sid),250)},()=>toast('沒有存到'))));el.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{if(!can('roll'))return;const map={...((att[band+'_'+date]||{}).s||{})},v=b.dataset.st;if(v)map[sid]=v;else delete map[sid];saveAtt(map);closeDrawer();toast(`${s.name}：${v?ST[v][0]:'已清除'}`)}));
+    el.querySelectorAll('[data-fr]').forEach(b=>b.addEventListener('click',()=>!(can('roll')||can('care'))?null:addStamp(sid,'frag',b.dataset.fr,date).then(()=>{toast(`${s.name} 獲得 1 個${FRAG}（${b.dataset.fr}）`);setTimeout(()=>openRoll(sid),250)},()=>toast('沒有存到'))));el.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{if(!can('roll'))return;const map={...((att[band+'_'+date]||{}).s||{})},v=b.dataset.st;if(v)map[sid]=v;else delete map[sid];saveAtt(map);closeDrawer();toast(`${s.name}：${v?ST[v][0]:'已清除'}`)}));
     $('#toArch').addEventListener('click',()=>{curSid=sid;archBand=s.band;closeDrawer();location.hash='#archive'})});
 }
 let boothDate=today();
@@ -1165,11 +1184,12 @@ function openBooth(sec){
   const me=ident(),own=me.role!=='sec'||me.section===sec.k;
   const co=teachers.filter(t=>t.role==='sec'&&t.section===sec.k);
   const rollOK=own&&can('staff');
-  const rows=allowBands().map(b=>{const l=students.filter(s=>s.band===b&&s.section===sec.k).sort((a,c)=>(a.chair||99)-(c.chair||99));const rec=(att[b+'_'+boothDate]||{}).s||{};return l.length?`<div class="grp" style="padding-left:0">${b} 團・${l.length} 人</div>`+l.map(s=>{const t=statsFor(s,att),cur=rec[s.id]||'';return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line)"><button class="li" data-sid="${esc(s.id)}" style="flex:1 1 150px;width:auto">${avatar(s,32)}<span>${esc(s.name)}</span><span class="s num">${t.rate==null?'—':t.rate+'%'}</span></button>${rollOK?`<span style="display:flex;gap:4px">${Object.entries(ST).map(([k,[n,c]])=>`<button class="btn sm" data-roll="${esc(s.id)}" data-b="${b}" data-v="${k}" aria-pressed="${cur===k}" style="min-width:42px;padding:0 8px;${cur===k?`background:${c};border-color:${c};color:#07131b`:''}" aria-label="${n}">${({P:'出',L:'遲',E:'假',A:'缺'})[k]}</button>`).join('')}</span>`:''}</div>`}).join(''):''}).join('');
+  const rows=allowBands().map(b=>{const l=students.filter(s=>s.band===b&&s.section===sec.k).sort((a,c)=>(a.chair||99)-(c.chair||99));const rec=(att[b+'_'+boothDate]||{}).s||{};return l.length?`<div class="grp" style="padding-left:0">${b} 團・${l.length} 人</div>`+l.map(s=>{const t=statsFor(s,att),cur=rec[s.id]||'';return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line)"><button class="li" data-sid="${esc(s.id)}" style="flex:1 1 150px;width:auto">${avatar(s,32)}<span>${esc(s.name)}</span><span class="s num">${t.rate==null?'—':t.rate+'%'}</span></button>${rollOK&&STAMP_BANDS.includes(b)?(()=>{const got=stamps.some(x=>x.sid===s.id&&x.reason==='分部課表現優秀'&&x.date===boothDate);return `<button class="btn sm" data-exc="${esc(s.id)}" ${got?'disabled':''} style="${got?'background:#5fe0a0;color:#07131b':''}">${got?'✓ 優秀':'優秀 ＋1'}</button>`})():''}${rollOK?`<span style="display:flex;gap:4px">${Object.entries(ST).map(([k,[n,c]])=>`<button class="btn sm" data-roll="${esc(s.id)}" data-b="${b}" data-v="${k}" aria-pressed="${cur===k}" style="min-width:42px;padding:0 8px;${cur===k?`background:${c};border-color:${c};color:#07131b`:''}" aria-label="${n}">${({P:'出',L:'遲',E:'假',A:'缺'})[k]}</button>`).join('')}</span>`:''}</div>`}).join(''):''}).join('');
   showPanel(`<h2 style="font-size:28px;color:${sec.c}">${sec.n}分艙</h2>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">${co.map(t=>`<span style="display:inline-flex;align-items:center;gap:6px">${tAvatar(t,44)}<span><b>${esc(t.name)}</b><br><span class="who">${esc(roleName(t))}</span></span></span>`).join('')||'<span class="who">尚未設定分部老師</span>'}</div>
   ${rollOK?`<label class="toggle" style="margin-bottom:8px">分部點名日期 <input type="date" id="bDate" value="${esc(boothDate)}" style="min-height:36px"></label><p class="who" style="margin:0 0 6px">出＝出席・遲＝遲到・假＝請假・缺＝缺席，再點一次可取消。</p>`:''}${!own?`<p class="who">這是${sec.n}的分艙，名單由${sec.n}老師管理。</p>`:can('staff')?rows||'<p class="who">這個聲部還沒有船員</p>':'<p class="who">學生名單僅老師可見</p>'}`,
   el=>{el.querySelectorAll('[data-sid]').forEach(b=>b.addEventListener('click',()=>{curSid=b.dataset.sid;const s=students.find(x=>x.id===curSid);if(s)archBand=s.band;closeDrawer();location.hash='#archive'}));
+    el.querySelectorAll('[data-exc]').forEach(b=>b.addEventListener('click',()=>addStamp(b.dataset.exc,'frag','分部課表現優秀',boothDate).then(()=>{toast(`獲得 1 個${FRAG}（分部課表現優秀）`);setTimeout(()=>openBooth(sec),250)},()=>toast('沒有存到'))));
     el.querySelectorAll('[data-roll]').forEach(b=>b.addEventListener('click',()=>{const cur=((att[b.dataset.b+'_'+boothDate]||{}).s||{})[b.dataset.roll];setAtt(b.dataset.b,boothDate,b.dataset.roll,cur===b.dataset.v?'':b.dataset.v);openBooth(sec)}));
     const bd=el.querySelector('#bDate');if(bd)bd.addEventListener('change',()=>{boothDate=bd.value||today();openBooth(sec)})});
 }
