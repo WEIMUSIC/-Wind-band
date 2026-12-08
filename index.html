@@ -390,7 +390,7 @@ const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;retu
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 let db=null,user=null,canEdit=false,canNote=false;
-let students=[],att={},notes=[],teachers=[],posts=[],honors=[],journals=[];let jBand='A';
+let students=[],att={},notes=[],teachers=[],posts=[],honors=[],journals=[],stamps=[];let jBand='A';
 let seatMode=false,pick=null,drag=null;
 let band='A',date=today(),roll=false,archBand='A',curSid=null,parentData=null;
 let wq=Promise.resolve();
@@ -614,7 +614,36 @@ function reportHTML(b){
   return `<div class="card"><h3>${esc(b)} 團・分部老師最新評語</h3>${ns.map(n=>{const s=by[n.sid],x=SK[s.section]||SEC[8];return `<button class="li" data-rsid="${esc(s.id)}" style="align-items:flex-start;padding:10px 8px;border-top:1px solid var(--line);border-radius:0">${avatar(s,36)}<span style="flex:1"><b>${esc(s.name)}</b> <span class="pill" style="background:${x.c};color:#07131b;font-size:12px;padding:1px 8px">${x.n}</span><br><span class="who">${esc(n.by||'老師')}・${fmt(n.ts)}</span><br><span style="white-space:pre-wrap">${esc(n.text)}</span></span></button>`}).join('')||'<p class="who" style="margin:0">還沒有評語。分部老師在學生日誌寫下的評語會集中出現在這裡。</p>'}</div>
   <div class="card" style="margin-top:16px"><h3>各聲部曲目進度</h3>${prog||'<p class="who" style="margin:0">這一團還沒有船員</p>'}<div class="legend" style="margin-top:10px">${[3,2,1].map(k=>`<span><span class="dot" style="background:${PROG[k][1]};display:inline-block;margin-right:5px"></span>${PROG[k][0]}</span>`).join('')}</div></div>`;
 }
-function profileHTML(s,attDocs,ns,ed,ts){
+/* ---- energy stamps (C band) ---- */
+const STAMP_BANDS=['C'],FRAG='能量碎片',CRYS='能量晶石',DRINK_AT=30;
+const FRAG_REASONS=['7:45 就位','作業完成','演奏正確'];
+const gemSvg=(c,sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M12 2 L20 9 L12 22 L4 9Z" fill="${c}"/><path d="M12 2 L20 9 L12 11 L4 9Z" fill="#fff" opacity=".45"/><path d="M12 11 L12 22" stroke="#fff" stroke-opacity=".3"/></svg>`;
+const shardSvg=sz=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M7 4 L15 2 L19 12 L11 21 L5 13Z" fill="#9fe4ff"/><path d="M7 4 L15 2 L13 10Z" fill="#fff" opacity=".55"/></svg>`;
+function stampStats(s,attDocs,list){
+  const mine=(list||stamps).filter(x=>x.sid===s.id);let on=0;
+  Object.values(attDocs||{}).forEach(d=>{if(d.band===s.band&&(d.s||{})[s.id]==='P')on++});
+  const frag=mine.filter(x=>x.kind==='frag').length,crysM=mine.filter(x=>x.kind==='crys').length,drinks=mine.filter(x=>x.kind==='drink').length;
+  const earned=Math.floor(on/5)+Math.floor(frag/10)+crysM;
+  return{on,onR:on%5,frag,fragR:frag%10,earned,crys:earned-drinks*DRINK_AT,drinks,list:mine.slice().sort((a,b)=>b.ts-a.ts)}}
+function addStamp(sid,kind,reason,d){if(!db||!canEdit)return Promise.reject();const s=students.find(x=>x.id===sid);
+  return db.doc('stamps/'+rid(10)).set({sid,band:s?s.band:'',kind,reason:reason||'',date:d||today(),by:(heroInfo().name||'老師'),ts:Date.now()})}
+function stampCard(s,attDocs,list,ed){
+  if(!STAMP_BANDS.includes(s.band))return'';const t=stampStats(s,attDocs,list),fmt=d=>(d||'').replace(/-/g,'.').slice(5);
+  const bar=(n,m,c)=>`<span class="bar" style="margin:4px 0 0"><i style="width:${n/m*100}%;background:${c}"></i></span>`;
+  return `<div class="card" style="margin-top:16px;border-color:#3a6a80;background:linear-gradient(160deg,#10283a,#0f212c)"><h3>能量收集（晨練獎勵）</h3>
+    <div class="grid2" style="margin-top:0;grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div><div class="who">準時到（7:40 前）</div><b class="num" style="font-size:26px">${t.onR}</b><span class="who"> / 5 → 1 ${CRYS}</span>${bar(t.onR,5,'#5fe0a0')}</div>
+      <div><div class="who">${shardSvg(16)} ${FRAG}</div><b class="num" style="font-size:26px">${t.fragR}</b><span class="who"> / 10 → 1 ${CRYS}</span>${bar(t.fragR,10,'#9fe4ff')}</div>
+      <div><div class="who">${gemSvg('#d59cff',16)} ${CRYS}</div><b class="num" style="font-size:26px">${t.crys}</b><span class="who"> / ${DRINK_AT} → 一杯飲料</span>${bar(Math.min(t.crys,DRINK_AT),DRINK_AT,'#d59cff')}</div>
+    </div>
+    ${t.crys>=DRINK_AT?`<p style="margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#3a2a17;border:1px solid #ffd166;color:#ffe9a8">🥤 已集滿 ${DRINK_AT} 個${CRYS}，可以兌換一杯飲料！${ed&&canEdit?` <button class="btn sm pri" data-act="drink" style="margin-left:8px">登記已兌換</button>`:''}</p>`:''}
+    ${t.drinks?`<p class="who" style="margin:8px 0 0">已兌換飲料 ${t.drinks} 杯</p>`:''}
+    <div class="who" style="margin-top:12px">最近紀錄</div>
+    ${t.list.slice(0,8).map(x=>`<div class="row" style="padding:6px 0">${x.kind==='frag'?shardSvg(18):x.kind==='crys'?gemSvg('#d59cff',18):'🥤'}<span style="flex:1 1 140px">${esc(x.kind==='drink'?'兌換一杯飲料（−'+DRINK_AT+' '+CRYS+'）':x.reason||'')}</span><span class="who num">${esc(fmt(x.date))}</span>${ed&&canEdit?`<button class="btn sm" data-act="sdel" data-id="${esc(x.id)}" style="min-height:28px">刪除</button>`:''}</div>`).join('')||'<p class="who" style="margin:4px 0 0">還沒有紀錄</p>'}
+    ${ed&&canEdit?`<div class="form" style="margin-top:10px">${FRAG_REASONS.map(r=>`<button class="btn sm" data-act="frag" data-r="${esc(r)}">＋${FRAG}・${esc(r)}</button>`).join('')}<input id="fragOther" placeholder="其他原因" style="flex:1 1 120px;min-height:36px"><button class="btn sm" data-act="fragx">頒發</button></div>`:''}
+  </div>`;
+}
+function profileHTML(s,attDocs,ns,ed,ts,st){
   const co=coachesOf(s,ts);
   const sec=SK[s.section]||SEC[8],t=statsFor(s,attDocs),c=t.c,tot=t.tot||1;
   const prog=s.progress||[],vids=s.videos||[];
@@ -636,13 +665,17 @@ function profileHTML(s,attDocs,ns,ed,ts){
     <div class="card"><h3>錄音與影片</h3>
       ${vids.map((v,i)=>`<div class="row"><a href="${/^https:\/\//.test(v.url)?esc(v.url):'#'}" target="_blank" rel="noopener" style="color:#9fe4ff;flex:1 1 160px">${esc(v.title||v.url)}</a>${ed&&canEdit?`<button class="btn sm" data-act="vdel" data-i="${i}">刪除</button>`:''}</div>`).join('')||'<p class="who" style="margin:0">尚未加入連結</p>'}
       ${ed&&canEdit?`<form class="form" data-form="vid"><input name="title" placeholder="標題，例如：期中個別測驗" required><input name="url" type="url" placeholder="https://（雲端硬碟或 YouTube 連結）" required pattern="https://.*"><button class="btn">加入</button></form>`:''}</div>
-  </div>`;
+  </div>${stampCard(s,attDocs,st,ed)}`;
 }
 async function upd(s,patch){if(!db)return;wq=wq.then(()=>db.doc('students/'+s.id).update(patch)).catch(()=>toast('沒有存到，請再試一次'))}
 $('#profile').addEventListener('click',e=>{
   const rs=e.target.closest('[data-rsid]');if(rs){curSid=rs.dataset.rsid;renderArchive();return}
   const rp=e.target.closest('[data-act=report]');if(rp){curSid=null;renderArchive();return}
   const b=e.target.closest('[data-act]');if(!b)return;const s=students.find(x=>x.id===curSid);if(!s)return;const a=b.dataset.act;
+  if(a==='frag'){addStamp(s.id,'frag',b.dataset.r).then(()=>toast(`${s.name} 獲得 1 個${FRAG}`),()=>toast('沒有存到'));return}
+  if(a==='fragx'){const v=($('#fragOther').value||'').trim();if(!v){toast('請輸入原因');return}addStamp(s.id,'frag',v).then(()=>toast(`${s.name} 獲得 1 個${FRAG}`),()=>toast('沒有存到'));return}
+  if(a==='drink'){addStamp(s.id,'drink','兌換飲料').then(()=>toast('已登記兌換一杯飲料'),()=>toast('沒有存到'));return}
+  if(a==='sdel'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='確定？';return}db&&db.doc('stamps/'+b.dataset.id).delete().catch(()=>toast('刪除失敗'));return}
   if(a==='copy'){navigator.clipboard.writeText(b.dataset.v).then(()=>toast('已複製查詢碼'),()=>toast('請手動選取複製'))}
   if(a==='pdel'){const p=[...(s.progress||[])];p.splice(+b.dataset.i,1);upd(s,{progress:p})}
   if(a==='vdel'){const v=[...(s.videos||[])];v.splice(+b.dataset.i,1);upd(s,{videos:v})}
@@ -672,10 +705,11 @@ async function showParentProfile(code){
     const [aq,nq,tq]=await Promise.all([db.collection('att').where('band','==',s.band).get(),db.collection('notes').where('sid','==',s.id).get(),db.collection('teachers').get().catch(()=>({docs:[]}))]);
     const ts=tq.docs.map(d=>({id:d.id,...d.data()}));
     const ad={};aq.docs.forEach(d=>ad[d.id]=d.data());
-    parentData={s,ad,ns:nq.docs.map(d=>({id:d.id,...d.data()}))};
+    let pst=[];try{const sq=await db.collection('stamps').where('sid','==',s.id).get();pst=sq.docs.map(d=>({id:d.id,...d.data()}))}catch(_){}
+    parentData={s,ad,ns:nq.docs.map(d=>({id:d.id,...d.data()})),st:pst};
     $('#portalBox').classList.add('hide');
     parentShown=code;
-    $('#parentProfile').innerHTML=(ident().role==='parent'?'':`<p><button class="btn sm" id="pBack">換一組查詢碼</button></p>`)+profileHTML(s,ad,parentData.ns,false,ts);
+    $('#parentProfile').innerHTML=(ident().role==='parent'?'':`<p><button class="btn sm" id="pBack">換一組查詢碼</button></p>`)+profileHTML(s,ad,parentData.ns,false,ts,parentData.st);
     const pb=$('#pBack');if(pb)pb.addEventListener('click',()=>{parentData=null;parentShown=null;$('#parentProfile').innerHTML='';$('#portalBox').classList.remove('hide');$('#codeIn').value=''});
   }catch(_){$('#codeMsg').textContent='查詢失敗，請稍後再試'}
 }
@@ -864,6 +898,7 @@ function rehearsalImgEnts(I){
       html:`<ellipse cx="${x}" cy="${y+2}" rx="15" ry="6" fill="#000" opacity=".35"/><path d="M${x-13} ${y-12} h26 v10 h-26z" fill="#1d2a33" stroke="#3a4b57"/><g transform="translate(${x-24},${y-48})">${avatar(s,48)}</g>`+
         `<g pointer-events="none"><line x1="${sx}" y1="${sy+4}" x2="${sx}" y2="${sy-22}" stroke="#c9a24a" stroke-width="2"/><polygon points="${sx-11},${sy-32} ${sx+11},${sy-29} ${sx+11},${sy-20} ${sx-11},${sy-23}" fill="#e4edf2" stroke="${sec.c}" stroke-width="2"/></g>`+
         (v?`<g pointer-events="none"><rect x="${x-18}" y="${y-70}" width="36" height="18" rx="9" fill="${ST[v][1]}"/><text x="${x}" y="${y-57}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#07131b">${ST[v][0]}</text></g>`:`<circle cx="${x}" cy="${y-58}" r="5" fill="#3b5868" stroke="#07131b" pointer-events="none"/>`)+
+        (STAMP_BANDS.includes(s.band)?(()=>{const c=stampStats(s,att).crys;return c?`<g pointer-events="none" transform="translate(${x+17},${y-40})"><path d="M0 -9 L7 -2 L0 9 L-7 -2Z" fill="#d59cff" stroke="#2a1f3d"/><text y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#f0d9ff" stroke="#07131b" stroke-width="3" paint-order="stroke">${c}</text></g>`:''})():'')+
         `<g class="nm2" pointer-events="none"><rect x="${x-34}" y="${y+3}" width="68" height="20" rx="10" fill="rgba(7,19,27,.9)" stroke="${sec.c}"/><text x="${x}" y="${y+17}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#eaf2f6">${esc(s.name.replace('（示範）',''))}</text></g>`})});
   if(!list.length){const[x,y]=[640,470];out.push({fi:x/C,fj:y/C,block:[],html:tag(x,y,`${band} 團還沒有船員，到船員名冊新增`,'#8fa9b7',15)})}
   return out;
@@ -1113,8 +1148,14 @@ function openRoll(sid){
   <p class="who" style="margin:16px 0 8px">${esc(date)} 點名${canEdit?'':'（僅老師可修改）'}</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${Object.entries(ST).map(([k,[n,c]])=>`<button class="btn" data-st="${k}" style="min-height:56px;font-size:18px;${cur===k?`background:${c};border-color:${c};color:#07131b`:`border-color:${c}`}">${n}</button>`).join('')}</div>
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" data-st="">清除</button><span class="who" style="align-self:center;margin-left:auto">出席率 ${t.rate==null?'—':t.rate+'%'}</span></div>
+  ${STAMP_BANDS.includes(s.band)?(()=>{const st=stampStats(s,att),seated=stamps.some(x=>x.sid===sid&&x.kind==='frag'&&x.reason==='7:45 就位'&&x.date===date);
+    return `<div class="card" style="margin-top:14px;padding:12px 14px;background:var(--panel2)"><div class="who" style="margin-bottom:6px">晨練能量・出席＝7:40 前準時到</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px"><span>準時 <b class="num">${st.onR}</b>/5</span><span>${shardSvg(15)} <b class="num">${st.fragR}</b>/10</span><span>${gemSvg('#d59cff',15)} <b class="num">${st.crys}</b>/${DRINK_AT}</span></div>
+      ${can('roll')?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm ${seated?'pri':''}" id="rkSeat">${seated?'✓ 7:45 已就位':'7:45 就位 ＋1 碎片'}</button><button class="btn sm" data-fr="作業完成">作業完成 ＋1</button><button class="btn sm" data-fr="演奏正確">演奏正確 ＋1</button></div>`:''}</div>`})():''}
   <p style="margin-top:16px"><button class="btn" id="toArch">打開學習日誌</button></p>`,
-  el=>{el.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{if(!can('roll'))return;const map={...((att[band+'_'+date]||{}).s||{})},v=b.dataset.st;if(v)map[sid]=v;else delete map[sid];saveAtt(map);closeDrawer();toast(`${s.name}：${v?ST[v][0]:'已清除'}`)}));
+  el=>{const sb=el.querySelector('#rkSeat');if(sb)sb.addEventListener('click',()=>{const ex=stamps.find(x=>x.sid===sid&&x.kind==='frag'&&x.reason==='7:45 就位'&&x.date===date);
+      (ex?db.doc('stamps/'+ex.id).delete():addStamp(sid,'frag','7:45 就位',date)).then(()=>{toast(ex?'已取消就位':`${s.name} 7:45 就位，獲得 1 個${FRAG}`);setTimeout(()=>openRoll(sid),250)},()=>toast('沒有存到'))});
+    el.querySelectorAll('[data-fr]').forEach(b=>b.addEventListener('click',()=>addStamp(sid,'frag',b.dataset.fr,date).then(()=>{toast(`${s.name} 獲得 1 個${FRAG}（${b.dataset.fr}）`);setTimeout(()=>openRoll(sid),250)},()=>toast('沒有存到'))));el.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{if(!can('roll'))return;const map={...((att[band+'_'+date]||{}).s||{})},v=b.dataset.st;if(v)map[sid]=v;else delete map[sid];saveAtt(map);closeDrawer();toast(`${s.name}：${v?ST[v][0]:'已清除'}`)}));
     $('#toArch').addEventListener('click',()=>{curSid=sid;archBand=s.band;closeDrawer();location.hash='#archive'})});
 }
 let boothDate=today();
@@ -1357,6 +1398,7 @@ route();
   let picked=false;const askPick=()=>{if(picked)return;picked=true;if(!introDone){wantPick=true;return}if(!heroValid())openPick()};
   if(db){
     let vf=false;db.collection('teachers').onSnapshot(async q=>{teachers=q.docs.map(d=>({id:d.id,...d.data()}));if(!vf){vf=true;await verifyHero();if(heroId==='parent'&&parentInfo){const r=await findByCode(parentInfo.code);if(r){parentInfo=r;try{localStorage.setItem('wb-parent',JSON.stringify(r))}catch(_){}}else{parentInfo=null;heroId=null}}}render();if(!$('#pickov').classList.contains('hide')&&$('#pwBox').classList.contains('hide'))openPick();askPick()},()=>askPick());
+    db.collection('stamps').onSnapshot(q=>{stamps=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
     db.collection('journals').onSnapshot(q=>{journals=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
     db.collection('honors').onSnapshot(q=>{honors=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
     db.collection('posts').onSnapshot(q=>{posts=q.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
