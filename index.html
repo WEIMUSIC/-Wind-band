@@ -626,7 +626,7 @@ function openDrawer(sid){
   $('#dGo').addEventListener('click',()=>{curSid=s.id;archBand=s.band;closeDrawer()});
   $('#dClose').addEventListener('click',closeDrawer);
 }
-function closeDrawer(){$('#ov').classList.add('hide')}
+function closeDrawer(){$('#ov').classList.add('hide');try{toolsStop()}catch(_){}}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDrawer()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 
@@ -934,7 +934,8 @@ function imgFeats(n){
     return{t:sec.n+(mine?'・你的分艙':''),c:sec.c,hit:[x0,y0,x1,y1],at:[(x0+x1)/2,y1+14],lab:[(x0+x1)/2,y0-4],lock:dim,act:()=>openBooth(sec)}}))}
   if(n==='rehearsal')return[
    {t:'回艦橋',c:'#5cc6f2',hit:[985,230,1060,390],at:[1012,422],lab:[1025,222],act:()=>enter('hub')},
-   {t:`切換 A／B／C・現在 ${band} 團`,c:'#ff6b4a',hit:[770,130,940,335],at:[935,360],lab:[880,122],act:()=>chooseBand(false)}];
+   {t:`切換 A／B／C・現在 ${band} 團`,c:'#ff6b4a',hit:[770,130,940,335],at:[935,360],lab:[880,122],act:()=>chooseBand(false)},
+   {t:'調音器・節拍器',c:'#5fe0a0',hit:[330,210,470,380],at:[430,410],lab:[400,202],act:openTools}];
   if(n==='archive'){const me=ident(),cab=(b,hit,poly,at,lab)=>{const locked=me.role==='visitor'||(me.role==='parent'&&me.p.band!==b),mine=me.role==='parent'&&me.p.band===b;
       return{t:can('staff')?`${b} 團檔案櫃・${students.filter(s=>s.band===b).length} 人`:mine?`${b} 團・你的孩子在這裡`:locked?`${b} 團檔案櫃・上鎖`:`${b} 團檔案櫃`,c:mine?'#ffd166':locked?'#8fa9b7':'#9fe4ff',hit,poly,at,lab,cab:{locked,mine},act:()=>openCabinet(b)}};
     return[
@@ -1143,10 +1144,11 @@ function hud(){
   if(inR&&can('care')){const list=students.filter(s=>s.band===band),n=list.filter(s=>stamps.some(x=>x.sid===s.id&&x.reason==='作業完成'&&x.date===date)).length;extra=`<span class="chip num" style="background:rgba(7,19,27,.85)">${esc(date)}・作業完成 ${n}/${list.length}</span>`}
   else if(inR){const list=students.filter(s=>s.band===band),rec=(att[band+'_'+date]||{}).s||{},n=list.filter(s=>rec[s.id]).length;
     extra=`<span class="chip num" style="background:rgba(7,19,27,.85)">${esc(date)}・已點 ${n}/${list.length}</span><a class="btn sm pri" href="#rehearsal">快速點名</a>`+(STAMP_BANDS.includes(band)?(()=>{const done=stamps.some(x=>x.band===band&&x.reason==='合奏課表現'&&x.date===date),thu=new Date().getDay()===4;return `<button class="btn sm ${!done&&thu?'pri':''}" id="ensBtn">${done?'✓ 合奏課已結算':'合奏課結算'}</button>`})():'')}
+  if(inR)extra+='<button class="btn sm" id="toolBtn">調音器・節拍器</button>';
   if(G.sc==='archive')extra=ident().role==='visitor'?'':(can('staff')?'<a class="btn sm" href="#archive">航行日誌</a>':'')+'<a class="btn sm" href="#journal">生活日誌</a>';
   $('#hud').innerHTML=`<div class="room"><b>${esc(d.title)}</b><span>${esc(d.sub)}</span></div>${extra}<button class="btn sm" id="heroBtn" style="display:flex;align-items:center;gap:6px" title="換角色">${heroInfo().sprite(26)}${esc(identLabel())}・換角色</button>${heroInfo().tid&&canEdit?'<button class="btn sm" id="myLook">捏臉</button>':''}`;
   $('#heroBtn').addEventListener('click',openPick);
-  const eb=$('#ensBtn');if(eb)eb.addEventListener('click',openEnsemble);
+  const eb=$('#ensBtn');if(eb)eb.addEventListener('click',openEnsemble);const tb=$('#toolBtn');if(tb)tb.addEventListener('click',openTools);
   const mb=$('#myLook');if(mb)mb.addEventListener('click',()=>openLook(heroInfo().tid));
 }
 
@@ -1575,7 +1577,7 @@ function trBeatUI(ph,b){if(!tr.run)return;const len=ph==='hold'?tr.hold:tr.rest;
 $('#trGo').addEventListener('click',()=>tr.run?trStop():trStart());
 /* tuner */
 let mic=null,an=null,buf=null,tunRAF=0,hist=[];
-async function micStart(){if(mic)return;try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+async function micStart(){if(mic){if(!tunRAF)tunLoop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const c=ac();mic=c.createMediaStreamSource(st);an=c.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);mic.connect(an);$('#tunMsg').textContent='';tunLoop()}
   catch(_){ $('#tunMsg').textContent='無法使用麥克風：請允許麥克風權限。在 Claude 頁面裡麥克風會被擋住，請到 GitHub 網站版（weimusic.github.io/-Wind-band）使用調音器。'}}
 function detect(b,sr){let rms=0;for(const v of b)rms+=v*v;rms=Math.sqrt(rms/b.length);if(rms<.012)return -1;
@@ -1594,6 +1596,59 @@ function tunLoop(){tunRAF=requestAnimationFrame(tunLoop);if(!an||location.hash!=
   if(tr.run&&mt.phase==='hold'){mt.total++;if(ok)mt.good++;$('#tunScore').textContent=mt.total>20?`穩定度 ${Math.round(mt.good/mt.total*100)}%`:''}}
 
 addEventListener('hashchange',()=>{if(location.hash!=='#train'){if(tr.run)trStop();refStop()}});
+/* ---- rehearsal room tools: tuner + metronome ---- */
+let tk={a4:440,tp:0,bpm:92,beats:4,run:false,raf:0,tap:[],ref:null};
+try{const v=JSON.parse(localStorage.getItem('wb-tools')||'{}');Object.assign(tk,v,{run:false,raf:0,tap:[],ref:null})}catch(_){}
+const tkSave=()=>{try{localStorage.setItem('wb-tools',JSON.stringify({a4:tk.a4,tp:tk.tp,bpm:tk.bpm,beats:tk.beats}))}catch(_){}};
+const NN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const TPS=[[0,'實際音（C 調）'],[-2,'降 B 樂器（豎笛、小號）'],[-9,'降 E 樂器（中音薩克斯風）'],[-7,'F 調樂器（法國號）']];
+function toolsStop(){tk.run=false;clearTimeout(tk.timer);cancelAnimationFrame(tk.raf);tk.raf=0;tkRefStop()}
+function tkRefStop(){if(tk.ref){try{tk.ref.g.gain.setTargetAtTime(0,ac().currentTime,.05);tk.ref.o.stop(ac().currentTime+.2)}catch(_){}tk.ref=null}const b=$('#tkRefs');b&&b.querySelectorAll('button').forEach(x=>x.classList.remove('pri'))}
+function openTools(){
+  showPanel(`<h2 style="font-size:28px;margin-bottom:4px">調音器・節拍器</h2><p class="who" style="margin:0 0 14px">合奏前一起調音，練習時打開節拍器。</p>
+  <div class="card" style="text-align:center;margin-bottom:14px"><h3>調音器</h3>
+    <svg viewBox="0 0 300 160" width="100%" style="max-width:320px" aria-hidden="true"><path d="M30 140 A120 120 0 0 1 270 140" fill="none" stroke="#1c3442" stroke-width="18"/><path d="M118 23 A120 120 0 0 1 182 23" fill="none" stroke="#5fe0a0" stroke-width="18" opacity=".5"/>
+      <text x="30" y="158" font-size="12" fill="#8fa9b7" text-anchor="middle">−50</text><text x="150" y="14" font-size="12" fill="#8fa9b7" text-anchor="middle">0</text><text x="270" y="158" font-size="12" fill="#8fa9b7" text-anchor="middle">+50</text>
+      <line id="tkNeedle" x1="150" y1="140" x2="150" y2="30" stroke="#56707e" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="140" r="9" fill="#c9a24a"/></svg>
+    <div style="display:flex;justify-content:center;align-items:baseline;gap:12px"><b id="tkNote" style="font:900 44px 'Chakra Petch'">—</b><b id="tkCents" class="num" style="font-size:18px;color:var(--dim)">準備中…</b></div>
+    <div id="tkHz" class="who" style="min-height:1.4em"></div>
+    <div class="form" style="justify-content:center;margin-top:8px"><label class="who">顯示 <select id="tkTp">${TPS.map(([v,t])=>`<option value="${v}" ${v===tk.tp?'selected':''}>${t}</option>`).join('')}</select></label>
+      <label class="who">A = <select id="tkA4">${[436,438,439,440,441,442,443,445].map(v=>`<option ${v===tk.a4?'selected':''}>${v}</option>`).join('')}</select> Hz</label></div>
+    <div id="tkRefs" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px"><span class="who" style="align-self:center">參考音</span>${[['B♭',58],['F',53],['A',57],['B♭ 高',70]].map(([t,m])=>`<button class="btn sm" data-ref="${m}">♪ ${t}</button>`).join('')}</div>
+    <p id="tkMsg" class="who" style="margin:8px 0 0;color:#ffc94d"></p></div>
+  <div class="card" style="text-align:center"><h3>節拍器</h3>
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px"><button class="btn sm" data-bpm="-1" aria-label="慢一點">−</button><b class="num" id="tkBpm" style="font-size:48px;min-width:3ch">${tk.bpm}</b><button class="btn sm" data-bpm="1" aria-label="快一點">＋</button><span class="who">BPM</span></div>
+    <input type="range" id="tkBpmIn" min="40" max="208" value="${tk.bpm}" style="width:100%;min-height:0;padding:0;margin:6px 0" aria-label="速度">
+    <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${[60,72,80,92,100,120].map(v=>`<button class="btn sm" data-set="${v}">${v}</button>`).join('')}</div>
+    <div class="form" style="justify-content:center;margin-top:10px"><label class="who">拍號 <select id="tkBeats">${[[1,'無重音'],[2,'2/4'],[3,'3/4'],[4,'4/4'],[6,'6/8']].map(([v,t])=>`<option value="${v}" ${v===tk.beats?'selected':''}>${t}</option>`).join('')}</select></label><button class="btn sm" id="tkTap">點我打拍子測速度</button></div>
+    <div id="tkLights" style="display:flex;gap:10px;justify-content:center;margin:14px 0;min-height:26px"></div>
+    <button class="btn pri" id="tkGo" style="width:100%;min-height:52px;font-size:18px">▶ 開始</button></div>`,el=>{
+    const setB=v=>{tk.bpm=Math.max(40,Math.min(208,Math.round(v)));$('#tkBpm').textContent=tk.bpm;$('#tkBpmIn').value=tk.bpm;tkSave()};
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-bpm],[data-set],[data-ref]');if(!b)return;
+      if(b.dataset.bpm)setB(tk.bpm+ +b.dataset.bpm);if(b.dataset.set)setB(+b.dataset.set);
+      if(b.dataset.ref){const on=b.classList.contains('pri');tkRefStop();if(on)return;const c=ac();c.resume&&c.resume();const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=tk.a4*Math.pow(2,(+b.dataset.ref-69)/12);g.gain.value=0;o.connect(g).connect(c.destination);o.start();g.gain.setTargetAtTime(.18,c.currentTime,.05);tk.ref={o,g};b.classList.add('pri')}});
+    $('#tkBpmIn').addEventListener('input',e=>setB(+e.target.value));
+    $('#tkBeats').addEventListener('change',e=>{tk.beats=+e.target.value;tkSave();tkLights(-1)});
+    $('#tkTp').addEventListener('change',e=>{tk.tp=+e.target.value;tkSave()});
+    $('#tkA4').addEventListener('change',e=>{tk.a4=+e.target.value;tkSave()});
+    $('#tkTap').addEventListener('click',()=>{const t=performance.now();tk.tap=tk.tap.filter(x=>t-x<2500);tk.tap.push(t);if(tk.tap.length>=2){const d=(tk.tap[tk.tap.length-1]-tk.tap[0])/(tk.tap.length-1);setB(60000/d)}});
+    $('#tkGo').addEventListener('click',()=>{if(tk.run){tk.run=false;clearTimeout(tk.timer);$('#tkGo').textContent='▶ 開始';tkLights(-1);return}tkMet()});
+    tkLights(-1);tkMic()});
+}
+function tkLights(b){const el=$('#tkLights');if(!el)return;const n=tk.beats;el.innerHTML=Array.from({length:n},(_,i)=>`<span style="width:24px;height:24px;border-radius:50%;background:${i===b?(i===0&&n>1?'#ff6b4a':'#5fe0a0'):'#1c3442'}"></span>`).join('')}
+function tkMet(){const c=ac();c.resume&&c.resume();tk.run=true;$('#tkGo').textContent='■ 停止';let next=c.currentTime+.1,beat=0;
+  const tick=()=>{if(!tk.run)return;while(next<c.currentTime+.12){const b=beat%tk.beats;click(next,b===0&&tk.beats>1);setTimeout(()=>tk.run&&tkLights(b),Math.max(0,(next-c.currentTime)*1000));beat++;next+=60/tk.bpm}tk.timer=setTimeout(tick,25)};tick()}
+async function tkMic(){
+  if(!mic){try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const c=ac();mic=c.createMediaStreamSource(st);an=c.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);mic.connect(an)}
+    catch(_){const m=$('#tkMsg');if(m)m.textContent='無法使用麥克風：請允許麥克風權限。在 Claude 頁面裡麥克風會被擋住，請到 GitHub 網站版（weimusic.github.io/-Wind-band）使用調音器；節拍器和參考音不受影響。';const c=$('#tkCents');if(c)c.textContent='';return}}
+  const loop=()=>{if(!$('#tkNote')||$('#ov').classList.contains('hide')){tk.raf=0;return}tk.raf=requestAnimationFrame(loop);an.getFloatTimeDomainData(buf);const f=detect(buf,ac().sampleRate);
+    if(f<25||f>2500){$('#tkNote').textContent='—';$('#tkCents').textContent='請吹奏';$('#tkCents').style.color='var(--dim)';$('#tkHz').textContent='';$('#tkNeedle').setAttribute('transform','rotate(0 150 140)');$('#tkNeedle').setAttribute('stroke','#56707e');return}
+    const mf=69+12*Math.log2(f/tk.a4),m=Math.round(mf),cents=(mf-m)*100,ok=Math.abs(cents)<=5,near=Math.abs(cents)<=15,col=ok?'#5fe0a0':near?'#ffc94d':'#ff5a6e',w=m-tk.tp;
+    $('#tkNote').textContent=NN[((w%12)+12)%12];$('#tkCents').textContent=(cents>0?'+':'')+cents.toFixed(0)+' 音分 '+(ok?'準！':cents>0?'偏高・管子拉出來一點':'偏低・管子推進去一點');$('#tkCents').style.color=col;
+    $('#tkHz').textContent=f.toFixed(1)+' Hz'+(tk.tp?`・實際音 ${NN[((m%12)+12)%12]}`:'');
+    $('#tkNeedle').setAttribute('transform',`rotate(${Math.max(-50,Math.min(50,cents))*1.6} 150 140)`);$('#tkNeedle').setAttribute('stroke',col)};
+  if(!tk.raf)loop()}
+
 
 /* ---- intro ---- */
 let introDone=false,wantPick=false;
