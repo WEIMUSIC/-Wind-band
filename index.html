@@ -826,7 +826,7 @@ function imgFeats(n){
   if(n==='hub')return[
    {t:'練團室',c:'#ff6b4a',hit:[585,115,720,290],at:[650,300],lab:[652,108],lock:!can('roll'),act:()=>can('roll')?chooseBand(true):toast(canEdit&&ident().role==='sec'?'練團室由指揮與指導老師點名，分部老師請到聲部艙':'練團室僅限指揮與指導老師使用')},
    {t:'檔案室',c:'#5cc6f2',hit:[140,215,265,375],at:[225,405],lab:[200,205],act:()=>enter('archive')},
-   {t:'聲部艙',c:'#8be07a',hit:[820,235,915,385],at:[870,405],lab:[868,225],lock:!can('practice'),act:()=>can('practice')?enter('practice'):toast('聲部艙僅限老師進入')},
+   {t:'聲部艙・暫停開放',c:'#8be07a',hit:[820,235,915,385],at:[870,405],lab:[868,225],lock:true,act:()=>toast('聲部艙暫時關閉，整修完成後開放')},
    {t:'訓練中心・建造中',c:'#ffd166',hit:[1025,330,1120,465],at:[1065,500],lab:[1072,322],lock:true,act:()=>toast('訓練中心正在建造中，敬請期待')},
    {t:'船員名冊',c:'#5fe0a0',hit:[300,300,400,450],at:[362,472],lab:[345,290],act:()=>can('crew')?(location.hash='#crew'):toast('船員名冊由艦長管理')},
    {t:'公告欄',c:'#ffd166',hit:[320,130,470,295],at:[410,320],lab:[395,122],act:()=>{location.hash='#board'}},
