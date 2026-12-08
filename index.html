@@ -329,6 +329,36 @@ td select,td input{min-height:38px;padding:4px 8px}
 .dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media(max-width:860px){.dash{grid-template-columns:1fr}}
 </style>
+<style>
+.tstrip{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+.tnote{flex:none;min-width:58px;min-height:58px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink)}
+.tnote b{font:700 18px "Chakra Petch"}.tnote span{font-size:12px;color:var(--dim)}
+.tnote.on{background:#ffd166;border-color:#ffd166;color:#07131b}.tnote.on span{color:#3a2a17}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.tgrid{grid-template-columns:1fr}}
+</style>
+<section class="view hide" id="v-train">
+  <a class="btn back" href="#bridge">← 回到戰艦</a>
+  <h2 style="font-size:clamp(28px,3.8vw,40px)">訓練中心・長音訓練</h2>
+  <p class="who" style="margin:4px 0 12px">全團一起吹同一個實際音高的降 B 大調：長笛、上低音號、低音號、長號吹降 B 大調，豎笛、小號吹 C 大調，法國號吹 F 大調，薩克斯風吹 G 大調。</p>
+  <div class="tabs" id="trIns" style="flex-wrap:wrap"></div>
+  <div id="trOpt" style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0"></div>
+  <div class="tstrip" id="trStrip"></div>
+  <div class="tgrid"><div class="tgrid" id="trMain" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card"><h3>節拍器</h3>
+        <div style="display:flex;align-items:center;gap:12px"><b class="num" style="font-size:40px" id="trBpm">60</b><span class="who">BPM</span><input type="range" id="trBpmIn" min="40" max="120" step="2" style="flex:1;min-height:0;padding:0" aria-label="速度"></div>
+        <div class="form" style="margin-top:6px"><label class="who">每音吹 <select id="trHold"><option>4</option><option>6</option><option>8</option></select> 拍</label><label class="who">換氣 <select id="trRest"><option>2</option><option>4</option></select> 拍</label><label class="who" style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="trAuto" style="min-height:0;width:20px;height:20px"> 自動換下一個音</label></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:12px"><b id="trPhase" style="font-size:20px;min-width:9em">準備</b><span id="trBeats" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+        <button class="btn pri" id="trGo" style="width:100%;margin-top:12px;min-height:52px;font-size:18px">▶ 開始長音練習</button></div>
+      <div class="card" style="text-align:center"><h3>音準</h3>
+        <svg viewBox="0 0 300 160" width="100%" style="max-width:340px" aria-hidden="true"><path d="M30 140 A120 120 0 0 1 270 140" fill="none" stroke="#1c3442" stroke-width="18"/><path d="M118 23 A120 120 0 0 1 182 23" fill="none" stroke="#5fe0a0" stroke-width="18" opacity=".5"/>
+          <text x="30" y="158" font-size="12" fill="#8fa9b7" text-anchor="middle">−50</text><text x="150" y="14" font-size="12" fill="#8fa9b7" text-anchor="middle">0</text><text x="270" y="158" font-size="12" fill="#8fa9b7" text-anchor="middle">+50</text>
+          <line id="tunNeedle" x1="150" y1="140" x2="150" y2="30" stroke="#56707e" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="140" r="9" fill="#c9a24a"/></svg>
+        <div style="display:flex;justify-content:center;align-items:baseline;gap:14px"><b id="tunNote" style="font:900 40px 'Chakra Petch'">—</b><b id="tunCents" class="num" style="font-size:18px">按開始後吹奏</b></div>
+        <div id="tunScore" class="who" style="min-height:1.4em"></div><p id="tunMsg" class="who" style="margin:6px 0 0;color:#ffc94d"></p></div>
+    </div></div>
+</section>
 <section class="view hide" id="v-holo">
   <a class="btn back" href="#bridge">← 回到戰艦</a>
   <h2 style="font-size:clamp(28px,3.8vw,40px)">戰艦全息圖</h2>
@@ -896,7 +926,7 @@ function imgFeats(n){
    {t:'練團室',c:'#ff6b4a',hit:[585,115,720,290],at:[650,300],lab:[652,108],lock:!(can('roll')||can('care')),act:()=>(can('roll')||can('care'))?chooseBand(true):toast(canEdit&&ident().role==='sec'?'練團室由指揮與指導老師點名，分部老師請到聲部艙':'練團室僅限指揮與指導老師使用')},
    {t:'檔案室',c:'#5cc6f2',hit:[140,215,265,375],at:[225,405],lab:[200,205],act:()=>enter('archive')},
    {t:'聲部艙・暫停開放',c:'#8be07a',hit:[820,235,915,385],at:[870,405],lab:[868,225],lock:true,act:()=>toast('聲部艙暫時關閉，整修完成後開放')},
-   {t:'訓練中心・建造中',c:'#ffd166',hit:[1025,330,1120,465],at:[1065,500],lab:[1072,322],lock:true,act:()=>toast('訓練中心正在建造中，敬請期待')},
+   {t:'訓練中心',c:'#ffd166',hit:[1025,330,1120,465],at:[1065,500],lab:[1072,322],act:()=>{location.hash='#train'}},
    {t:'船員名冊',c:'#5fe0a0',hit:[300,300,400,450],at:[362,472],lab:[345,290],act:()=>can('crew')?(location.hash='#crew'):toast('船員名冊由艦長管理')},
    {t:'公告欄',c:'#ffd166',hit:[320,130,470,295],at:[410,320],lab:[395,122],act:()=>{location.hash='#board'}},
    {t:'戰艦全息圖',c:'#9fe4ff',hit:[540,300,800,520],at:[600,532],lab:[665,292],act:()=>{location.hash='#holo'}}];
@@ -1448,6 +1478,112 @@ $('#holoBody').addEventListener('submit',e=>{if(e.target.id!=='peForm')return;e.
   const out=ps.map((p,i)=>({name:String(f.get('n'+i)||p.name).trim()||p.name,at:Math.max(1,+f.get('a'+i)||p.at),reward:String(f.get('r'+i)||'').trim()}));
   db.doc('config/voyage_'+holoBand).set({planets:out}).then(()=>{planetEdit=false;toast('星球已更新');renderHolo()},()=>toast('儲存失敗'))});
 
+/* ---- training center: long tones ---- */
+const TR={
+  fl:{n:'長笛',key:'降 B 大調',clef:'g',tr:0,kind:'wood',T:'拇',scale:'Bb4 C5 D5 Eb5 F5 G5 A5 Bb5 C6 D6 Eb6 F6 G6 A6 Bb6',
+    f:[{h:[1,1,0,0,0,0,0],k:['左拇指按 B♭ 拇指鍵','右小指 E♭ 鍵']},{h:[0,1,0,0,0,0,0],k:['右小指 E♭ 鍵']},{h:[1,0,1,1,1,1,1],k:[]},{h:[1,0,1,1,1,1,1],k:['右小指 E♭ 鍵']},{h:[1,1,1,1,1,0,0],k:['右小指 E♭ 鍵']},{h:[1,1,1,1,0,0,0],k:['右小指 E♭ 鍵']},{h:[1,1,1,0,0,0,0],k:['右小指 E♭ 鍵']},{h:[1,1,0,0,0,0,0],k:['左拇指按 B♭ 拇指鍵','右小指 E♭ 鍵']}]},
+  cl:{n:'豎笛',key:'C 大調',clef:'g',tr:-2,kind:'wood',T:'拇',scale:'C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6',
+    f:[{h:[1,1,1,1,0,0,0],k:[]},{h:[1,1,1,0,0,0,0],k:[]},{h:[1,1,0,0,0,0,0],k:[]},{h:[1,0,0,0,0,0,0],k:[]},{h:[0,0,0,0,0,0,0],k:['空音：全部放開']},{h:[0,0,0,0,0,0,0],k:['左食指按 A 鍵']},
+       {h:[1,1,1,1,1,1,1],k:['註冊鍵','小指 B 鍵']},{h:[1,1,1,1,1,1,1],k:['註冊鍵','小指 C 鍵']},{h:[1,1,1,1,1,1,1],k:['註冊鍵']},{h:[1,1,1,1,1,1,0],k:['註冊鍵']},{h:[1,1,1,1,1,0,0],k:['註冊鍵']},{h:[1,1,1,1,0,0,0],k:['註冊鍵']},{h:[1,1,1,0,0,0,0],k:['註冊鍵']},{h:[1,1,0,0,0,0,0],k:['註冊鍵']},{h:[1,0,0,0,0,0,0],k:['註冊鍵']}]},
+  sx:{n:'薩克斯風',key:'G 大調',clef:'g',tr:-9,kind:'wood',T:'八度',scale:'G4 A4 B4 C5 D5 E5 F#5 G5 A5 B5 C6 D6 E6 F#6 G6',
+    f:[{h:[0,1,1,1,0,0,0],k:[]},{h:[0,1,1,0,0,0,0],k:[]},{h:[0,1,0,0,0,0,0],k:[]},{h:[0,0,1,0,0,0,0],k:[]},{h:[1,1,1,1,1,1,1],k:['八度鍵']},{h:[1,1,1,1,1,1,0],k:['八度鍵']},{h:[1,1,1,1,0,1,0],k:['八度鍵']},{h:[1,1,1,1,0,0,0],k:['八度鍵']},{h:[1,1,1,0,0,0,0],k:['八度鍵']},{h:[1,1,0,0,0,0,0],k:['八度鍵']},{h:[1,0,1,0,0,0,0],k:['八度鍵']}]},
+  hn:{n:'法國號',key:'F 大調',clef:'g',tr:-7,kind:'valve',scale:'F4 G4 A4 Bb4 C5 D5 E5 F5 G5 A5 Bb5 C6 D6 E6 F6',
+    f:[[1,0,0],[0,0,0],[1,1,0],[1,0,0],[0,0,0],[1,0,0],[1,1,0],[1,0,0]]},
+  tp:{n:'小號',key:'C 大調',clef:'g',tr:-2,kind:'valve',scale:'C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6',
+    f:[[0,0,0],[1,0,1],[1,1,0],[1,0,0],[0,0,0],[1,1,0],[0,1,0],[0,0,0],[1,0,0],[0,0,0],[1,0,0],[0,0,0],[1,1,0],[0,1,0],[0,0,0]]},
+  tb:{n:'長號',key:'降 B 大調',clef:'f',tr:0,kind:'slide',scale:'Bb2 C3 D3 Eb3 F3 G3 A3 Bb3 C4 D4 Eb4 F4 G4 A4 Bb4',
+    f:[1,6,4,3,1,4,2,1,3,1,3,1,2,2,1]},
+  eu:{n:'上低音號',key:'降 B 大調',clef:'f',tr:0,kind:'valve',scale:'Bb2 C3 D3 Eb3 F3 G3 A3 Bb3 C4 D4 Eb4 F4 G4 A4 Bb4',
+    f:[[0,0,0],[1,0,1],[1,1,0],[1,0,0],[0,0,0],[1,1,0],[0,1,0],[0,0,0],[1,0,0],[0,0,0],[1,0,0],[0,0,0],[1,1,0],[0,1,0],[0,0,0]]},
+  tu:{n:'低音號',key:'降 B 大調',clef:'f',tr:0,kind:'valve',scale:'Bb1 C2 D2 Eb2 F2 G2 A2 Bb2 C3 D3 Eb3 F3 G3 A3 Bb3',
+    f:[[0,0,0],[1,0,1],[1,1,0],[1,0,0],[0,0,0],[1,1,0],[0,1,0],[0,0,0],[1,0,0],[0,0,0],[1,0,0],[0,0,0],[1,1,0],[0,1,0],[0,0,0]]},
+  pc:{n:'打擊',key:'',clef:'',tr:0,kind:'none',scale:'',f:[]}
+};
+const SOL=['Do','Re','Mi','Fa','Sol','La','Si'],LET={C:0,D:2,E:4,F:5,G:7,A:9,B:11},LIDX={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
+const parseN=t=>{const m=t.match(/^([A-G])(b|#)?(\d)$/);return{l:m[1],a:m[2]==='b'?-1:m[2]==='#'?1:0,o:+m[3]}};
+const midiOf=n=>12*(n.o+1)+LET[n.l]+n.a, nameOf=n=>n.l+(n.a<0?'♭':n.a>0?'♯':'')+n.o;
+const hz=m=>440*Math.pow(2,(m-69)/12);
+let tr={ins:'fl',oct:1,dir:'up',bpm:60,hold:4,rest:2,auto:true,i:0,run:false,ref:false};
+try{const v=JSON.parse(localStorage.getItem('wb-train')||'{}');Object.assign(tr,v,{run:false,ref:false,i:0})}catch(_){}
+function trSeq(){const I=TR[tr.ins];if(!I.scale)return[];const all=I.scale.split(' ').map((t,i)=>({...parseN(t),deg:i}));const base=all.slice(0,tr.oct===2?15:8);
+  if(tr.dir==='down')return base.slice().reverse();if(tr.dir==='updown')return base.concat(base.slice(0,-1).reverse());return base}
+function staffSVG(n,clef){
+  const d=n.o*7+LIDX[n.l],ref=clef==='f'?18:30,step=7,bot=92,y=bot-(d-ref)*step,x=150;let lines='';
+  for(let i=0;i<5;i++)lines+=`<line x1="20" x2="260" y1="${bot-i*14}" y2="${bot-i*14}" stroke="#8fa9b7" stroke-width="1.5"/>`;
+  let ledg='';for(let p=bot+14;p<=y+1;p+=14)ledg+=`<line x1="${x-16}" x2="${x+16}" y1="${p}" y2="${p}" stroke="#8fa9b7" stroke-width="1.5"/>`;
+  for(let p=bot-70;p>=y-1;p-=14)ledg+=`<line x1="${x-16}" x2="${x+16}" y1="${p}" y2="${p}" stroke="#8fa9b7" stroke-width="1.5"/>`;
+  const clefT=clef==='f'?`<text x="26" y="${bot-26}" font-size="46" fill="#eaf2f6" font-family="serif">𝄢</text>`:`<text x="24" y="${bot+6}" font-size="66" fill="#eaf2f6" font-family="serif">𝄞</text>`;
+  const acc=n.a?`<text x="${x-30}" y="${y+7}" font-size="26" fill="#ffd166" font-family="serif">${n.a<0?'♭':'♯'}</text>`:'';
+  return `<svg viewBox="0 ${Math.min(0,y-30)} 280 ${Math.max(130,bot+40-Math.min(0,y-30))}" width="100%" style="max-width:300px" aria-label="${nameOf(n)}">${lines}${ledg}${clefT}${acc}<ellipse cx="${x}" cy="${y}" rx="10" ry="7.5" transform="rotate(-20 ${x} ${y})" fill="#ffd166"/><line x1="${x+9}" y1="${y}" x2="${x+9}" y2="${y-44}" stroke="#ffd166" stroke-width="2.2"/></svg>`}
+function fingSVG(I,f){
+  if(f==null)return `<div class="who" style="padding:16px;border:1px dashed var(--line);border-radius:12px">高音區指法請向分部老師確認</div>`;
+  if(I.kind==='valve'){const lab=['1','2','3'];return `<svg viewBox="0 0 240 110" width="240" aria-label="按鍵 ${f.map((v,i)=>v?lab[i]:'').join('')||'不按'}">${f.map((v,i)=>`<rect x="${30+i*65}" y="18" width="50" height="58" rx="12" fill="#0a1a23" stroke="#c9a24a" stroke-width="3"/><circle cx="${55+i*65}" cy="47" r="18" fill="${v?'#ffd166':'#1c3442'}" stroke="#c9a24a" stroke-width="2"/><text x="${55+i*65}" y="98" text-anchor="middle" font-size="14" fill="#8fa9b7">第${lab[i]}鍵</text>`).join('')}</svg><div style="margin-top:4px;font-weight:700">${f.some(v=>v)?'按 '+f.map((v,i)=>v?lab[i]:'').filter(Boolean).join('＋'):'全部放開（空按）'}</div>`}
+  if(I.kind==='slide')return `<svg viewBox="0 0 300 90" width="300" aria-label="第 ${f} 把位"><rect x="20" y="30" width="260" height="10" rx="5" fill="#2a4b5b"/>${[1,2,3,4,5,6,7].map(p=>`<line x1="${20+(p-1)*43}" x2="${20+(p-1)*43}" y1="22" y2="48" stroke="#8fa9b7"/><text x="${20+(p-1)*43}" y="68" text-anchor="middle" font-size="14" fill="${p===f?'#ffd166':'#8fa9b7'}" font-weight="${p===f?900:400}">${p}</text>`).join('')}<rect x="${10+(f-1)*43}" y="18" width="20" height="34" rx="5" fill="#ffd166"/></svg><div style="margin-top:4px;font-weight:700">第 ${f} 把位</div>`;
+  const labels=[I.T,'左1','左2','左3','右1','右2','右3'];
+  return `<svg viewBox="0 0 120 270" width="110" aria-label="指法">${f.h.map((v,i)=>{const y=i===0?20:i<4?40+i*32:60+i*32;const isT=i===0;return `${i===4?`<line x1="20" x2="100" y1="${y-16}" y2="${y-16}" stroke="#56707e" stroke-dasharray="4 4"/>`:''}<circle cx="${isT?34:60}" cy="${y}" r="${isT?10:13}" fill="${v?'#ffd166':'#0a1a23'}" stroke="#c9a24a" stroke-width="2.5"/><text x="${isT?58:86}" y="${y+5}" font-size="12" fill="#8fa9b7">${labels[i]}</text>`}).join('')}</svg>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${f.k.map(k=>`<span class="pill" style="background:#3a2a17;color:#ffe9a8">${esc(k)}</span>`).join('')}</div>`;
+}
+function renderTrain(){
+  const I=TR[tr.ins],seq=trSeq();if(tr.i>=seq.length)tr.i=0;const n=seq[tr.i];
+  try{localStorage.setItem('wb-train',JSON.stringify({ins:tr.ins,oct:tr.oct,dir:tr.dir,bpm:tr.bpm,hold:tr.hold,rest:tr.rest,auto:tr.auto}))}catch(_){}
+  $('#trIns').innerHTML=Object.entries(TR).map(([k,v])=>`<button class="tab ${k===tr.ins?'on':''}" data-ins="${k}" style="min-width:auto;padding:0 12px;font:700 15px 'Noto Sans TC';border-color:${(SK[k]||SEC[8]).c}">${v.n}</button>`).join('');
+  $('#trOpt').innerHTML=`<span class="tabs">${[['up','上行'],['down','下行'],['updown','上行再下行']].map(([k,t])=>`<button class="tab ${tr.dir===k?'on':''}" data-dir="${k}" style="min-width:auto;padding:0 12px;font:700 14px 'Noto Sans TC'">${t}</button>`).join('')}</span>
+    <span class="tabs">${[[1,'一個八度'],[2,'兩個八度']].map(([k,t])=>`<button class="tab ${tr.oct===k?'on':''}" data-oct="${k}" style="min-width:auto;padding:0 12px;font:700 14px 'Noto Sans TC'">${t}</button>`).join('')}</span>`;
+  if(!seq.length){$('#trMain').innerHTML=`<div class="card">打擊沒有固定音高，先用節拍器練習穩定拍子：每拍敲一下，${tr.hold} 拍一組。</div>`;$('#trStrip').innerHTML='';trMeter();return}
+  $('#trStrip').innerHTML=seq.map((x,i)=>`<button class="tnote ${i===tr.i?'on':''}" data-ni="${i}"><b>${nameOf(x).replace(/\d/,'')}</b><span>${SOL[x.deg%7]}</span></button>`).join('');
+  const f=I.f[n.deg],conc=midiOf(n)+I.tr;
+  $('#trMain').innerHTML=`<div class="card" style="text-align:center"><div class="who">${esc(I.n)}・${esc(I.key)}・第 ${tr.i+1}/${seq.length} 音</div>
+      <div style="font:900 64px/1 'Chakra Petch';margin:8px 0">${nameOf(n).replace(/\d/,'')}<span style="font-size:22px;color:var(--dim)"> ${n.o}</span></div><div style="font-size:24px;color:#ffd166;font-weight:900">${SOL[n.deg%7]}</div>
+      ${staffSVG(n,I.clef)}<div class="who">實際音高 ${['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][((conc%12)+12)%12]}${Math.floor(conc/12)-1}・${hz(conc).toFixed(1)} Hz${I.tr?'（移調樂器，譜上看到的是記譜音）':''}</div>
+      <button class="btn sm" id="trRef" style="margin-top:8px">${tr.ref?'■ 停止參考音':'♪ 聽參考音'}</button></div>
+    <div class="card" style="text-align:center"><h3>指法</h3>${fingSVG(I,f)}<p class="who" style="margin:10px 0 0">指法以學校教材與分部老師為準</p></div>`;
+  trMeter();
+}
+function trMeter(){$('#trBpm').textContent=tr.bpm;$('#trBpmIn').value=tr.bpm;$('#trHold').value=tr.hold;$('#trRest').value=tr.rest;$('#trAuto').checked=tr.auto;$('#trGo').textContent=tr.run?'■ 停止':'▶ 開始長音練習'}
+$('#v-train').addEventListener('click',e=>{const b=e.target.closest('[data-ins],[data-dir],[data-oct],[data-ni]');if(!b)return;
+  if(b.dataset.ins){tr.ins=b.dataset.ins;tr.i=0}if(b.dataset.dir){tr.dir=b.dataset.dir;tr.i=0}if(b.dataset.oct){tr.oct=+b.dataset.oct;tr.i=0}if(b.dataset.ni){tr.i=+b.dataset.ni}
+  refStop();renderTrain()});
+$('#trBpmIn').addEventListener('input',e=>{tr.bpm=+e.target.value;$('#trBpm').textContent=tr.bpm});
+$('#trHold').addEventListener('change',e=>{tr.hold=+e.target.value});$('#trRest').addEventListener('change',e=>{tr.rest=+e.target.value});$('#trAuto').addEventListener('change',e=>{tr.auto=e.target.checked});
+/* audio: metronome + reference tone */
+let AC=null;const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+let refOsc=null;function refStop(){if(refOsc){try{refOsc.g.gain.setTargetAtTime(0,ac().currentTime,.05);refOsc.o.stop(ac().currentTime+.2)}catch(_){}refOsc=null}tr.ref=false}
+$('#trMain').addEventListener('click',e=>{if(e.target.id!=='trRef')return;if(tr.ref){refStop();renderTrain();return}
+  const I=TR[tr.ins],n=trSeq()[tr.i];if(!n)return;const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=hz(midiOf(n)+I.tr);g.gain.value=0;o.connect(g).connect(c.destination);o.start();g.gain.setTargetAtTime(.18,c.currentTime,.05);refOsc={o,g};tr.ref=true;renderTrain()});
+function click(t,acc){const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.5:.3,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.08)}
+let mt={next:0,beat:0,timer:0,phase:'hold'};
+function trStart(){const c=ac();c.resume&&c.resume();tr.run=true;mt={next:c.currentTime+.15,beat:0,phase:'hold',good:0,total:0};
+  const tick=()=>{if(!tr.run)return;const c=ac(),spb=60/tr.bpm;
+    while(mt.next<c.currentTime+.12){const b=mt.beat,len=mt.phase==='hold'?tr.hold:tr.rest,first=b===0;click(mt.next,first&&mt.phase==='hold');
+      const when=(mt.next-c.currentTime)*1000,ph=mt.phase,bb=b;setTimeout(()=>trBeatUI(ph,bb),Math.max(0,when));
+      mt.beat++;mt.next+=spb;if(mt.beat>=len){mt.beat=0;if(mt.phase==='hold'){mt.phase='rest'}else{mt.phase='hold';if(tr.auto){const s=trSeq();tr.i=(tr.i+1)%s.length;setTimeout(renderTrain,Math.max(0,when+spb*1000-30))}}}}
+    mt.timer=setTimeout(tick,25)};tick();trMeter();micStart()}
+function trStop(){tr.run=false;clearTimeout(mt.timer);trMeter();$('#trBeats').innerHTML='';$('#trPhase').textContent='準備'}
+function trBeatUI(ph,b){if(!tr.run)return;const len=ph==='hold'?tr.hold:tr.rest;$('#trPhase').textContent=ph==='hold'?'吹 —— 保持長音':'換氣';$('#trPhase').style.color=ph==='hold'?'#5fe0a0':'#6fb7ff';
+  $('#trBeats').innerHTML=Array.from({length:len},(_,i)=>`<span style="width:18px;height:18px;border-radius:50%;background:${i<=b?(ph==='hold'?'#5fe0a0':'#6fb7ff'):'#1c3442'}"></span>`).join('')}
+$('#trGo').addEventListener('click',()=>tr.run?trStop():trStart());
+/* tuner */
+let mic=null,an=null,buf=null,tunRAF=0,hist=[];
+async function micStart(){if(mic)return;try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const c=ac();mic=c.createMediaStreamSource(st);an=c.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);mic.connect(an);$('#tunMsg').textContent='';tunLoop()}
+  catch(_){ $('#tunMsg').textContent='無法使用麥克風：請允許麥克風權限。在 Claude 頁面裡麥克風會被擋住，請到 GitHub 網站版（weimusic.github.io/-Wind-band）使用調音器。'}}
+function detect(b,sr){let rms=0;for(const v of b)rms+=v*v;rms=Math.sqrt(rms/b.length);if(rms<.012)return -1;
+  let r1=0,r2=b.length-1;const th=.2;for(let i=0;i<b.length/2;i++)if(Math.abs(b[i])<th){r1=i;break}for(let i=1;i<b.length/2;i++)if(Math.abs(b[b.length-i])<th){r2=b.length-i;break}
+  const x=b.slice(r1,r2),N=x.length,c=new Float32Array(N);for(let i=0;i<N;i++){let s=0;for(let j=0;j<N-i;j++)s+=x[j]*x[j+i];c[i]=s}
+  let d=0;while(d<N-1&&c[d]>c[d+1])d++;let mx=-1,mp=-1;for(let i=d;i<N;i++)if(c[i]>mx){mx=c[i];mp=i}if(mp<1||mp>=N-1)return -1;
+  const a=(c[mp-1]+c[mp+1]-2*c[mp])/2,bb=(c[mp+1]-c[mp-1])/2;const T0=a?mp-bb/(2*a):mp;return sr/T0}
+function tunLoop(){tunRAF=requestAnimationFrame(tunLoop);if(!an||location.hash!=='#train')return;an.getFloatTimeDomainData(buf);const f=detect(buf,ac().sampleRate);
+  const I=TR[tr.ins],n=trSeq()[tr.i];if(!n)return;const tgt=hz(midiOf(n)+I.tr);
+  if(f<0||f<25||f>2500){$('#tunNote').textContent='—';$('#tunCents').textContent='請吹奏';$('#tunCents').style.color='var(--dim)';$('#tunNeedle').setAttribute('transform','rotate(0 150 140)');$('#tunNeedle').setAttribute('stroke','#56707e');return}
+  let cents=1200*Math.log2(f/tgt);while(cents>600)cents-=1200;while(cents<-600)cents+=1200;
+  const m=Math.round(69+12*Math.log2(f/440))-I.tr,wr=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][((m%12)+12)%12];
+  const cl=Math.max(-50,Math.min(50,cents)),ok=Math.abs(cents)<=10,near=Math.abs(cents)<=25;
+  $('#tunNote').textContent=wr;$('#tunCents').textContent=(cents>0?'+':'')+cents.toFixed(0)+' 音分 '+(ok?'準！':cents>0?'偏高':'偏低');
+  const col=ok?'#5fe0a0':near?'#ffc94d':'#ff5a6e';$('#tunCents').style.color=col;$('#tunNeedle').setAttribute('transform',`rotate(${cl*1.6} 150 140)`);$('#tunNeedle').setAttribute('stroke',col);
+  if(tr.run&&mt.phase==='hold'){mt.total++;if(ok)mt.good++;$('#tunScore').textContent=mt.total>20?`穩定度 ${Math.round(mt.good/mt.total*100)}%`:''}}
+
+addEventListener('hashchange',()=>{if(location.hash!=='#train'){if(tr.run)trStop();refStop()}});
+
 /* ---- intro ---- */
 let introDone=false,wantPick=false;
 (function(){
@@ -1478,7 +1614,7 @@ let introDone=false,wantPick=false;
 })();
 
 /* ---- routing ---- */
-const VIEWS=['bridge','rehearsal','archive','journal','board','honor','crew','holo'];
+const VIEWS=['bridge','rehearsal','archive','journal','board','honor','crew','holo','train'];
 function route(){
   let v=location.hash.slice(1);if(!VIEWS.includes(v))v='bridge';
   if((v==='rehearsal'&&!can('roll'))||(v==='crew'&&!can('crew')))v='bridge';
@@ -1491,7 +1627,7 @@ function render(v){
   document.querySelectorAll('.edonly').forEach(x=>x.classList.toggle('hide',!canEdit));
   document.querySelectorAll('[data-need]').forEach(x=>x.classList.toggle('hide',!can(x.dataset.need)));
   renderBridge();
-  if(v==='rehearsal')renderStage();if(v==='archive')renderArchive();if(v==='crew')renderCrew();if(v==='board')renderBoard();if(v==='honor')renderHonor();if(v==='journal')renderJournal();if(v==='holo')renderHolo();
+  if(v==='rehearsal')renderStage();if(v==='archive')renderArchive();if(v==='crew')renderCrew();if(v==='board')renderBoard();if(v==='honor')renderHonor();if(v==='journal')renderJournal();if(v==='holo')renderHolo();if(v==='train'&&!$('#trIns').innerHTML)renderTrain();
   if(v==='bridge')camTo(true);
 }
 addEventListener('hashchange',route);
