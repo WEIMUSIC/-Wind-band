@@ -955,13 +955,9 @@ function rehearsalImgEnts(I){
   /* same seats as the 快速點名 chart: map chart (polar around conductor) onto the painted floor */
   const spots=[];
   if(list.length){const L=layout(list),rs=L.rings,r0=rs[0]||15,rN=rs[rs.length-1]||r0;
-    const onRow=(r,u)=>u<.5?along(I.rows[r][0],u*2):along(I.rows[r][1],(u-.5)*2);
     L.out.forEach(({s,x,y})=>{if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)){x=s.pos.x;y=s.pos.y*L.H}
-      const dx=x-50,dy=Math.max(.5,L.cy-y),r=Math.hypot(dx,dy),deg=Math.atan2(dy,dx)*57.3;
-      let u=.5+(90-deg)/180*1.35;u=Math.max(.02,Math.min(.98,u));
-      let t=rN>r0?(r-r0)/(rN-r0):.5;t=Math.max(-.3,Math.min(1.6,t));
-      const k=t<=.5?0:1,f=t<=.5?t*2:(t-.5)*2,A=onRow(k,u),B=onRow(k+1,u);
-      let X=A[0]+(B[0]-A[0])*f,Y=A[1]+(B[1]-A[1])*f;
+      const dx=x-50,dy=Math.max(.5,L.cy-y),r=Math.hypot(dx,dy),th=Math.atan2(dy,dx),rr=95+Math.max(0,r-r0)*3.8;
+      let X=640+Math.cos(th)*rr*1.9,Y=585-Math.sin(th)*rr;
       for(let q=0;q<40&&!inPoly(X,Y,I.walk);q++){X+=(640-X)*.06;Y+=(420-Y)*.06}
       spots.push([s,[X,Y]])})}
   const cd0=conductorOf(band),cd=cd0&&cd0.id===heroInfo().tid?null:cd0,[px,py]=I.pod;
