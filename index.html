@@ -866,11 +866,15 @@ const IMGS={
         [[[222,404],[430,346],[540,336]],[[772,346],[880,372],[984,416]]]],
   pc:[[568,350],[742,352],[540,312],[770,312],[655,362]],
   pod:[645,598],spawn:[1012,422]},
+ practice:{src:'img/practice.jpg',W:1280,H:800,C:16,
+  walk:[[160,425],[590,205],[1140,472],[700,725]],block:[],spawn:[640,225],
+  booths:{fl:[495,240,665,360],hn:[375,300,545,420],cl:[650,270,820,440],eu:[250,360,420,485],tp:[530,375,700,500],sx:[805,350,975,515],tu:[405,405,575,560],tb:[685,450,850,580],pc:[560,515,730,640]}},
  archive:{src:'img/archive.jpg',W:1280,H:800,C:16,
   walk:[[120,420],[360,335],[440,295],[520,262],[600,268],[650,302],[780,332],[800,368],[910,398],[932,440],[1050,472],[1180,525],[750,755]],
   block:[[[350,380],[400,360],[432,385],[410,440],[360,430]],[[540,430],[640,390],[790,455],[700,560],[545,490]]],
   spawn:[470,320]}
 };
+(()=>{const P=IMGS.practice;P.block=Object.values(P.booths).map(([x0,y0,x1,y1])=>{const a=x0+12,b=y0+(y1-y0)*.38,c=x1-12,d=y1-6;return[[a,b],[c,b],[c,d],[a,d]]})})();
 const inPoly=(x,y,pts)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
 const S=(fi,fj)=>G.img?[fi*G.img.C,fj*G.img.C]:iso(fi,fj);
 function imgFeats(n){
@@ -882,6 +886,8 @@ function imgFeats(n){
    {t:'船員名冊',c:'#5fe0a0',hit:[300,300,400,450],at:[362,472],lab:[345,290],act:()=>can('crew')?(location.hash='#crew'):toast('船員名冊由艦長管理')},
    {t:'公告欄',c:'#ffd166',hit:[320,130,470,295],at:[410,320],lab:[395,122],act:()=>{location.hash='#board'}},
    {t:'戰艦全息圖',c:'#9fe4ff',hit:[540,300,800,520],at:[600,532],lab:[665,292],act:()=>toast(`全艦 ${students.length} 位船員・${teachers.length} 位老師`)}];
+  if(n==='practice'){const me=ident();return[{t:'回艦橋',c:'#5cc6f2',hit:[610,100,695,200],at:[640,222],lab:[652,92],act:()=>enter('hub')}].concat(SEC.map(sec=>{const[x0,y0,x1,y1]=IMGS.practice.booths[sec.k],mine=me.role==='sec'&&me.section===sec.k,dim=me.role==='sec'&&!mine;
+    return{t:sec.n+(mine?'・你的分艙':''),c:sec.c,hit:[x0,y0,x1,y1],at:[(x0+x1)/2,y1+14],lab:[(x0+x1)/2,y0-4],lock:dim,act:()=>openBooth(sec)}}))}
   if(n==='rehearsal')return[
    {t:'回艦橋',c:'#5cc6f2',hit:[985,230,1060,390],at:[1012,422],lab:[1025,222],act:()=>enter('hub')},
    {t:`切換 A／B／C・現在 ${band} 團`,c:'#ff6b4a',hit:[770,130,940,335],at:[935,360],lab:[880,122],act:()=>chooseBand(false)}];
@@ -941,6 +947,11 @@ function buildImgScene(n,d){
   $('#gwall').innerHTML=w;
   if(n==='rehearsal'){G.ents=rehearsalImgEnts(I);G.ents.sort((a,b)=>a.fj-b.fj);G.ents.forEach(e=>{e.d=e.fj;(e.block||[]).forEach(([i,j])=>G.walkSet.delete(i+','+j))});
     $('#gent').innerHTML=G.ents.map((e,k)=>`<g class="${e.act?'e':''}" data-k="${k}" data-d="${e.d}">${e.html}</g>`).join('')+'<g id="me"></g>';
+    G.meNode=$('#me');G.meD=null;drawMe();placeMe(true);hud();G.dirty=false;return}
+  if(n==='practice'){const me=heroInfo();G.ents=[];SEC.forEach(sec=>{const t=teachers.find(x=>x.role==='sec'&&x.section===sec.k&&x.id!==me.tid);if(!t)return;const[x0,y0,x1,y1]=I.booths[sec.k],x=x1-14,y=y1+6;
+      G.ents.push({fi:x/C,fj:y/C,block:[[Math.floor(x/C),Math.floor(y/C)]],act:()=>teacherCard(t),html:`<ellipse cx="${x}" cy="${y}" rx="14" ry="6" fill="#000" opacity=".35"/><g transform="translate(${x-26},${y-52})">${tAvatar(t,52)}</g>`})});
+    G.ents.sort((a,b)=>a.fj-b.fj);G.ents.forEach(e=>{e.d=e.fj;(e.block||[]).forEach(([i,j])=>G.walkSet.delete(i+','+j))});
+    $('#gent').innerHTML=G.ents.map((e,k)=>`<g class="e" data-k="${k}" data-d="${e.d}">${e.html}</g>`).join('')+'<g id="me"></g>';
     G.meNode=$('#me');G.meD=null;drawMe();placeMe(true);hud();G.dirty=false;return}
   const me=heroInfo(),ts=n==='hub'?[...teachers].filter(t=>t.id!==me.tid).sort((a,b)=>(RO[a.role]??3)-(RO[b.role]??3)).slice(0,(I.npc||[]).length):[];
   G.ents=ts.map((t,k)=>{const[x,y]=I.npc[k];return{fi:x/C,fj:y/C,block:[[Math.floor(x/C),Math.floor(y/C)]],act:()=>teacherCard(t),
