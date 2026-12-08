@@ -825,8 +825,8 @@ function imgFeats(n){
    {t:'檔案室',c:'#5cc6f2',hit:[820,235,915,385],at:[870,405],lab:[868,225],act:()=>enter('archive')},
    {t:'聲部艙',c:'#8be07a',hit:[1025,330,1120,465],at:[1065,500],lab:[1072,322],lock:!can('practice'),act:()=>can('practice')?enter('practice'):toast('聲部艙僅限老師進入')},
    {t:'建造中',c:'#8fa9b7',hit:[140,215,265,375],at:[225,405],lab:[200,205],lock:true,act:()=>toast('這個艙室還在建造中')},
-   {t:'船員名冊',c:'#5fe0a0',hit:[320,130,470,295],at:[410,320],lab:[395,122],act:()=>can('crew')?(location.hash='#crew'):toast('船員名冊由艦長管理')},
-   {t:'公告欄',c:'#ffd166',hit:[300,300,400,450],at:[362,472],lab:[345,290],act:()=>{location.hash='#board'}},
+   {t:'船員名冊',c:'#5fe0a0',hit:[300,300,400,450],at:[362,472],lab:[345,290],act:()=>can('crew')?(location.hash='#crew'):toast('船員名冊由艦長管理')},
+   {t:'公告欄',c:'#ffd166',hit:[320,130,470,295],at:[410,320],lab:[395,122],act:()=>{location.hash='#board'}},
    {t:'戰艦全息圖',c:'#9fe4ff',hit:[540,300,800,520],at:[600,532],lab:[665,292],act:()=>toast(`全艦 ${students.length} 位船員・${teachers.length} 位老師`)}];
   if(n==='rehearsal')return[
    {t:'回艦橋',c:'#5cc6f2',hit:[985,230,1060,390],at:[1012,422],lab:[1025,222],act:()=>enter('hub')},
