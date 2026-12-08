@@ -951,13 +951,18 @@ function along(pts,t){const seg=[];let L=0;for(let i=1;i<pts.length;i++){const l
   let r=t*L;for(let i=0;i<seg.length;i++){if(r<=seg[i]||i===seg.length-1){const f=Math.min(1,r/seg[i]);return[pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]}r-=seg[i]}}
 function rehearsalImgEnts(I){
   const C=I.C,out=[],list=students.filter(s=>s.band===band),rec=(att[band+'_'+date]||{}).s||{};
-  const ROW={fl:0,cl:0,sx:1,hn:1,tp:1,tb:2,eu:2,tu:2,pc:3},rows=[[],[],[],[]];
-  [...list].sort((a,b)=>SECI(a.section)-SECI(b.section)||(a.chair||99)-(b.chair||99)||a.name.localeCompare(b.name,'zh-Hant')).forEach(s=>rows[ROW[s.section]??3].push(s));
-  for(let r=0;r<2;r++)while(rows[r].length>14)rows[r+1].unshift(rows[r].pop());
+  /* same seats as the 快速點名 chart: map chart (polar around conductor) onto the painted floor */
   const spots=[];
-  for(let r=0;r<3;r++){const arr=rows[r],n=arr.length,k=Math.ceil(n/2),[Lp,Rp]=I.rows[r];
-    arr.forEach((s,i)=>{const p=i<k?along(Lp,(i+.5)/k):along(Rp,(i-k+.5)/(n-k));spots.push([s,p])})}
-  rows[3].forEach((s,i)=>{const p=i<I.pc.length?I.pc[i]:along([[560,362],[750,366]],(i+.5)/rows[3].length);spots.push([s,p])});
+  if(list.length){const L=layout(list),rs=L.rings,r0=rs[0]||15,rN=rs[rs.length-1]||r0;
+    const onRow=(r,u)=>u<.5?along(I.rows[r][0],u*2):along(I.rows[r][1],(u-.5)*2);
+    L.out.forEach(({s,x,y})=>{if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)){x=s.pos.x;y=s.pos.y*L.H}
+      const dx=x-50,dy=Math.max(.5,L.cy-y),r=Math.hypot(dx,dy),deg=Math.atan2(dy,dx)*57.3;
+      let u=.5+(90-deg)/180*1.35;u=Math.max(.02,Math.min(.98,u));
+      let t=rN>r0?(r-r0)/(rN-r0):.5;t=Math.max(-.3,Math.min(1.6,t));
+      const k=t<=.5?0:1,f=t<=.5?t*2:(t-.5)*2,A=onRow(k,u),B=onRow(k+1,u);
+      let X=A[0]+(B[0]-A[0])*f,Y=A[1]+(B[1]-A[1])*f;
+      for(let q=0;q<40&&!inPoly(X,Y,I.walk);q++){X+=(640-X)*.06;Y+=(420-Y)*.06}
+      spots.push([s,[X,Y]])})}
   const cd0=conductorOf(band),cd=cd0&&cd0.id===heroInfo().tid?null:cd0,[px,py]=I.pod;
   out.push({fi:px/C,fj:py/C,block:[],act:()=>cd&&teacherCard(cd),html:cd?`<g transform="translate(${px-36},${py-74})">${tAvatar(cd,72)}</g>${tag(px,py-80,cd.name,'#ffd166',12)}`:tag(px,py-40,'指揮台','#ffb39f',13)});
   spots.forEach(([s,[x,y]])=>{const v=rec[s.id],sec=SK[s.section]||SEC[8],dx=px-x,dy=py-y,dl=Math.hypot(dx,dy)||1,sx=x+dx/dl*20,sy=y+dy/dl*12;
@@ -1512,7 +1517,8 @@ function staffSVG(n,clef){
   for(let i=0;i<5;i++)lines+=`<line x1="20" x2="260" y1="${bot-i*14}" y2="${bot-i*14}" stroke="#8fa9b7" stroke-width="1.5"/>`;
   let ledg='';for(let p=bot+14;p<=y+1;p+=14)ledg+=`<line x1="${x-16}" x2="${x+16}" y1="${p}" y2="${p}" stroke="#8fa9b7" stroke-width="1.5"/>`;
   for(let p=bot-70;p>=y-1;p-=14)ledg+=`<line x1="${x-16}" x2="${x+16}" y1="${p}" y2="${p}" stroke="#8fa9b7" stroke-width="1.5"/>`;
-  const clefT=clef==='f'?`<text x="26" y="${bot-26}" font-size="46" fill="#eaf2f6" font-family="serif">𝄢</text>`:`<text x="24" y="${bot+6}" font-size="66" fill="#eaf2f6" font-family="serif">𝄞</text>`;
+  const o=bot-92,clefT=clef==='f'?`<g transform="translate(0 ${o-14})" fill="#eaf2f6"><path d="M30 64 C28 46 64 44 63 66 C62 86 44 98 26 106" fill="none" stroke="#eaf2f6" stroke-width="3.2" stroke-linecap="round"/><circle cx="31" cy="64" r="5"/><circle cx="72" cy="57" r="3"/><circle cx="72" cy="71" r="3"/></g>`
+    :`<g transform="translate(0 ${o})"><path d="M50 100 L40 22 C38 8 56 10 53 28 C51 42 25 52 25 72 C25 90 58 93 59 76 C60 61 38 58 37 71 C37 79 44 82 49 78" fill="none" stroke="#eaf2f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 100 C52 112 38 114 38 106" fill="none" stroke="#eaf2f6" stroke-width="3" stroke-linecap="round"/><circle cx="41" cy="106" r="4.5" fill="#eaf2f6"/></g>`;
   const acc=n.a?`<text x="${x-30}" y="${y+7}" font-size="26" fill="#ffd166" font-family="serif">${n.a<0?'♭':'♯'}</text>`:'';
   return `<svg viewBox="0 ${Math.min(0,y-30)} 280 ${Math.max(130,bot+40-Math.min(0,y-30))}" width="100%" style="max-width:300px" aria-label="${nameOf(n)}">${lines}${ledg}${clefT}${acc}<ellipse cx="${x}" cy="${y}" rx="10" ry="7.5" transform="rotate(-20 ${x} ${y})" fill="#ffd166"/><line x1="${x+9}" y1="${y}" x2="${x+9}" y2="${y-44}" stroke="#ffd166" stroke-width="2.2"/></svg>`}
 function fingSVG(I,f){
