@@ -957,17 +957,17 @@ function rehearsalImgEnts(I){
   if(list.length){const L=layout(list),rs=L.rings,r0=rs[0]||15,rN=rs[rs.length-1]||r0;
     L.out.forEach(({s,x,y})=>{if(s.pos&&isFinite(s.pos.x)&&isFinite(s.pos.y)){x=s.pos.x;y=s.pos.y*L.H}
       const dx=x-50,dy=Math.max(.5,L.cy-y),r=Math.hypot(dx,dy),th=Math.atan2(dy,dx),rr=95+Math.max(0,r-r0)*3.8;
-      let X=640+Math.cos(th)*rr*1.9,Y=585-Math.sin(th)*rr;
+      let X=640+Math.cos(th)*rr*2.05,Y=585-Math.sin(th)*rr*1.05;
       for(let q=0;q<40&&!inPoly(X,Y,I.walk);q++){X+=(640-X)*.06;Y+=(420-Y)*.06}
       spots.push([s,[X,Y]])})}
   const cd0=conductorOf(band),cd=cd0&&cd0.id===heroInfo().tid?null:cd0,[px,py]=I.pod;
   out.push({fi:px/C,fj:py/C,block:[],act:()=>cd&&teacherCard(cd),html:cd?`<g transform="translate(${px-36},${py-74})">${tAvatar(cd,72)}</g>${tag(px,py-80,cd.name,'#ffd166',12)}`:tag(px,py-40,'指揮台','#ffb39f',13)});
   spots.forEach(([s,[x,y]])=>{const v=rec[s.id],sec=SK[s.section]||SEC[8],dx=px-x,dy=py-y,dl=Math.hypot(dx,dy)||1,sx=x+dx/dl*20,sy=y+dy/dl*12;
     out.push({fi:x/C,fj:y/C,sid:s.id,block:[[Math.floor(x/C),Math.floor(y/C)]],act:()=>openRoll(s.id),
-      html:`<ellipse cx="${x}" cy="${y+2}" rx="15" ry="6" fill="#000" opacity=".35"/><path d="M${x-13} ${y-12} h26 v10 h-26z" fill="#1d2a33" stroke="#3a4b57"/><g transform="translate(${x-24},${y-48})">${avatar(s,48)}</g>`+
+      html:`<ellipse cx="${x}" cy="${y+2}" rx="15" ry="6" fill="#000" opacity=".35"/><path d="M${x-13} ${y-12} h26 v10 h-26z" fill="#1d2a33" stroke="#3a4b57"/><g transform="translate(${x-32},${y-64})">${avatar(s,64)}</g>`+
         `<g pointer-events="none"><line x1="${sx}" y1="${sy+4}" x2="${sx}" y2="${sy-22}" stroke="#c9a24a" stroke-width="2"/><polygon points="${sx-11},${sy-32} ${sx+11},${sy-29} ${sx+11},${sy-20} ${sx-11},${sy-23}" fill="#e4edf2" stroke="${sec.c}" stroke-width="2"/></g>`+
-        (v?`<g pointer-events="none"><rect x="${x-18}" y="${y-70}" width="36" height="18" rx="9" fill="${ST[v][1]}"/><text x="${x}" y="${y-57}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#07131b">${ST[v][0]}</text></g>`:`<circle cx="${x}" cy="${y-58}" r="5" fill="#3b5868" stroke="#07131b" pointer-events="none"/>`)+
-        (STAMP_BANDS.includes(s.band)?(()=>{const c=stampStats(s,att).crys;return c?`<g pointer-events="none" transform="translate(${x+17},${y-40})"><path d="M0 -9 L7 -2 L0 9 L-7 -2Z" fill="#d59cff" stroke="#2a1f3d"/><text y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#f0d9ff" stroke="#07131b" stroke-width="3" paint-order="stroke">${c}</text></g>`:''})():'')+
+        (v?`<g pointer-events="none"><rect x="${x-18}" y="${y-88}" width="36" height="18" rx="9" fill="${ST[v][1]}"/><text x="${x}" y="${y-75}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#07131b">${ST[v][0]}</text></g>`:`<circle cx="${x}" cy="${y-75}" r="5" fill="#3b5868" stroke="#07131b" pointer-events="none"/>`)+
+        (STAMP_BANDS.includes(s.band)?(()=>{const c=stampStats(s,att).crys;return c?`<g pointer-events="none" transform="translate(${x+24},${y-50})"><path d="M0 -9 L7 -2 L0 9 L-7 -2Z" fill="#d59cff" stroke="#2a1f3d"/><text y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#f0d9ff" stroke="#07131b" stroke-width="3" paint-order="stroke">${c}</text></g>`:''})():'')+
         `<g class="nm2" pointer-events="none"><rect x="${x-34}" y="${y+3}" width="68" height="20" rx="10" fill="rgba(7,19,27,.9)" stroke="${sec.c}"/><text x="${x}" y="${y+17}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#eaf2f6">${esc(s.name.replace('（示範）',''))}</text></g>`})});
   if(!list.length){const[x,y]=[640,470];out.push({fi:x/C,fj:y/C,block:[],html:tag(x,y,`${band} 團還沒有船員，到船員名冊新增`,'#8fa9b7',15)})}
   return out;
