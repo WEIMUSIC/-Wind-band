@@ -1735,7 +1735,9 @@ let AC=null;const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioCon
 let refOsc=null;function refStop(){if(refOsc){try{refOsc.g.gain.setTargetAtTime(0,ac().currentTime,.05);refOsc.o.stop(ac().currentTime+.2)}catch(_){}refOsc=null}tr.ref=false}
 $('#trMain').addEventListener('click',e=>{if(e.target.id!=='trRef')return;if(tr.ref){refStop();renderTrain();return}
   const I=TR[tr.ins],n=trSeq()[tr.i];if(!n)return;const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=hz(midiOf(n)+I.tr);g.gain.value=0;o.connect(g).connect(c.destination);o.start();g.gain.setTargetAtTime(.18,c.currentTime,.05);refOsc={o,g};tr.ref=true;renderTrain()});
-function click(t,acc){const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.5:.3,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.08)}
+/* 節拍器的「滴」聲會被麥克風收到：每一聲前後約 0.15 秒，調音器暫停判讀 */
+let clickTimes=[];const nearClick=()=>{if(!AC)return false;const n=AC.currentTime;return clickTimes.some(t=>n>=t-.02&&n<=t+.15)};
+function click(t,acc){clickTimes.push(t);if(clickTimes.length>16)clickTimes.shift();const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.5:.3,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.08)}
 let mt={next:0,beat:0,timer:0,phase:'hold'};
 function trStart(){const c=ac();c.resume&&c.resume();tr.run=true;mt={next:c.currentTime+.15,beat:0,phase:'hold',good:0,total:0};
   const tick=()=>{if(!tr.run)return;const c=ac(),spb=60/tr.bpm;
@@ -1757,7 +1759,7 @@ function detect(b,sr){let rms=0;for(const v of b)rms+=v*v;rms=Math.sqrt(rms/b.le
   const x=b.slice(r1,r2),N=x.length,c=new Float32Array(N);for(let i=0;i<N;i++){let s=0;for(let j=0;j<N-i;j++)s+=x[j]*x[j+i];c[i]=s}
   let d=0;while(d<N-1&&c[d]>c[d+1])d++;let mx=-1,mp=-1;for(let i=d;i<N;i++)if(c[i]>mx){mx=c[i];mp=i}if(mp<1||mp>=N-1)return -1;
   const a=(c[mp-1]+c[mp+1]-2*c[mp])/2,bb=(c[mp+1]-c[mp-1])/2;const T0=a?mp-bb/(2*a):mp;return sr/T0}
-function tunLoop(){tunRAF=requestAnimationFrame(tunLoop);if(!an||location.hash!=='#train')return;an.getFloatTimeDomainData(buf);const f=detect(buf,ac().sampleRate);
+function tunLoop(){tunRAF=requestAnimationFrame(tunLoop);if(!an||location.hash!=='#train'||nearClick())return;an.getFloatTimeDomainData(buf);const f=detect(buf,ac().sampleRate);
   const I=TR[tr.ins],n=trSeq()[tr.i];if(!n)return;const tgt=hz(midiOf(n)+I.tr);
   if(f<0||f<25||f>2500){$('#tunNote').textContent='—';$('#tunCents').textContent='請吹奏';$('#tunCents').style.color='var(--dim)';$('#tunNeedle').setAttribute('transform','rotate(0 150 140)');$('#tunNeedle').setAttribute('stroke','#56707e');return}
   let cents=1200*Math.log2(f/tgt);while(cents>600)cents-=1200;while(cents<-600)cents+=1200;
@@ -1813,7 +1815,7 @@ function sgStart(){const I=TR[tr.ins],{S,notes,beats}=sgBuild();if(!notes.length
     if(beat<0){$('#sgCount').textContent='預備… '+Math.ceil(-beat);sgDraw(notes,beat);return}
     $('#sgCount').textContent='';const i=notes.findIndex(n=>beat>=n.start&&beat<n.start+n.len);
     if(i!==sg.cur){sg.cur=i;sgNowUI(notes[i])}
-    if(i>=0&&I.scale&&an){const n=notes[i],into=beat-n.start;if(into>.15&&into<n.len-.1){an.getFloatTimeDomainData(buf);const f=detect(buf,ac().sampleRate);n.tot++;if(f>0){let ce=1200*Math.log2(f/n.hz);ce=((ce%1200)+1800)%1200-600;if(Math.abs(ce)<=50)n.hit++}}}
+    if(i>=0&&I.scale&&an){const n=notes[i],into=beat-n.start;if(into>.15&&into<n.len-.1&&!nearClick()){an.getFloatTimeDomainData(buf);const f=detect(buf,ac().sampleRate);n.tot++;if(f>0){let ce=1200*Math.log2(f/n.hz);ce=((ce%1200)+1800)%1200-600;if(Math.abs(ce)<=50)n.hit++}}}
     sgDraw(notes,beat);if(beat>=beats+.5)sgEnd(true)};loop()}
 function sgEnd(done){sg.run=false;cancelAnimationFrame(sg.raf);$('#sgGo').textContent='▶ 開始跟奏';$('#sgCount').textContent='';
   if(!done){$('#sgMsg').textContent='';return}const ns=sg.notes,I=TR[tr.ins];
@@ -1912,7 +1914,7 @@ function tkMet(){const c=ac();c.resume&&c.resume();tk.run=true;$('#tkGo').textCo
 async function tkMic(){
   if(!mic){try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const c=ac();mic=c.createMediaStreamSource(st);an=c.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);mic.connect(an)}
     catch(_){const m=$('#tkMsg');if(m)m.textContent='無法使用麥克風：請允許麥克風權限。在 Claude 頁面裡麥克風會被擋住，請到 GitHub 網站版（weimusic.github.io/-Wind-band）使用調音器；節拍器和參考音不受影響。';const c=$('#tkCents');if(c)c.textContent='';return}}
-  const loop=()=>{if(!$('#tkNote')||$('#ov').classList.contains('hide')){tk.raf=0;return}tk.raf=requestAnimationFrame(loop);an.getFloatTimeDomainData(buf);const f=detect(buf,ac().sampleRate);
+  const loop=()=>{if(!$('#tkNote')||$('#ov').classList.contains('hide')){tk.raf=0;return}tk.raf=requestAnimationFrame(loop);if(nearClick())return;an.getFloatTimeDomainData(buf);const f=detect(buf,ac().sampleRate);
     if(f<25||f>2500){$('#tkNote').textContent='—';$('#tkCents').textContent='請吹奏';$('#tkCents').style.color='var(--dim)';$('#tkHz').textContent='';$('#tkNeedle').setAttribute('transform','rotate(0 150 140)');$('#tkNeedle').setAttribute('stroke','#56707e');return}
     const mf=69+12*Math.log2(f/tk.a4),m=Math.round(mf),cents=(mf-m)*100,ok=Math.abs(cents)<=5,near=Math.abs(cents)<=15,col=ok?'#5fe0a0':near?'#ffc94d':'#ff5a6e',w=m-tk.tp;
     $('#tkNote').textContent=NN[((w%12)+12)%12];$('#tkCents').textContent=(cents>0?'+':'')+cents.toFixed(0)+' 音分 '+(ok?'準！':cents>0?'偏高・管子拉出來一點':'偏低・管子推進去一點');$('#tkCents').style.color=col;
