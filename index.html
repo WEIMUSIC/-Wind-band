@@ -367,7 +367,15 @@ td select,td input{min-height:38px;padding:4px 8px}
 .sgcard{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;border-radius:16px;border:2px solid #2a4b5b;background:#12283a;color:var(--ink);min-height:120px;cursor:pointer}
 .sgcard.seg{background:#1c2244;border-color:#3a3f7a}.sgcard b{font-size:18px}.sgcard .st{color:#ffd166;font-size:20px;letter-spacing:2px}
 .sgcard:hover{box-shadow:0 0 0 3px #ffd166}
-#sgCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.sgrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.sgpage{background:#f6ead0;color:#2a1d0a;border-radius:18px;padding:14px 16px;margin-bottom:14px;box-shadow:inset 0 0 0 3px #c9a24a}.sgpage h3{margin:0 0 8px;color:#6b4a14}
+.sgsong{margin-bottom:10px}.sgno{font-weight:900;color:#8a5a14;margin:4px 0}
+.sgpage .sgcard{background:#fffaf0;color:#2a1d0a;border-color:#d8b56a}.sgpage .sgcard.seg{background:#f3ecff;border-color:#b9a3e8}.sgpage .sgcard .who{color:#6b5a3a}.sgpage .sgcard .st{color:#e0a100}
+.sgorbs{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;padding:30px 0}
+.sgorb{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:var(--ink);cursor:pointer}
+.sgorb .orb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 35%,rgba(10,20,40,.2) 72%);box-shadow:0 0 40px var(--c),0 0 90px var(--c);animation:sgglow 2.4s ease-in-out infinite}
+.sgorb b{font-size:28px}.sgorb:hover .orb{transform:scale(1.06)}
+@keyframes sgglow{50%{box-shadow:0 0 24px var(--c),0 0 60px var(--c)}}
 #sgPre{text-align:center;background:radial-gradient(circle at 50% 30%,#3b2a78,#140f2e);border-radius:20px;padding:24px 16px}
 #sgPre select{min-height:44px;width:100%;font-size:16px;border:2px solid #ffd166;border-radius:12px}
 .sggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;max-width:640px;margin:10px auto;text-align:left}
@@ -388,8 +396,8 @@ td select,td input{min-height:38px;padding:4px 8px}
 </style>
 <section class="view hide" id="v-song">
   <div id="sgMenu">
-    <a class="btn back" href="#bridge">← 回訓練中心</a>
-    <h2 style="font-size:clamp(28px,3.8vw,40px)">🎵 樂曲練功房</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn back" href="#bridge">← 回訓練中心</a><button class="btn back hide" id="sgBookBack">📚 回書架</button></div>
+    <h2 style="font-size:clamp(28px,3.8vw,40px)" id="sgHead">🎵 樂曲練功房</h2>
     <p class="who" style="margin:4px 0 10px">外星怪獸要攻擊戰艦了！在怪獸飛到戰艦前吹出正確的音，就能發射雷射擊退牠。</p>
     <div class="tabs" id="sgIns" style="flex-wrap:wrap;margin-bottom:10px"></div>
     <div id="sgTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
@@ -1812,7 +1820,8 @@ function tunLoop(){tunRAF=requestAnimationFrame(tunLoop);if(!an||location.hash!=
 
 addEventListener('hashchange',()=>{if(location.hash!=='#train'){if(tr.run)trStop();refStop()}});
 /* ---- training center: 樂曲練功房（星艦防衛戰）---- */
-const SONGS=[{id:'jolly',n:'Jolly Old St. Nicholas',sub:'傳統聖誕歌・旋律（第一部）',bpm:96,
+const BOOKS=[{b:1,n:'第一冊',c:'#ffd166'},{b:2,n:'第二冊',c:'#9fe4ff'}];
+const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳統聖誕歌・旋律（第一部）',bpm:96,
   /* [scale index in the instrument's long-tone scale (3 = do), beats]; this melody uses no fa */
   m:[[[5,1],[5,1],[5,1],[5,1]],[[4,1],[4,1],[4,2]],[[3,1],[3,1],[3,1],[3,1]],[[5,4]],
      [[1,1],[1,1],[1,1],[1,1]],[[0,1],[0,1],[3,2]],[[0,1],[1,1],[2,1],[3,1]],[[4,4]],
@@ -1829,7 +1838,7 @@ const nCol=n=>ACOL[nIdx(n)];
 const LINES=['第一行','第二行','第三行','第四行','第五行','第六行'];
 /* every playable entry: whole song + each 4-bar line */
 function sgEntries(){const out=[];SONGS.forEach(S=>{out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'song'});for(let i=0;i*4<S.m.length;i++)out.push({key:S.id+'_'+(i+1),S,from:i*4+1,to:Math.min(S.m.length,i*4+4),n:S.n+'・'+LINES[i],kind:'seg'})});return out}
-let sg={speed:.8,demo:true,metro:true,fhint:'both',filter:'all',ent:null,run:false,raf:0};
+let sg={speed:.8,demo:true,metro:true,fhint:'both',filter:'all',book:0,ent:null,run:false,raf:0};
 try{const v=JSON.parse(localStorage.getItem('wb-song2')||'{}');['speed','demo','metro','fhint','filter'].forEach(k=>{if(k in v)sg[k]=v[k]})}catch(_){}
 const sgSave=()=>{try{localStorage.setItem('wb-song2',JSON.stringify({speed:sg.speed,demo:sg.demo,metro:sg.metro,fhint:sg.fhint,filter:sg.filter}))}catch(_){}};
 let SGB={};try{SGB=JSON.parse(localStorage.getItem('wb-songbest')||'{}')}catch(_){}
@@ -1840,9 +1849,18 @@ function sgShow(id){['sgMenu','sgPre','sgGame'].forEach(x=>$('#'+x).classList.to
 /* ---------- menu ---------- */
 function renderSong(){if(sg.run)return;sgShow('sgMenu');
   $('#sgIns').innerHTML=Object.entries(TR).map(([k,v])=>`<button class="tab ${k===tr.ins?'on':''}" data-sins="${k}" style="min-width:auto;padding:0 12px;font:700 15px 'Noto Sans TC';border-color:${(SK[k]||SEC[8]).c}">${v.n}</button>`).join('');
-  $('#sgTabs').innerHTML=[['all','全部'],['song','🎵 歌曲練習'],['seg','✂️ 分段挑戰']].map(([k,t])=>`<button class="btn sm ${sg.filter===k?'pri':''}" data-sflt="${k}">${t}</button>`).join('');
-  $('#sgCards').innerHTML=sgEntries().filter(e=>sg.filter==='all'||sg.filter===e.kind).map(e=>{const b=SGB[bestKey(e)]||{},nn=sgNotes(e).notes.length;
-    return `<button class="sgcard ${e.kind}" data-sent="${esc(e.key)}"><b>${esc(e.n)}</b><span class="who">第 ${e.from}–${e.to} 小節・${nn} 個音</span><span class="st">${[0,1,2].map(i=>i<(b.stars||0)?'★':'☆').join('')}</span>${b.score?`<span class="who">最佳 ${b.score} 分</span>`:''}</button>`}).join('');
+  const bk=BOOKS.find(x=>x.b===sg.book);
+  $('#sgBookBack').classList.toggle('hide',!bk);$('#sgHead').textContent=bk?'📖 '+bk.n:'🎵 樂曲練功房';
+  if(!bk){$('#sgTabs').innerHTML='';
+    $('#sgCards').innerHTML=`<div class="sgorbs">${BOOKS.map(o=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="sgorb" data-sbook="${o.b}" style="--c:${o.c}"><span class="orb"></span><b>${o.n}</b><span class="who">${n?n+' 首':'還沒有曲目'}</span></button>`}).join('')}</div>`;return}
+  $('#sgTabs').innerHTML=[['all','全部'],['song','🎵 整首'],['seg','✂️ 分段挑戰']].map(([k,t])=>`<button class="btn sm ${sg.filter===k?'pri':''}" data-sflt="${k}">${t}</button>`).join('');
+  const list=SONGS.filter(x=>x.book===bk.b).sort((a,c)=>a.page-c.page||a.no-c.no);
+  if(!list.length){$('#sgCards').innerHTML=`<p class="who">${bk.n}還沒有曲目。把課本那一頁拍照傳給 Claude，就能加進來。</p>`;return}
+  const pages=[...new Set(list.map(x=>x.page))];
+  $('#sgCards').innerHTML=pages.map(pg=>`<div class="sgpage"><h3>第 ${pg} 頁</h3>${list.filter(x=>x.page===pg).map(S=>{
+    const es=sgEntries().filter(e=>e.S===S&&(sg.filter==='all'||sg.filter===e.kind));
+    return `<div class="sgsong"><div class="sgno">第 ${S.no} 首</div><div class="sgrow">${es.map(e=>{const b=SGB[bestKey(e)]||{},nn=sgNotes(e).notes.length;
+      return `<button class="sgcard ${e.kind}" data-sent="${esc(e.key)}"><b>${e.kind==='song'?esc(S.n):esc(e.n.split('・').pop())}</b><span class="who">${e.kind==='song'?'整首・':''}第 ${e.from}–${e.to} 小節・${nn} 個音</span><span class="st">${[0,1,2].map(i=>i<(b.stars||0)?'★':'☆').join('')}</span>${b.score?`<span class="who">最佳 ${b.score} 分</span>`:''}</button>`}).join('')}</div></div>`}).join('')}</div>`).join('');
 }
 /* ---------- pre-start ---------- */
 function sgPre(e){sg.ent=e;sgShow('sgPre');const I=TR[tr.ins];
@@ -1954,9 +1972,11 @@ function sgStaff(){const I=GS.I,PXB=90;GS.SPX=PXB;const clef=I.clef||'g',bot=92,
     :`<g transform="translate(0 ${o})"><path d="M50 100 L40 22 C38 8 56 10 53 28 C51 42 25 52 25 72 C25 90 58 93 59 76 C60 61 38 58 37 71 C37 79 44 82 49 78" fill="none" stroke="#1a1630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 100 C52 112 38 114 38 106" fill="none" stroke="#1a1630" stroke-width="3" stroke-linecap="round"/><circle cx="41" cy="106" r="4.5" fill="#1a1630"/></g>`;
   $('#sgStaff').innerHTML=`<svg class="sgclef" viewBox="0 0 90 130" height="130">${clefT}</svg><div class="sgstw"><svg id="sgStaffIn" viewBox="0 -10 ${w} 140" width="${w}" height="140">${h}</svg></div><div class="sgcur"></div>`}
 /* ---------- events ---------- */
-$('#v-song').addEventListener('click',e=>{const b=e.target.closest('[data-sins],[data-sflt],[data-sent],[data-sline]');if(!b)return;
+$('#sgBookBack').addEventListener('click',()=>{sg.book=0;renderSong()});
+$('#v-song').addEventListener('click',e=>{const b=e.target.closest('[data-sins],[data-sflt],[data-sent],[data-sline],[data-sbook]');if(!b)return;
   if(b.dataset.sins){tr.ins=b.dataset.sins;try{localStorage.setItem('wb-train',JSON.stringify({ins:tr.ins,oct:tr.oct,dir:tr.dir,bpm:tr.bpm,hold:tr.hold,rest:tr.rest,auto:tr.auto}))}catch(_){}renderSong();return}
   if(b.dataset.sflt){sg.filter=b.dataset.sflt;sgSave();renderSong();return}
+  if(b.dataset.sbook){sg.book=+b.dataset.sbook;renderSong();return}
   if(b.dataset.sent){const en=sgEntries().find(x=>x.key===b.dataset.sent);if(en)sgPre(en);return}
   if(b.dataset.sline){const en=sgEntries().find(x=>x.key===GS.e.S.id+'_'+b.dataset.sline);if(en)sgPre(en)}});
 $('#spMicBtn').addEventListener('click',async()=>{await micStart();$('#spMicMsg').textContent=an?'麥克風已開啟':'無法開啟：Claude 頁面會擋住麥克風，請到 GitHub 網站版';$('#spMicBtn').classList.toggle('hide',!!an);sgPreLoop()});
