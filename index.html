@@ -1888,7 +1888,10 @@ const sgSave=()=>{try{localStorage.setItem('wb-song2',JSON.stringify({sing:sg.si
 let SGB={};try{SGB=JSON.parse(localStorage.getItem('wb-songbest')||'{}')}catch(_){}
 const bestKey=e=>(sg.sing?'唱|':'')+tr.ins+'|'+e.key;
 function sgNotes(e){const I=TR[tr.ins],sc=I.scale?I.scale.split(' ').map(parseN):[];let b=0;const out=[];
-  e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d,len])=>{const n=sc[d]||null;out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?(m=>{while(m<60)m+=12;while(m>79)m-=12;return m})(midiOf(n)):midiOf(n)+I.tr):0,f:I.f?I.f[d]:null});b+=len})});return{notes:out,beats:b}}
+  /* 唱譜：整首一起移八度到好唱的音域，旋律線條不會中途跳八度 */
+  let shift=0;if(sg.sing){const ms=[];e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d])=>{if(sc[d])ms.push(midiOf(sc[d]))})});
+    if(ms.length){const lo=Math.min(...ms),hi=Math.max(...ms);shift=12*Math.round((66-(lo+hi)/2)/12)}}
+  e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d,len])=>{const n=sc[d]||null;out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?midiOf(n)+shift:midiOf(n)+I.tr):0,f:I.f?I.f[d]:null});b+=len})});return{notes:out,beats:b}}
 function sgShow(id){['sgMenu','sgPre','sgGame'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#sgResult').classList.add('hide')}
 /* ---------- menu ---------- */
 function renderSong(){if(sg.run)return;sgShow('sgMenu');
