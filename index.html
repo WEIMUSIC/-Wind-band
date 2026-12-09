@@ -750,6 +750,11 @@ function profileHTML(s,attDocs,ns,ed,ts,st,ls){
 /* ---- 分部課課堂紀錄表 ---- */
 const LA=['認真積極','表現持平','多話分心','消極散漫'],LR=['非常好','良好','尚可','不理想','多努力'];
 const lid=(sid,d)=>sid+'_'+d;
+const lessonStar=l=>l.att==='認真積極'&&l.res==='非常好';
+/* 課堂態度「認真積極」且練習成果「非常好」→ C 團自動得 1 個能量碎片；改掉就自動收回 */
+async function lessonStamp(l,on){if(!db||!STAMP_BANDS.includes(l.band))return false;const id='lsn_'+l.sid+'_'+l.date,has=stamps.some(x=>x.id===id);
+  if(on&&!has){await db.doc('stamps/'+id).set({sid:l.sid,band:l.band,kind:'frag',reason:'分部課表現優秀',date:l.date,by:l.by||'分部老師',ts:Date.now()});return 'add'}
+  if(!on&&has){await db.doc('stamps/'+id).delete();return 'del'}return false}
 function lessonCard(s,ls,ed){const me=ident(),par=me.role==='parent'&&me.p&&me.p.sid===s.id;ls=[...ls].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   if(!ls.length&&!ed)return '';
   return `<div class="card" style="margin-top:16px"><h3>分部課課堂紀錄</h3>${ls.map(l=>lessonView(l,{par,ed})).join('')||'<p class="who" style="margin:0">還沒有分部課紀錄。分部老師在聲部艙填寫。</p>'}</div>`}
@@ -772,12 +777,13 @@ function openLesson(sid,d,back){const s=students.find(x=>x.id===sid);if(!s)retur
     <fieldset style="border:1px solid var(--line);border-radius:12px;padding:8px 12px"><legend>用品</legend>${radio('gear',['齊全','缺帶'],ex.gear==='miss'?'缺帶':ex.gear==='ok'?'齊全':'')}<input name="miss" value="${esc(ex.miss||'')}" placeholder="缺帶什麼？例如：譜夾、竹片" style="width:100%"></fieldset>
     <label>親師溝通<textarea name="msg" rows="3" placeholder="想讓家長知道的事" style="width:100%">${esc(ex.msg||'')}</textarea></label>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri">儲存紀錄表</button>${ex.id?'<button type="button" class="btn" id="lsDel">刪除這份</button>':''}</div>
-    <p class="who" style="margin:0">儲存後，社團老師與家長會在孩子的檔案看到這份紀錄並簽名。</p></form>`,el=>{
+    <p class="who" style="margin:0">儲存後，社團老師與家長會在孩子的檔案看到這份紀錄並簽名。${STAMP_BANDS.includes(s.band)?`課堂態度「認真積極」且練習成果「非常好」，會自動得到 1 個${FRAG}。`:''}</p></form>`,el=>{
     el.querySelector('#lsForm').addEventListener('submit',e=>{e.preventDefault();if(!db){toast('尚未連線');return}const v=Object.fromEntries(new FormData(e.target)),dd=v.date||today();
       const doc={sid,band:s.band,section:s.section,date:dd,att:v.att||'',res:v.res||'',prog:(v.prog||'').trim(),gear:v.gear==='缺帶'?'miss':v.gear==='齊全'?'ok':'',miss:v.gear==='缺帶'?(v.miss||'').trim():'',msg:(v.msg||'').trim(),by:heroInfo().name||'分部老師',ts:Date.now()};
       const keep=ex.id===lid(sid,dd)?{dirSign:ex.dirSign||null,parSign:ex.parSign||null}:{dirSign:null,parSign:null};
-      db.doc('lessons/'+lid(sid,dd)).set({...doc,...keep}).then(()=>{toast('紀錄表已儲存');closeDrawer();back&&back()},()=>toast('沒有存到（需要老師權限）'))});
-    const del=el.querySelector('#lsDel');if(del)del.addEventListener('click',()=>{if(!del.dataset.ok){del.dataset.ok=1;del.textContent='確定刪除？';return}db.doc('lessons/'+ex.id).delete().then(()=>{toast('已刪除');closeDrawer();back&&back()},()=>toast('刪除失敗'))})})}
+      db.doc('lessons/'+lid(sid,dd)).set({...doc,...keep}).then(async()=>{let r=false;try{r=await lessonStamp(doc,lessonStar(doc))}catch(_){}
+        toast(r==='add'?`紀錄表已儲存，${s.name} 獲得 1 個${FRAG}（認真積極＋非常好）`:r==='del'?`紀錄表已儲存，已收回分部課的${FRAG}`:'紀錄表已儲存');closeDrawer();back&&back()},()=>toast('沒有存到（需要老師權限）'))});
+    const del=el.querySelector('#lsDel');if(del)del.addEventListener('click',()=>{if(!del.dataset.ok){del.dataset.ok=1;del.textContent='確定刪除？';return}db.doc('lessons/'+ex.id).delete().then(()=>lessonStamp(ex,false).catch(()=>{})).then(()=>{toast('已刪除');closeDrawer();back&&back()},()=>toast('刪除失敗'))})})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lsign]');if(!b||!db)return;const id=b.dataset.lid;
   if(b.dataset.lsign==='dir'){db.doc('lessons/'+id).update({dirSign:{name:heroInfo().name||'社團老師',ts:Date.now()}}).then(()=>toast('已簽名'),()=>toast('簽名失敗'));return}
   const reply=prompt('家長簽名：可以留一句話給老師（不留也可以）','')??null;if(reply===null)return;
@@ -1314,13 +1320,12 @@ function openBooth(sec){
   const me=ident(),own=me.role!=='sec'||me.section===sec.k;
   const co=teachers.filter(t=>t.role==='sec'&&t.section===sec.k);
   const rollOK=own&&can('staff');
-  const rows=allowBands().map(b=>{const l=students.filter(s=>s.band===b&&s.section===sec.k).sort((a,c)=>(a.chair||99)-(c.chair||99));const rec=(att[b+'_'+boothDate]||{}).s||{};return l.length?`<div class="grp" style="padding-left:0">${b} 團・${l.length} 人</div>`+l.map(s=>{const t=statsFor(s,att),cur=rec[s.id]||'';return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line)"><button class="li" data-sid="${esc(s.id)}" style="flex:1 1 150px;width:auto">${avatar(s,32)}<span>${esc(s.name)}</span><span class="s num">${t.rate==null?'—':t.rate+'%'}</span></button>${rollOK?(()=>{const l=lessons.find(x=>x.id===lid(s.id,boothDate));return `<button class="btn sm" data-lsn="${esc(s.id)}" style="${l?'background:#2a4b5b':''}">${l?(l.parSign?'紀錄表 ✓家長已簽':'紀錄表 ✓'):'紀錄表'}</button>`})():''}${rollOK&&STAMP_BANDS.includes(b)?(()=>{const got=stamps.some(x=>x.sid===s.id&&x.reason==='分部課表現優秀'&&x.date===boothDate);return `<button class="btn sm" data-exc="${esc(s.id)}" ${got?'disabled':''} style="${got?'background:#5fe0a0;color:#07131b':''}">${got?'✓ 優秀':'優秀 ＋1'}</button>`})():''}${rollOK?`<span style="display:flex;gap:4px">${Object.entries(ST).map(([k,[n,c]])=>`<button class="btn sm" data-roll="${esc(s.id)}" data-b="${b}" data-v="${k}" aria-pressed="${cur===k}" style="min-width:42px;padding:0 8px;${cur===k?`background:${c};border-color:${c};color:#07131b`:''}" aria-label="${n}">${({P:'出',L:'遲',E:'假',A:'缺'})[k]}</button>`).join('')}</span>`:''}</div>`}).join(''):''}).join('');
+  const rows=allowBands().map(b=>{const l=students.filter(s=>s.band===b&&s.section===sec.k).sort((a,c)=>(a.chair||99)-(c.chair||99));const rec=(att[b+'_'+boothDate]||{}).s||{};return l.length?`<div class="grp" style="padding-left:0">${b} 團・${l.length} 人</div>`+l.map(s=>{const t=statsFor(s,att),cur=rec[s.id]||'';return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line)"><button class="li" data-sid="${esc(s.id)}" style="flex:1 1 150px;width:auto">${avatar(s,32)}<span>${esc(s.name)}</span><span class="s num">${t.rate==null?'—':t.rate+'%'}</span></button>${rollOK?(()=>{const l=lessons.find(x=>x.id===lid(s.id,boothDate));return `<button class="btn sm" data-lsn="${esc(s.id)}" style="${l?'background:#2a4b5b':''}">${l?(l.parSign?'紀錄表 ✓家長已簽':'紀錄表 ✓'):'紀錄表'}${l&&lessonStar(l)&&STAMP_BANDS.includes(l.band)?'・💎':''}</button>`})():''}${rollOK?`<span style="display:flex;gap:4px">${Object.entries(ST).map(([k,[n,c]])=>`<button class="btn sm" data-roll="${esc(s.id)}" data-b="${b}" data-v="${k}" aria-pressed="${cur===k}" style="min-width:42px;padding:0 8px;${cur===k?`background:${c};border-color:${c};color:#07131b`:''}" aria-label="${n}">${({P:'出',L:'遲',E:'假',A:'缺'})[k]}</button>`).join('')}</span>`:''}</div>`}).join(''):''}).join('');
   showPanel(`<h2 style="font-size:28px;color:${sec.c}">${sec.n}分艙</h2>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">${co.map(t=>`<span style="display:inline-flex;align-items:center;gap:6px">${tAvatar(t,44)}<span><b>${esc(t.name)}</b><br><span class="who">${esc(roleName(t))}</span></span></span>`).join('')||'<span class="who">尚未設定分部老師</span>'}</div>
   ${rollOK?`<label class="toggle" style="margin-bottom:8px">分部點名日期 <input type="date" id="bDate" value="${esc(boothDate)}" style="min-height:36px"></label><p class="who" style="margin:0 0 6px">出＝出席・遲＝遲到・假＝請假・缺＝缺席，再點一次可取消。</p>`:''}${!own?`<p class="who">這是${sec.n}的分艙，名單由${sec.n}老師管理。</p>`:can('staff')?rows||'<p class="who">這個聲部還沒有船員</p>':'<p class="who">學生名單僅老師可見</p>'}`,
   el=>{el.querySelectorAll('[data-sid]').forEach(b=>b.addEventListener('click',()=>{curSid=b.dataset.sid;const s=students.find(x=>x.id===curSid);if(s)archBand=s.band;closeDrawer();location.hash='#archive'}));
     el.querySelectorAll('[data-lsn]').forEach(b=>b.addEventListener('click',()=>openLesson(b.dataset.lsn,boothDate,()=>openBooth(sec))));
-    el.querySelectorAll('[data-exc]').forEach(b=>b.addEventListener('click',()=>addStamp(b.dataset.exc,'frag','分部課表現優秀',boothDate).then(()=>{toast(`獲得 1 個${FRAG}（分部課表現優秀）`);setTimeout(()=>openBooth(sec),250)},()=>toast('沒有存到'))));
     el.querySelectorAll('[data-roll]').forEach(b=>b.addEventListener('click',()=>{const cur=((att[b.dataset.b+'_'+boothDate]||{}).s||{})[b.dataset.roll];setAtt(b.dataset.b,boothDate,b.dataset.roll,cur===b.dataset.v?'':b.dataset.v);openBooth(sec)}));
     const bd=el.querySelector('#bDate');if(bd)bd.addEventListener('change',()=>{boothDate=bd.value||today();openBooth(sec)})});
 }
