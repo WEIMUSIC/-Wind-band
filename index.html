@@ -2235,7 +2235,7 @@ async function fbInit(){
   try{await load(B+'firebase-app-compat.js');await load(B+'firebase-auth-compat.js');await load(B+'firebase-firestore-compat.js')}catch(_){$('#who').textContent='無法連線到資料庫，請檢查網路';route();return}
   firebase.initializeApp(FBCFG);db=firebase.firestore();
   const pf=$('#tForm [name=pw]');if(pf){pf.type='email';pf.removeAttribute('minlength');pf.placeholder='老師的 Gmail';pf.autocomplete='off'}
-  const AU=firebase.auth();
+  const AU=firebase.auth();AU.languageCode='zh-TW';
   if(AU.isSignInWithEmailLink(location.href)){let em=null;try{em=localStorage.getItem('wb-elink')}catch(_){}
     if(!em)em=(prompt('請再輸入一次剛剛填的 Gmail，完成登入')||'').trim().toLowerCase();
     try{if(em){await AU.signInWithEmailLink(em,location.href);try{localStorage.removeItem('wb-elink');sessionStorage.setItem('wb-elink-ok','1')}catch(_){}setTimeout(()=>toast('登入成功：'+em),800)}}
