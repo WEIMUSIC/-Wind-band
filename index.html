@@ -338,7 +338,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 @media(max-width:860px){.tgrid{grid-template-columns:1fr}}
 </style>
 <section class="view hide" id="v-train">
-  <a class="btn back" href="#bridge">← 回到戰艦</a>
+  <a class="btn back" href="#bridge">← 回訓練中心</a>
   <h2 style="font-size:clamp(28px,3.8vw,40px)">訓練中心・長音訓練</h2>
   <p class="who" style="margin:4px 0 12px">全團一起吹同一個實際音高的降 B 大調：長笛、上低音號、低音號、長號吹降 B 大調，豎笛、小號吹 C 大調，法國號吹 F 大調，薩克斯風吹 G 大調。</p>
   <div class="tabs" id="trIns" style="flex-wrap:wrap"></div>
@@ -901,7 +901,7 @@ const IMGS={
   walk:[[110,405],[300,325],[330,330],[480,265],[560,250],[700,270],[760,325],[830,360],[900,385],[960,430],[1030,460],[1180,525],[760,742]],
   block:[[[305,380],[355,360],[395,385],[380,445],[320,440]],[[535,410],[610,370],[760,410],[800,440],[705,520],[560,470]]],
   npc:[[470,540],[880,560],[250,470],[1000,560],[580,640],[820,660],[430,560],[700,600],[1080,560],[330,500],[950,640],[640,700]],
-  spawn:[660,610],back:{rehearsal:[650,300],archive:[225,405],practice:[870,405]}},
+  spawn:[660,610],back:{rehearsal:[650,300],archive:[225,405],practice:[870,405],tcenter:[1065,500]}},
  rehearsal:{src:'img/rehearsal.jpg',W:1280,H:800,C:16,
   walk:[[130,452],[290,332],[330,322],[480,268],[560,250],[740,302],[770,338],[950,342],[990,402],[1060,422],[1100,470],[1180,522],[760,760]],
   block:[[[550,590],[640,555],[740,600],[735,665],[640,705],[550,660]],[[575,280],[650,252],[728,280],[722,335],[640,352],[575,325]],[[145,455],[200,445],[292,520],[270,552],[145,492]]],
@@ -913,6 +913,10 @@ const IMGS={
  practice:{src:'img/practice.jpg',W:1280,H:800,C:16,
   walk:[[160,425],[590,205],[1140,472],[700,725]],block:[],spawn:[640,225],
   booths:{fl:[495,240,665,360],hn:[375,300,545,420],cl:[650,270,820,440],eu:[250,360,420,485],tp:[530,375,700,500],sx:[805,350,975,515],tu:[405,405,575,560],tb:[685,450,850,580],pc:[560,515,730,640]}},
+ tcenter:{src:'img/training.jpg',W:1280,H:800,C:16,
+  walk:[[440,380],[740,372],[1000,420],[1080,500],[1050,560],[960,610],[960,690],[900,705],[660,652],[440,745],[300,650],[200,565],[260,470]],
+  block:[[[255,500],[400,440],[560,470],[565,565],[420,615],[265,585]],[[565,355],[715,355],[715,425],[565,425]],[[730,430],[840,390],[995,430],[965,535],[830,545]]],
+  spawn:[905,620]},
  archive:{src:'img/archive.jpg',W:1280,H:800,C:16,
   walk:[[120,420],[360,335],[440,295],[520,262],[600,268],[650,302],[780,332],[800,368],[910,398],[932,440],[1050,472],[1180,525],[750,755]],
   block:[[[350,380],[400,360],[432,385],[410,440],[360,430]],[[540,430],[640,390],[790,455],[700,560],[545,490]]],
@@ -926,7 +930,7 @@ function imgFeats(n){
    {t:'練團室',c:'#ff6b4a',hit:[585,115,720,290],at:[650,300],lab:[652,108],lock:!(can('roll')||can('care')),act:()=>(can('roll')||can('care'))?chooseBand(true):toast(canEdit&&ident().role==='sec'?'練團室由指揮與指導老師點名，分部老師請到聲部艙':'練團室僅限指揮與指導老師使用')},
    {t:'檔案室',c:'#5cc6f2',hit:[140,215,265,375],at:[225,405],lab:[200,205],act:()=>enter('archive')},
    {t:'聲部艙・暫停開放',c:'#8be07a',hit:[820,235,915,385],at:[870,405],lab:[868,225],lock:true,act:()=>toast('聲部艙暫時關閉，整修完成後開放')},
-   {t:'訓練中心',c:'#ffd166',hit:[1025,330,1120,465],at:[1065,500],lab:[1072,322],act:()=>{location.hash='#train'}},
+   {t:'訓練中心',c:'#ffd166',hit:[1025,330,1120,465],at:[1065,500],lab:[1072,322],act:()=>enter('tcenter')},
    {t:'船員名冊',c:'#5fe0a0',hit:[300,300,400,450],at:[362,472],lab:[345,290],act:()=>can('crew')?(location.hash='#crew'):toast('船員名冊由艦長管理')},
    {t:'公告欄',c:'#ffd166',hit:[320,130,470,295],at:[410,320],lab:[395,122],act:()=>{location.hash='#board'}},
    {t:'戰艦全息圖',c:'#9fe4ff',hit:[540,300,800,520],at:[600,532],lab:[665,292],act:()=>{location.hash='#holo'}}];
@@ -936,6 +940,11 @@ function imgFeats(n){
    {t:'回艦橋',c:'#5cc6f2',hit:[985,230,1060,390],at:[1012,422],lab:[1025,222],act:()=>enter('hub')},
    {t:`切換 A／B／C・現在 ${band} 團`,c:'#ff6b4a',hit:[770,130,940,335],at:[935,360],lab:[880,122],act:()=>chooseBand(false)},
    {t:'調音器・節拍器',c:'#5fe0a0',hit:[330,210,470,380],at:[430,410],lab:[400,202],act:openTools}];
+  if(n==='tcenter')return[
+   {t:'回艦橋',c:'#5cc6f2',hit:[960,500,1110,710],at:[925,610],lab:[1035,492],act:()=>enter('hub')},
+   {t:'長音練習艙',c:'#5fe0a0',hit:[240,360,560,615],at:[600,610],lab:[400,352],act:()=>{location.hash='#train'}},
+   {t:'樂曲練習艙・建造中',c:'#ffd166',hit:[735,355,1000,545],at:[820,585],lab:[865,345],lock:true,act:()=>toast('樂曲練習艙正在建造中，敬請期待')},
+   {t:'練習排行榜',c:'#9fe4ff',hit:[565,150,715,425],at:[640,470],lab:[640,142],act:()=>toast('練習排行榜會在練習打卡功能完成後開放')}];
   if(n==='archive'){const me=ident(),cab=(b,hit,poly,at,lab)=>{const locked=me.role==='visitor'||(me.role==='parent'&&me.p.band!==b),mine=me.role==='parent'&&me.p.band===b;
       return{t:can('staff')?`${b} 團檔案櫃・${students.filter(s=>s.band===b).length} 人`:mine?`${b} 團・你的孩子在這裡`:locked?`${b} 團檔案櫃・上鎖`:`${b} 團檔案櫃`,c:mine?'#ffd166':locked?'#8fa9b7':'#9fe4ff',hit,poly,at,lab,cab:{locked,mine},act:()=>openCabinet(b)}};
     return[
@@ -1018,6 +1027,7 @@ function sceneDef(n){
     feats:[{w:'j',at:Math.max(1,Math.round(re.W*.62)),t:'回艦橋',kind:'door',c:'#5cc6f2',act:()=>enter('hub')},{w:'j',at:Math.max(3,Math.round(re.W*.3)),span:2,t:'切換 A／B／C',kind:'console',c:'#ff6b4a',act:()=>chooseBand(false)}],ents:re.ents}}
   if(n==='archive')return{title:'檔案室',sub:can('staff')?'點檔案櫃：船員航行日誌或全團生活日誌':ident().role==='parent'?`點發亮的 ${ident().p.band} 團檔案櫃，看孩子的日誌`:'請先用「家長登艦」輸入查詢碼，才能打開檔案櫃',W:13,H:10,fl:['#2b3040','#282c3b'],
     feats:[{w:'i',at:2,t:'回艦橋',kind:'door',c:'#5cc6f2',act:()=>enter('hub')},{w:'i',at:5,span:4,t:'榮譽牆',kind:'honor',c:'#ffd166',act:()=>{location.hash='#honor'}}],ents:archiveEnts()};
+  if(n==='tcenter')return{title:'訓練中心',sub:'左邊長音練習艙・右邊樂曲練習艙（建造中）',W:16,H:10,fl:['#2b3040','#282c3b'],feats:[],ents:[]};
   if(n==='practice')return{title:'聲部艙',sub:'九個聲部分艙，點分艙看該聲部',W:16,H:13,fl:['#1f3b33','#1c362f'],
     feats:[{w:'j',at:1,t:'回艦橋',kind:'door',c:'#5cc6f2',act:()=>enter('hub')}],ents:practiceEnts()};
 }
