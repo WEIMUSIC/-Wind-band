@@ -439,6 +439,8 @@ td select,td input{min-height:38px;padding:4px 8px}
     <div class="form" style="margin:0"><input type="file" id="fbFile" accept=".json,application/json" style="flex:1 1 240px"><button class="btn pri" id="fbGo">開始匯入</button></div>
     <p id="fbMsg" class="who" style="margin:8px 0 0;min-height:1.4em"></p>
   </div>
+  <div class="card form" id="moveBox" style="margin-top:16px"><b style="flex-basis:100%">整團換團（換學年用）</b><span class="who" style="flex-basis:100%;margin-top:-6px">把一整團的學生搬到另一團，查詢碼、能量章、出缺席紀錄都會保留。建議從高年級的團開始搬，避免兩團混在一起。</span>
+    <label class="who">把 <select id="mvFrom"><option>A</option><option>B</option><option selected>C</option></select> 團的全部學生</label><label class="who">搬到 <select id="mvTo"><option>A</option><option selected>B</option><option>C</option><option value="__grad">畢業（移出名冊）</option></select></label><button class="btn" id="mvGo">開始搬移</button></div>
   <div class="card" style="margin-top:16px"><div class="scroll"><table class="stack" id="crewTable"></table></div></div>
 </section>
 
@@ -490,7 +492,11 @@ let wq=Promise.resolve();
 /* ---- 點名場次：C 團一天可能有好幾次點名 ---- */
 const SESS_C={1:['晨練'],3:['晨練','課托','分部課'],4:['課托','合奏課']};
 const MAIN_SESS=['晨練','團練'];
-function sessionsFor(b,d){const wd=new Date((d||today())+'T12:00').getDay();if(STAMP_BANDS.includes(b))return SESS_C[wd]||['晨練'];return['團練']}
+const tBands=t=>t.role==='cond'?BANDS:(t.bands||[]);
+function schedTeacher(b){return teachers.filter(t=>t.sched&&['dir','cond'].includes(t.role)&&tBands(t).includes(b)).sort((x,y)=>(x.role==='dir'?0:1)-(y.role==='dir'?0:1))[0]}
+function sessionsFor(b,d){const wd=new Date((d||today())+'T12:00').getDay(),t=schedTeacher(b);
+  if(t){const l=(t.sched[wd]||[]).filter(Boolean);return l.length?l:['團練']}
+  if(STAMP_BANDS.includes(b))return SESS_C[wd]||['晨練'];return['團練']}
 function attKey(b,d,ss){return !ss||MAIN_SESS.includes(ss)?b+'_'+d:b+'_'+d+'_'+ss}
 let sess='';
 function curSess(){const l=sessionsFor(band,date);if(ident().role==='care'&&l.includes('課托'))sess='課托';if(!l.includes(sess))sess=l[0];return sess}
@@ -669,7 +675,7 @@ $('#allIn').addEventListener('click',()=>{if(!canEdit)return;const map={...((att
 /* ---- stats ---- */
 function statsFor(s,attDocs){
   const c={P:0,L:0,E:0,A:0},hist=[];
-  Object.values(attDocs).filter(d=>d.band===s.band).sort((a,b)=>a.date<b.date?-1:1).forEach(d=>{const v=(d.s||{})[s.id];if(v){c[v]++;hist.push([d.date,v])}});
+  Object.values(attDocs).filter(d=>(d.s||{})[s.id]).sort((a,b)=>a.date<b.date?-1:1).forEach(d=>{const v=(d.s||{})[s.id];if(v){c[v]++;hist.push([d.date,v])}});
   const tot=c.P+c.L+c.E+c.A,rate=tot?Math.round((c.P+c.L)/tot*100):null;
   return {c,tot,rate,hist:hist.slice(-18)};
 }
@@ -728,7 +734,7 @@ const gemSvg=(c,sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria
 const shardSvg=sz=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M7 4 L15 2 L19 12 L11 21 L5 13Z" fill="#9fe4ff"/><path d="M7 4 L15 2 L13 10Z" fill="#fff" opacity=".55"/></svg>`;
 function stampStats(s,attDocs,list){
   const mine=(list||stamps).filter(x=>x.sid===s.id);let on=0;
-  Object.values(attDocs||{}).forEach(d=>{if(d.band===s.band&&(d.session||'晨練')==='晨練'&&(d.s||{})[s.id]==='P')on++});
+  Object.values(attDocs||{}).forEach(d=>{if((d.session||'晨練')==='晨練'&&(d.s||{})[s.id]==='P')on++});
   const frag=mine.filter(x=>x.kind==='frag').length,crysM=mine.filter(x=>x.kind==='crys').length,drinks=mine.filter(x=>x.kind==='drink').length;
   const earned=Math.floor(on/5)+Math.floor(frag/10)+crysM;
   return{on,onR:on%5,frag,fragR:frag%10,earned,crys:earned-drinks*DRINK_AT,drinks,list:mine.slice().sort((a,b)=>b.ts-a.ts)}}
@@ -930,10 +936,19 @@ function openTEdit(id){const t=teachers.find(x=>x.id===id);if(!t)return;const R=
     <label>身分 <select name="role">${R.map(([k,n])=>`<option value="${k}" ${t.role===k?'selected':''}>${n}</option>`).join('')}</select></label>
     <label id="teSecL">分部 <select name="section">${SEC.map(x=>`<option value="${x.k}" ${t.section===x.k?'selected':''}>${x.n}</option>`).join('')}</select></label>
     <div id="teBandL">負責 ${BANDS.map(b=>`<label style="margin-right:12px"><input type="checkbox" name="b" value="${b}" ${(t.bands||[]).includes(b)?'checked':''} style="min-height:0"> ${b} 團</label>`).join('')}</div>
+    <fieldset id="teSchL" style="border:1px solid var(--line);border-radius:12px;padding:8px 12px"><legend>上課時間（每天要點名的場次）</legend>
+      <p class="who" style="margin:0 0 6px">用頓號分開，例如「晨練、課托、分部課」。沒上課的日子留空。「晨練」會算準時到換晶石，「分部課」給聲部艙點名，「合奏課」給合奏課結算，「課托」給課托老師點名。</p>
+      ${[1,2,3,4,5,6].map(w=>{const cur=(t.sched||(t.stamps?SESS_C:{}))[w]||[];return `<label style="display:flex;align-items:center;gap:8px;margin:4px 0">星期${'日一二三四五六'[w]} <input name="w${w}" value="${esc(cur.join('、'))}" placeholder="（沒有上課）" style="flex:1;min-height:36px"></label>`}).join('')}</fieldset>
     <label id="teStL" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="stamps" ${t.stamps?'checked':''} style="min-height:0;width:20px;height:20px"> 使用能量章獎勵制度（晨練點名、能量碎片與晶石）</label>
-    <button class="btn pri">儲存</button></form>`,el=>{const f=el.querySelector('#teForm'),sync=()=>{const r=f.role.value;el.querySelector('#teSecL').classList.toggle('hide',r!=='sec');el.querySelector('#teBandL').classList.toggle('hide',r==='cap');el.querySelector('#teStL').classList.toggle('hide',!['dir','cond'].includes(r))};f.role.addEventListener('change',sync);sync();
+    <button class="btn pri">儲存</button></form>`,el=>{const f=el.querySelector('#teForm'),sync=()=>{const r=f.role.value;el.querySelector('#teSecL').classList.toggle('hide',r!=='sec');el.querySelector('#teBandL').classList.toggle('hide',r==='cap');el.querySelector('#teStL').classList.toggle('hide',!['dir','cond'].includes(r));el.querySelector('#teSchL').classList.toggle('hide',!['dir','cond'].includes(r))};f.role.addEventListener('change',sync);sync();
     f.addEventListener('submit',e=>{e.preventDefault();if(!db||!canEdit)return;const fd=new FormData(f),role=fd.get('role'),bands=fd.getAll('b');if(role==='dir'&&!bands.length){toast('請勾選負責哪一團');return}
-      db.doc('teachers/'+id).update({name:String(fd.get('name')).trim(),role,section:role==='sec'?fd.get('section'):null,bands:role==='cap'?[]:bands,stamps:['dir','cond'].includes(role)&&!!fd.get('stamps')}).then(()=>{toast('身分已更新');closeDrawer()},()=>toast('更新失敗（需要艦長權限）'))})})}
+      db.doc('teachers/'+id).update({name:String(fd.get('name')).trim(),role,section:role==='sec'?fd.get('section'):null,bands:role==='cap'?[]:bands,stamps:['dir','cond'].includes(role)&&!!fd.get('stamps'),sched:['dir','cond'].includes(role)?Object.fromEntries([1,2,3,4,5,6].map(w=>[w,String(fd.get('w'+w)||'').split(/[、,，\s]+/).map(x=>x.trim()).filter(Boolean)])):null}).then(()=>{toast('身分已更新');closeDrawer()},()=>toast('更新失敗（需要艦長權限）'))})})}
+$('#mvGo').addEventListener('click',async()=>{const b=$('#mvGo'),f=$('#mvFrom').value,t=$('#mvTo').value,l=students.filter(s=>s.band===f);if(!db||!can('crew'))return;
+  if(t===f){toast('來源和目的地是同一團');return}if(!l.length){toast(f+' 團沒有學生');return}
+  const msg=t==='__grad'?`確定把 ${f} 團 ${l.length} 位學生移出名冊（畢業）？`:`確定把 ${f} 團 ${l.length} 位學生搬到 ${t} 團？`;
+  if(b.dataset.ok!==f+t){b.dataset.ok=f+t;b.textContent=msg+' 再按一次確認';return}b.dataset.ok='';b.disabled=true;let n=0;
+  for(const s of l){try{if(t==='__grad')await db.doc('students/'+s.id).delete();else await db.doc('students/'+s.id).update({band:t,pos:null,chair:null})}catch(_){}n++;b.textContent=`處理中 ${n}/${l.length}`}
+  b.disabled=false;b.textContent='開始搬移';toast(t==='__grad'?`已移出 ${n} 位學生`:`已把 ${n} 位學生搬到 ${t} 團`)});
 $('#tList').addEventListener('submit',e=>{const f=e.target.closest('[data-pwf]');if(!f)return;e.preventDefault();if(!db||!canEdit)return;const id=f.dataset.pwf,v=f.querySelector('input').value;
   setPin(id,v).then(()=>{toast(FB?'Gmail 已設定':'密碼已更新');f.reset();f.classList.add('hide')},()=>toast('更新失敗'))});
 function parseLine(line){
