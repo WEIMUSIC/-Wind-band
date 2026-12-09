@@ -1797,11 +1797,11 @@ function voice(ins,f,t,vol){const c=ac(),V=VOX[ins]||VOX.fl;t=t??c.currentTime;v
   const o=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain();
   if(!pwCache[ins]){const n=V.h.length+1,re=new Float32Array(n),im=new Float32Array(n);V.h.forEach((a,i)=>im[i+1]=a);pwCache[ins]=c.createPeriodicWave(re,im)}
   o.setPeriodicWave(pwCache[ins]);o.frequency.setValueAtTime(f,t);lp.type='lowpass';lp.frequency.value=V.lp;lp.Q.value=.7;
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+V.att);o.connect(lp).connect(g).connect(c.destination);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+V.att);o.connect(lp).connect(g).connect(c.destination);
   const extra=[];if(V.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=V.vib[0];lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*V.vib[1],t+.35);l.connect(lg).connect(o.frequency);l.start(t);extra.push(l)}
   if(V.br){const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const ns=c.createBufferSource(),bp=c.createBiquadFilter(),ng=c.createGain();ns.buffer=nb;ns.loop=true;bp.type='bandpass';bp.frequency.value=f*2;bp.Q.value=1.2;ng.gain.value=V.br*vol/.16;ns.connect(bp).connect(ng).connect(g);ns.start(t);extra.push(ns)}
   o.start(t);return{o,g,stop(at){const now=c.currentTime;at=Math.max(at??now,now);try{
-    if(at>now+.02){g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0001,at+.14)}
+    if(at>now+.02){g.gain.setValueAtTime(vol,at);g.gain.setTargetAtTime(0,at,.05)}
     else{if(g.gain.cancelAndHoldAtTime)g.gain.cancelAndHoldAtTime(now);else{g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(vol,now)}g.gain.setTargetAtTime(0,now,.04)}
     o.stop(at+.3);extra.forEach(x=>x.stop(at+.3))}catch(_){}}}}
 function drumHit(t){const c=ac(),nb=c.createBuffer(1,c.sampleRate*.2,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
@@ -1811,7 +1811,7 @@ $('#trMain').addEventListener('click',e=>{if(e.target.id!=='trRef')return;if(tr.
   const I=TR[tr.ins],n=trSeq()[tr.i];if(!n)return;const c=ac();c.resume&&c.resume();refOsc=voice(tr.ins,hz(midiOf(n)+I.tr));tr.ref=true;renderTrain()});
 /* 節拍器的「滴」聲會被麥克風收到：每一聲前後約 0.15 秒，調音器暫停判讀 */
 let clickTimes=[];const nearClick=()=>{if(!AC)return false;const n=AC.currentTime;return clickTimes.some(t=>n>=t-.02&&n<=t+.15)};
-function click(t,acc){clickTimes.push(t);if(clickTimes.length>16)clickTimes.shift();const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.5:.3,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.08)}
+function click(t,acc,soft){clickTimes.push(t);if(clickTimes.length>16)clickTimes.shift();const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1500:1000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(soft?(acc?.12:.07):(acc?.5:.3),t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.08)}
 let mt={next:0,beat:0,timer:0,phase:'hold'};
 function trStart(){const c=ac();c.resume&&c.resume();tr.run=true;mt={next:c.currentTime+.15,beat:0,phase:'hold',good:0,total:0};
   const tick=()=>{if(!tr.run)return;const c=ac(),spb=60/tr.bpm;
@@ -1904,7 +1904,7 @@ function sgStart(){const e=sg.ent;if(!e)return;const I=TR[tr.ins],{notes,beats}=
   GS={e,I,notes,beats,spb,t0:c.currentTime+.3+lead*spb,hearts:10,score:0,combo:0,maxc:0,fever:false,np:0,ng:0,nm:0,ltot:notes.filter(n=>n.len>=2).length,lok:0,fx:[],streak:0,lastF:0,art:true,peak:0,prevR:0,scoring:!!an,done:false};
   notes.forEach(n=>{n.res=null;n.mt=0;n.hold=0;n.htot=0});
   for(let i=0;i<lead;i++)click(c.currentTime+.3+i*spb,i===0);
-  if(sg.metro)for(let b=0;b<beats;b++)click(GS.t0+b*spb,b%4===0);
+  if(sg.metro)for(let b=0;b<beats;b++)click(GS.t0+b*spb,b%4===0,sg.demo);
   if(sg.demo)notes.forEach(n=>sgTone(GS.t0+n.start*spb,n.hz,n.len*spb*.9));
   sgShow('sgGame');sgStaff();sg.run=true;cancelAnimationFrame(sg.raf);
   $('#sgMode').textContent=GS.scoring?'':'沒有麥克風：練習模式（不計分），到 GitHub 網站版並允許麥克風才能闖關';
