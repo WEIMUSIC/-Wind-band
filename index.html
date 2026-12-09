@@ -491,12 +491,14 @@ let band='A',date=today(),roll=false,archBand='A',curSid=null,parentData=null;
 let wq=Promise.resolve();
 /* ---- 點名場次：C 團一天可能有好幾次點名 ---- */
 const SESS_C={1:['晨練'],3:['晨練','課托','分部課'],4:['課托','合奏課']};
+/* 還沒有指導老師設定上課時間的團：B 團週三、週四下午有課托 */
+const BAND_SCHED={B:{3:['課托'],4:['課托']}};
 const MAIN_SESS=['晨練','團練'];
 const tBands=t=>t.role==='cond'?BANDS:(t.bands||[]);
 function schedTeacher(b){return teachers.filter(t=>t.sched&&['dir','cond'].includes(t.role)&&tBands(t).includes(b)).sort((x,y)=>(x.role==='dir'?0:1)-(y.role==='dir'?0:1))[0]}
 function sessionsFor(b,d){const wd=new Date((d||today())+'T12:00').getDay(),t=schedTeacher(b);
   if(t){const l=(t.sched[wd]||[]).filter(Boolean);return l.length?l:['團練']}
-  if(STAMP_BANDS.includes(b))return SESS_C[wd]||['晨練'];return['團練']}
+  if(STAMP_BANDS.includes(b))return SESS_C[wd]||['晨練'];if(BAND_SCHED[b])return BAND_SCHED[b][wd]||['團練'];return['團練']}
 function attKey(b,d,ss){return !ss||MAIN_SESS.includes(ss)?b+'_'+d:b+'_'+d+'_'+ss}
 let sess='';
 function curSess(){const l=sessionsFor(band,date);if(ident().role==='care'&&l.includes('課托'))sess='課托';if(!l.includes(sess))sess=l[0];return sess}
@@ -938,7 +940,7 @@ function openTEdit(id){const t=teachers.find(x=>x.id===id);if(!t)return;const R=
     <div id="teBandL">負責 ${BANDS.map(b=>`<label style="margin-right:12px"><input type="checkbox" name="b" value="${b}" ${(t.bands||[]).includes(b)?'checked':''} style="min-height:0"> ${b} 團</label>`).join('')}</div>
     <fieldset id="teSchL" style="border:1px solid var(--line);border-radius:12px;padding:8px 12px"><legend>上課時間（每天要點名的場次）</legend>
       <p class="who" style="margin:0 0 6px">用頓號分開，例如「晨練、課托、分部課」。沒上課的日子留空。「晨練」會算準時到換晶石，「分部課」給聲部艙點名，「合奏課」給合奏課結算，「課托」給課托老師點名。</p>
-      ${[1,2,3,4,5,6].map(w=>{const cur=(t.sched||(t.stamps?SESS_C:{}))[w]||[];return `<label style="display:flex;align-items:center;gap:8px;margin:4px 0">星期${'日一二三四五六'[w]} <input name="w${w}" value="${esc(cur.join('、'))}" placeholder="（沒有上課）" style="flex:1;min-height:36px"></label>`}).join('')}</fieldset>
+      ${[1,2,3,4,5,6].map(w=>{const cur=(t.sched||(t.stamps?SESS_C:BAND_SCHED[(t.bands||[])[0]]||{}))[w]||[];return `<label style="display:flex;align-items:center;gap:8px;margin:4px 0">星期${'日一二三四五六'[w]} <input name="w${w}" value="${esc(cur.join('、'))}" placeholder="（沒有上課）" style="flex:1;min-height:36px"></label>`}).join('')}</fieldset>
     <label id="teStL" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="stamps" ${t.stamps?'checked':''} style="min-height:0;width:20px;height:20px"> 使用能量章獎勵制度（晨練點名、能量碎片與晶石）</label>
     <button class="btn pri">儲存</button></form>`,el=>{const f=el.querySelector('#teForm'),sync=()=>{const r=f.role.value;el.querySelector('#teSecL').classList.toggle('hide',r!=='sec');el.querySelector('#teBandL').classList.toggle('hide',r==='cap');el.querySelector('#teStL').classList.toggle('hide',!['dir','cond'].includes(r));el.querySelector('#teSchL').classList.toggle('hide',!['dir','cond'].includes(r))};f.role.addEventListener('change',sync);sync();
     f.addEventListener('submit',e=>{e.preventDefault();if(!db||!canEdit)return;const fd=new FormData(f),role=fd.get('role'),bands=fd.getAll('b');if(role==='dir'&&!bands.length){toast('請勾選負責哪一團');return}
