@@ -145,6 +145,7 @@ a.btn{color:var(--ink)}a.btn.pri{color:#1b0a05}
   <div class="card hide" id="pwBox" style="margin-top:16px;background:var(--panel2)"><div style="display:flex;align-items:center;gap:12px"><span id="pwWho"></span><div><b id="pwName"></b><div class="who">身份驗證</div></div></div>
     <form class="form" id="pwForm"><input type="password" id="pwIn" placeholder="輸入密碼" autocomplete="current-password" aria-label="密碼" style="flex:1 1 200px"><button class="btn pri">確認登艦</button><button type="button" class="btn" id="pwCancel">取消</button></form>
     <div id="gBox" class="hide" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn pri" id="gBtn">用 Google 帳號登入</button><button type="button" class="btn" id="gCancel">取消</button></div>
+    <div id="eBox" class="hide" style="margin-top:12px;padding:10px;border:1px dashed var(--line,#456);border-radius:10px"><div style="font-size:.9em;margin-bottom:6px">Google 視窗打不開（手機常見）？改用 <b>Email 登入連結</b>：輸入 Gmail，到信箱點連結就登入。</div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="eMail" type="email" placeholder="老師的 Gmail" autocomplete="email" style="flex:1 1 180px"><button type="button" class="btn" id="eBtn">寄登入連結</button></div></div>
     <p id="pwMsg" style="color:var(--abs);margin:8px 0 0;min-height:1.4em"></p></div></div></div>
 
 <style>
@@ -510,6 +511,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 <div class="toast hide" id="toast" role="status"></div>
 
 <script>
+(()=>{const ua=navigator.userAgent||'';if(/\bLine\//i.test(ua)&&!/openExternalBrowser=1/.test(location.search)){const u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.replace(u.href)}})();
 {
 const SEC=[['fl','長笛','#6fd6ff',1],['cl','豎笛','#4f9dff',1],['sx','薩克斯風','#ffb84d',2],['hn','法國號','#ff8a5c',2],['tp','小號','#ffe066',3],['tb','長號','#ff6b6b',3],['eu','上低音號','#d59cff',3],['tu','低音號','#8be07a',3],['pc','打擊','#b9c6cf',4]].map(([k,n,c,row])=>({k,n,c,row}));
 const SK=Object.fromEntries(SEC.map(s=>[s.k,s]));
@@ -1482,7 +1484,7 @@ function choose(id){heroId=id;try{localStorage.setItem('wb-hero',heroId)}catch(_
   if(G.meNode){if((G.sc==='rehearsal'&&!can('roll'))||(G.sc==='practice'&&!can('practice')))enter('hub');else buildScene()}
   render();if(location.hash&&location.hash!=='#bridge')route();toast(`歡迎登艦，${heroInfo().name}（${identLabel()}）`)}
 let pwFor=null;
-$('#picks').addEventListener('click',e=>{const g=e.target.closest('[data-glogin]');if(!g)return;if(fbUser&&!fbUser.isAnonymous){googleLogout().then(openPick)}else{pendingTid=null;const bx=$('#pwBox');bx.classList.remove('hide');$('#pwWho').innerHTML='';$('#pwName').textContent='老師／艦長登入';$('#pwMsg').textContent='';$('#pwForm').classList.add('hide');$('#gBox').classList.remove('hide');bx.scrollIntoView({block:'nearest'})}});
+$('#picks').addEventListener('click',e=>{const g=e.target.closest('[data-glogin]');if(!g)return;if(fbUser&&!fbUser.isAnonymous){googleLogout().then(openPick)}else{pendingTid=null;const bx=$('#pwBox');bx.classList.remove('hide');$('#pwWho').innerHTML='';$('#pwName').textContent='老師／艦長登入';$('#pwMsg').textContent='';$('#pwForm').classList.add('hide');$('#gBox').classList.remove('hide'),$('#eBox').classList.remove('hide');bx.scrollIntoView({block:'nearest'})}});
 $('#picks').addEventListener('click',e=>{if(!e.target.closest('[data-par]'))return;$('#pwBox').classList.add('hide');const bx=$('#parBox');bx.classList.remove('hide');$('#parIn').value=parentInfo?parentInfo.code:'';$('#parMsg').textContent='';setTimeout(()=>$('#parIn').focus(),30);bx.scrollIntoView({block:'nearest'})});
 $('#parForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('#parIn').value.trim().toUpperCase();if(code.length<8){$('#parMsg').textContent='查詢碼是 8 碼';return}
   $('#parMsg').textContent='確認中…';const r=await findByCode(code);if(!r){$('#parMsg').textContent='找不到這組查詢碼，請向老師確認';return}
@@ -1492,13 +1494,13 @@ $('#picks').addEventListener('click',async e=>{const b=e.target.closest('[data-h
   if(VISITORS.some(v=>v.id===id)){choose(id);return}
   const t=teachers.find(x=>x.id===id);if(!t)return;
   if(authed.has(id)){choose(id);return}
-  if(FB){pendingTid=id;showPw(t,'老師請用自己的 Google 帳號（Gmail）登入。',true);$('#gBox').classList.remove('hide');return}
+  if(FB){pendingTid=id;showPw(t,'老師請用自己的 Google 帳號（Gmail）登入。',true);$('#gBox').classList.remove('hide'),$('#eBox').classList.remove('hide');return}
   const pin=await readPin(id);
   if(pin==='deny'){showPw(t,'老師角色需要用老師的帳號登入才能選擇。家長請選訪客角色。',true);return}
   if(!pin){if(canEdit){authed.add(id);choose(id);toast('這位老師還沒設定密碼，請到船員名冊設定');}else showPw(t,'這位老師還沒設定密碼，暫時不能選。',true);return}
   pwFor={t,pin};showPw(t,'');
 });
-function showPw(t,msg,blocked){const bx=$('#pwBox');bx.classList.remove('hide');$('#gBox').classList.add('hide');$('#pwWho').innerHTML=tAvatar(t,56);$('#pwName').textContent=`${t.name}（${roleName(t)}）`;
+function showPw(t,msg,blocked){const bx=$('#pwBox');bx.classList.remove('hide');$('#gBox').classList.add('hide'),$('#eBox').classList.add('hide');$('#pwWho').innerHTML=tAvatar(t,56);$('#pwName').textContent=`${t.name}（${roleName(t)}）`;
   $('#pwMsg').textContent=msg;$('#pwForm').classList.toggle('hide',!!blocked);$('#pwIn').value='';if(!blocked)setTimeout(()=>$('#pwIn').focus(),30);bx.scrollIntoView({block:'nearest'})}
 $('#pwForm').addEventListener('submit',async e=>{e.preventDefault();if(!pwFor)return;const h=await sha(pwFor.pin.salt+$('#pwIn').value);
   if(h===pwFor.pin.hash){authed.add(pwFor.t.id);try{localStorage.setItem(tokKey(pwFor.t.id),h)}catch(_){}const id=pwFor.t.id;pwFor=null;choose(id)}
@@ -1506,18 +1508,22 @@ $('#pwForm').addEventListener('submit',async e=>{e.preventDefault();if(!pwFor)re
 $('#pwCancel').addEventListener('click',()=>{pwFor=null;$('#pwBox').classList.add('hide')});
 $('#gCancel').addEventListener('click',()=>{pendingTid=null;$('#pwBox').classList.add('hide')});
 $('#gBtn').addEventListener('click',()=>googleLogin());
+$('#eBtn').addEventListener('click',async()=>{const em=($('#eMail').value||'').trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){$('#pwMsg').textContent='請輸入正確的 Email';return}
+  try{await firebase.auth().sendSignInLinkToEmail(em,{url:location.origin+location.pathname,handleCodeInApp:true});try{localStorage.setItem('wb-elink',em);if(pendingTid)localStorage.setItem('wb-elink-tid',pendingTid)}catch(_){}
+    $('#pwMsg').textContent=`已寄出登入連結到 ${em}，請打開信箱（也看看垃圾郵件），點信中的連結就會自動登入。`}
+  catch(e){const c=(e&&e.code)||'';$('#pwMsg').textContent=/operation-not-allowed/.test(c)?'Firebase 還沒開啟「電子郵件連結登入」，請艦長到 Authentication 開啟。':'寄送失敗（'+c+'），請稍後再試。'}});
 async function googleLogin(){if(!FB||!window.firebase)return;const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});$('#pwMsg').textContent='登入中…';
-  const hint=setTimeout(()=>{if(!(fbUser&&!fbUser.isAnonymous))$('#pwMsg').textContent='如果沒有出現 Google 登入視窗：請看看是不是開在另一個分頁；或到 iPhone「設定 → Safari」關閉「阻擋彈出式視窗」後再試一次。'},12000);
+  const hint=setTimeout(()=>{if(!(fbUser&&!fbUser.isAnonymous)){$('#pwMsg').textContent='Google 視窗沒有出現或一片空白？請改用下方的「Email 登入連結」。';$('#eBox').classList.remove('hide')}},12000);
   try{await firebase.auth().signInWithPopup(pv);clearTimeout(hint)}catch(e){clearTimeout(hint);const c=(e&&e.code)||'';
-    if(/popup-blocked/.test(c)){$('#pwMsg').textContent='Google 視窗被擋住了，改用整頁登入…';try{await firebase.auth().signInWithRedirect(pv)}catch(_){}}
+    if(/popup-blocked/.test(c)){$('#pwMsg').textContent='Google 視窗被擋住了。請改用下方的「Email 登入連結」。';$('#eBox').classList.remove('hide')}
     else if(/popup-closed|cancelled-popup/.test(c))$('#pwMsg').textContent='登入視窗被關掉了，請再按一次「用 Google 帳號登入」。';
     else if(/unauthorized-domain/.test(c))$('#pwMsg').textContent='這個網址還沒有加入 Firebase 的授權網域。';
     else if(/operation-not-allowed/.test(c))$('#pwMsg').textContent='Firebase 還沒有開啟 Google 登入。';
-    else $('#pwMsg').textContent='登入沒有完成（'+c+'），請再試一次。'}}
+    else $('#pwMsg').textContent='登入沒有完成（'+c+'），可以改用下方的「Email 登入連結」。';$('#eBox').classList.remove('hide')}}
 async function googleLogout(){if(!FB||!window.firebase)return;authed.clear();heroId=null;try{localStorage.removeItem('wb-hero')}catch(_){}await firebase.auth().signOut();toast('已登出 Google')}
 function afterAuth(){if(!FB)return;const em=fbUser&&fbUser.email;
-  if(pendingTid){const want=pendingTid;if(authed.has(want)){pendingTid=null;$('#gBox').classList.add('hide');choose(want)}else if(em){pendingTid=null;$('#pwMsg').textContent=`這個 Google 帳號（${em}）沒有被設定為這位老師，請艦長到船員名冊設定 Gmail。`}}
-  else if(em&&myStaff&&$('#pickov')&&!$('#pickov').classList.contains('hide')&&$('#gBox')&&!$('#gBox').classList.contains('hide')){$('#gBox').classList.add('hide');if(myStaff.tid&&authed.has(myStaff.tid))choose(myStaff.tid);else{$('#pickov').classList.add('hide');render();toast('艦長模式：'+em)}}}
+  if(pendingTid){const want=pendingTid;if(authed.has(want)){pendingTid=null;$('#gBox').classList.add('hide'),$('#eBox').classList.add('hide');choose(want)}else if(em){pendingTid=null;$('#pwMsg').textContent=`這個 Google 帳號（${em}）沒有被設定為這位老師，請艦長到船員名冊設定 Gmail。`}}
+  else if(em&&myStaff&&$('#pickov')&&!$('#pickov').classList.contains('hide')&&$('#gBox')&&!$('#gBox').classList.contains('hide')){$('#gBox').classList.add('hide'),$('#eBox').classList.add('hide');if(myStaff.tid&&authed.has(myStaff.tid))choose(myStaff.tid);else{$('#pickov').classList.add('hide');render();toast('艦長模式：'+em)}}}
 $('#pickClose').addEventListener('click',()=>$('#pickov').classList.add('hide'));
 
 /* board */
@@ -2229,13 +2235,21 @@ async function fbInit(){
   try{await load(B+'firebase-app-compat.js');await load(B+'firebase-auth-compat.js');await load(B+'firebase-firestore-compat.js')}catch(_){$('#who').textContent='無法連線到資料庫，請檢查網路';route();return}
   firebase.initializeApp(FBCFG);db=firebase.firestore();
   const pf=$('#tForm [name=pw]');if(pf){pf.type='email';pf.removeAttribute('minlength');pf.placeholder='老師的 Gmail';pf.autocomplete='off'}
-  firebase.auth().getRedirectResult().catch(()=>{});
+  const AU=firebase.auth();
+  if(AU.isSignInWithEmailLink(location.href)){let em=null;try{em=localStorage.getItem('wb-elink')}catch(_){}
+    if(!em)em=(prompt('請再輸入一次剛剛填的 Gmail，完成登入')||'').trim().toLowerCase();
+    try{if(em){await AU.signInWithEmailLink(em,location.href);try{localStorage.removeItem('wb-elink');sessionStorage.setItem('wb-elink-ok','1')}catch(_){}setTimeout(()=>toast('登入成功：'+em),800)}}
+    catch(e){setTimeout(()=>toast('登入連結已失效或用過了，請重新寄一次'),800)}
+    history.replaceState(null,'',location.pathname+location.hash)}
   firebase.auth().onAuthStateChanged(async u=>{
     if(!u){try{await firebase.auth().signInAnonymously()}catch(_){$('#who').textContent='無法登入資料庫';route()}return}
     fbUser=u;myStaff=null;staffList=[];const em=(u.email||'').toLowerCase();
     if(em&&!u.isAnonymous){if(CAP_EMAILS.includes(em))myStaff={role:'cap'};try{const sn=await db.doc('staff/'+em).get();if(sn.exists)myStaff={...(myStaff||{}),...sn.data(),...(CAP_EMAILS.includes(em)?{role:'cap'}:{})}}catch(_){}}
     canEdit=!!myStaff;canNote=canEdit;
     if(teachers.length){await verifyHero();afterAuth()}
+    let eok=null;try{eok=sessionStorage.getItem('wb-elink-ok')}catch(_){}
+    if(eok&&myStaff){try{sessionStorage.removeItem('wb-elink-ok');localStorage.removeItem('wb-elink-tid')}catch(_){}if(myStaff.tid){authed.add(myStaff.tid);heroId=myStaff.tid;try{localStorage.setItem('wb-hero',heroId)}catch(_){}}}
+    else if(eok&&!myStaff&&u.email){try{sessionStorage.removeItem('wb-elink-ok')}catch(_){}setTimeout(()=>toast(`這個帳號（${u.email}）還沒有被設定為老師`),1200)}
     startData();render();
   });
 }
