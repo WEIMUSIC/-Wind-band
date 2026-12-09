@@ -454,7 +454,7 @@ async function fitImg(b,max){let d=await blobToURL(b);if(d.length<=max)return d;
   for(let i=0;i<6&&d.length>max;i++){m=Math.round(m*.8);const k=Math.min(1,m/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);d=c.toDataURL('image/webp',q)}return d}
 const fbAssets={upload:async b=>{const d=await fitImg(b,800000);if(d.length>900000)throw new Error('big');const id=rid(20);await db.doc('imgs/'+id).set({d,by:fbUser?fbUser.uid:null,ts:Date.now()});imgCache[id]=d;return{id}}};
 const useAssets=async()=>FB?fbAssets:await useAssets();
-let students=[],att={},notes=[],teachers=[],posts=[],honors=[],journals=[],stamps=[],cfg={};let jBand='A';
+let lessons=[];let students=[],att={},notes=[],teachers=[],posts=[],honors=[],journals=[],stamps=[],cfg={};let jBand='A';
 let seatMode=false,pick=null,drag=null;
 let band='A',date=today(),roll=false,archBand='A',curSid=null,parentData=null;
 let wq=Promise.resolve();
@@ -723,7 +723,7 @@ function stampCard(s,attDocs,list,ed){
     ${ed&&canEdit?`<div class="form" style="margin-top:10px">${FRAG_REASONS.map(r=>`<button class="btn sm" data-act="frag" data-r="${esc(r)}">＋${FRAG}・${esc(r)}</button>`).join('')}<input id="fragOther" placeholder="其他原因" style="flex:1 1 120px;min-height:36px"><button class="btn sm" data-act="fragx">頒發</button></div>`:''}
   </div>`;
 }
-function profileHTML(s,attDocs,ns,ed,ts,st){
+function profileHTML(s,attDocs,ns,ed,ts,st,ls){
   const co=coachesOf(s,ts);
   const sec=SK[s.section]||SEC[8],t=statsFor(s,attDocs),c=t.c,tot=t.tot||1;
   const prog=s.progress||[],vids=s.videos||[];
@@ -745,8 +745,43 @@ function profileHTML(s,attDocs,ns,ed,ts,st){
     <div class="card"><h3>錄音與影片</h3>
       ${vids.map((v,i)=>`<div class="row"><a href="${/^https:\/\//.test(v.url)?esc(v.url):'#'}" target="_blank" rel="noopener" style="color:#9fe4ff;flex:1 1 160px">${esc(v.title||v.url)}</a>${ed&&canEdit?`<button class="btn sm" data-act="vdel" data-i="${i}">刪除</button>`:''}</div>`).join('')||'<p class="who" style="margin:0">尚未加入連結</p>'}
       ${ed&&canEdit?`<form class="form" data-form="vid"><input name="title" placeholder="標題，例如：期中個別測驗" required><input name="url" type="url" placeholder="https://（雲端硬碟或 YouTube 連結）" required pattern="https://.*"><button class="btn">加入</button></form>`:''}</div>
-  </div>${stampCard(s,attDocs,st,ed)}`;
+  </div>${stampCard(s,attDocs,st,ed)}${lessonCard(s,ls||lessons.filter(x=>x.sid===s.id),ed)}`;
 }
+/* ---- 分部課課堂紀錄表 ---- */
+const LA=['認真積極','表現持平','多話分心','消極散漫'],LR=['非常好','良好','尚可','不理想','多努力'];
+const lid=(sid,d)=>sid+'_'+d;
+function lessonCard(s,ls,ed){const me=ident(),par=me.role==='parent'&&me.p&&me.p.sid===s.id;ls=[...ls].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(!ls.length&&!ed)return '';
+  return `<div class="card" style="margin-top:16px"><h3>分部課課堂紀錄</h3>${ls.map(l=>lessonView(l,{par,ed})).join('')||'<p class="who" style="margin:0">還沒有分部課紀錄。分部老師在聲部艙填寫。</p>'}</div>`}
+function lessonView(l,o){const sg=(t,v)=>`<span class="chip" style="${v?'background:#17402c;color:#bff5d8':''}">${t}${v?'：'+esc(v):'：未簽'}</span>`;
+  const me=ident(),canDir=me.role==='cap'||me.role==='cond'||(me.role==='dir'&&allowBands().includes(l.band));
+  return `<div class="note" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="m"><b>${esc(l.date)}</b>・${esc((SK[l.section]||{}).n||'')}・${esc(l.by||'分部老師')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"><span class="pill" style="background:var(--panel2)">課堂態度：${esc(l.att||'—')}</span><span class="pill" style="background:var(--panel2)">練習成果：${esc(l.res||'—')}</span><span class="pill" style="background:var(--panel2)">用品：${l.gear==='miss'?'缺帶 '+esc(l.miss||''):l.gear==='ok'?'齊全':'—'}</span></div>
+    ${l.prog?`<p style="margin:4px 0"><b>學習進度：</b>${esc(l.prog)}</p>`:''}${l.msg?`<p style="margin:4px 0"><b>親師溝通：</b>${esc(l.msg)}</p>`:''}
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">${sg('分部老師',l.by)}${sg('社團老師',l.dirSign&&l.dirSign.name)}${sg('家長',l.parSign?'已閱讀':'')}
+      ${o.ed&&canDir&&!l.dirSign?`<button class="btn sm" data-lsign="dir" data-lid="${esc(l.id)}">社團老師簽名</button>`:''}${o.par&&!l.parSign?`<button class="btn sm pri" data-lsign="par" data-lid="${esc(l.id)}">家長簽名（我已閱讀）</button>`:''}</div>
+    ${l.parSign&&l.parSign.reply?`<p style="margin:6px 0 0"><b>家長回覆：</b>${esc(l.parSign.reply)}</p>`:''}</div>`}
+function openLesson(sid,d,back){const s=students.find(x=>x.id===sid);if(!s)return;const ex=lessons.find(x=>x.id===lid(sid,d))||{};
+  const radio=(n,arr,v)=>arr.map(t=>`<label style="display:inline-flex;align-items:center;gap:4px;margin:0 10px 6px 0"><input type="radio" name="${n}" value="${t}" ${v===t?'checked':''} style="min-height:0;width:20px;height:20px">${t}</label>`).join('');
+  showPanel(`<h2 style="font-size:26px">分部課課堂紀錄表</h2><p class="who" style="margin:0 0 10px">${esc(s.name)}・${esc(s.band)} 團・${esc((SK[s.section]||{}).n||'')}</p>
+  <form id="lsForm" style="display:grid;gap:12px">
+    <label class="who">日期 <input type="date" name="date" value="${esc(d)}" style="min-height:36px"></label>
+    <fieldset style="border:1px solid var(--line);border-radius:12px;padding:8px 12px"><legend>課堂態度</legend>${radio('att',LA,ex.att)}</fieldset>
+    <fieldset style="border:1px solid var(--line);border-radius:12px;padding:8px 12px"><legend>練習成果</legend>${radio('res',LR,ex.res)}</fieldset>
+    <label>學習進度<textarea name="prog" rows="3" placeholder="例如：第 12 首前 16 小節，換氣位置要再練" style="width:100%">${esc(ex.prog||'')}</textarea></label>
+    <fieldset style="border:1px solid var(--line);border-radius:12px;padding:8px 12px"><legend>用品</legend>${radio('gear',['齊全','缺帶'],ex.gear==='miss'?'缺帶':ex.gear==='ok'?'齊全':'')}<input name="miss" value="${esc(ex.miss||'')}" placeholder="缺帶什麼？例如：譜夾、竹片" style="width:100%"></fieldset>
+    <label>親師溝通<textarea name="msg" rows="3" placeholder="想讓家長知道的事" style="width:100%">${esc(ex.msg||'')}</textarea></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri">儲存紀錄表</button>${ex.id?'<button type="button" class="btn" id="lsDel">刪除這份</button>':''}</div>
+    <p class="who" style="margin:0">儲存後，社團老師與家長會在孩子的檔案看到這份紀錄並簽名。</p></form>`,el=>{
+    el.querySelector('#lsForm').addEventListener('submit',e=>{e.preventDefault();if(!db){toast('尚未連線');return}const v=Object.fromEntries(new FormData(e.target)),dd=v.date||today();
+      const doc={sid,band:s.band,section:s.section,date:dd,att:v.att||'',res:v.res||'',prog:(v.prog||'').trim(),gear:v.gear==='缺帶'?'miss':v.gear==='齊全'?'ok':'',miss:v.gear==='缺帶'?(v.miss||'').trim():'',msg:(v.msg||'').trim(),by:heroInfo().name||'分部老師',ts:Date.now()};
+      const keep=ex.id===lid(sid,dd)?{dirSign:ex.dirSign||null,parSign:ex.parSign||null}:{dirSign:null,parSign:null};
+      db.doc('lessons/'+lid(sid,dd)).set({...doc,...keep}).then(()=>{toast('紀錄表已儲存');closeDrawer();back&&back()},()=>toast('沒有存到（需要老師權限）'))});
+    const del=el.querySelector('#lsDel');if(del)del.addEventListener('click',()=>{if(!del.dataset.ok){del.dataset.ok=1;del.textContent='確定刪除？';return}db.doc('lessons/'+ex.id).delete().then(()=>{toast('已刪除');closeDrawer();back&&back()},()=>toast('刪除失敗'))})})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lsign]');if(!b||!db)return;const id=b.dataset.lid;
+  if(b.dataset.lsign==='dir'){db.doc('lessons/'+id).update({dirSign:{name:heroInfo().name||'社團老師',ts:Date.now()}}).then(()=>toast('已簽名'),()=>toast('簽名失敗'));return}
+  const reply=prompt('家長簽名：可以留一句話給老師（不留也可以）','')??null;if(reply===null)return;
+  db.doc('lessons/'+id).update({parSign:{ts:Date.now(),reply:String(reply).slice(0,300)}}).then(()=>{toast('已簽名，謝謝您');if(parentData){const l=(parentData.ls||[]).find(x=>x.id===id);if(l)l.parSign={ts:Date.now(),reply};if(parentShown)showParentProfile(parentShown)}},()=>toast(FB?'簽名失敗，請重新登艦後再試':'家長簽名請到 GitHub 網站版操作'))});
 async function upd(s,patch){if(!db)return;wq=wq.then(()=>db.doc('students/'+s.id).update(patch)).catch(()=>toast('沒有存到，請再試一次'))}
 $('#profile').addEventListener('click',e=>{
   const rs=e.target.closest('[data-rsid]');if(rs){curSid=rs.dataset.rsid;renderArchive();return}
@@ -788,10 +823,11 @@ async function showParentProfile(code){
     const ts=tq.docs.map(d=>({id:d.id,...d.data()}));
     const ad={};aq.docs.forEach(d=>ad[d.id]=d.data());
     let pst=[];try{const sq=await db.collection('stamps').where('sid','==',s.id).get();pst=sq.docs.map(d=>({id:d.id,...d.data()}))}catch(_){}
-    parentData={s,ad,ns:nq.docs.map(d=>({id:d.id,...d.data()})),st:pst};
+    let pls=[];try{const lq=await db.collection('lessons').where('sid','==',s.id).get();pls=lq.docs.map(d=>({id:d.id,...d.data()}))}catch(_){}
+    parentData={s,ad,ns:nq.docs.map(d=>({id:d.id,...d.data()})),st:pst,ls:pls};
     $('#portalBox').classList.add('hide');
     parentShown=code;
-    $('#parentProfile').innerHTML=(ident().role==='parent'?'':`<p><button class="btn sm" id="pBack">換一組查詢碼</button></p>`)+profileHTML(s,ad,parentData.ns,false,ts,parentData.st);
+    $('#parentProfile').innerHTML=(ident().role==='parent'?'':`<p><button class="btn sm" id="pBack">換一組查詢碼</button></p>`)+profileHTML(s,ad,parentData.ns,false,ts,parentData.st,parentData.ls);
     const pb=$('#pBack');if(pb)pb.addEventListener('click',()=>{parentData=null;parentShown=null;$('#parentProfile').innerHTML='';$('#portalBox').classList.remove('hide');$('#codeIn').value=''});
   }catch(_){$('#codeMsg').textContent='查詢失敗，請稍後再試'}
 }
@@ -1278,11 +1314,12 @@ function openBooth(sec){
   const me=ident(),own=me.role!=='sec'||me.section===sec.k;
   const co=teachers.filter(t=>t.role==='sec'&&t.section===sec.k);
   const rollOK=own&&can('staff');
-  const rows=allowBands().map(b=>{const l=students.filter(s=>s.band===b&&s.section===sec.k).sort((a,c)=>(a.chair||99)-(c.chair||99));const rec=(att[b+'_'+boothDate]||{}).s||{};return l.length?`<div class="grp" style="padding-left:0">${b} 團・${l.length} 人</div>`+l.map(s=>{const t=statsFor(s,att),cur=rec[s.id]||'';return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line)"><button class="li" data-sid="${esc(s.id)}" style="flex:1 1 150px;width:auto">${avatar(s,32)}<span>${esc(s.name)}</span><span class="s num">${t.rate==null?'—':t.rate+'%'}</span></button>${rollOK&&STAMP_BANDS.includes(b)?(()=>{const got=stamps.some(x=>x.sid===s.id&&x.reason==='分部課表現優秀'&&x.date===boothDate);return `<button class="btn sm" data-exc="${esc(s.id)}" ${got?'disabled':''} style="${got?'background:#5fe0a0;color:#07131b':''}">${got?'✓ 優秀':'優秀 ＋1'}</button>`})():''}${rollOK?`<span style="display:flex;gap:4px">${Object.entries(ST).map(([k,[n,c]])=>`<button class="btn sm" data-roll="${esc(s.id)}" data-b="${b}" data-v="${k}" aria-pressed="${cur===k}" style="min-width:42px;padding:0 8px;${cur===k?`background:${c};border-color:${c};color:#07131b`:''}" aria-label="${n}">${({P:'出',L:'遲',E:'假',A:'缺'})[k]}</button>`).join('')}</span>`:''}</div>`}).join(''):''}).join('');
+  const rows=allowBands().map(b=>{const l=students.filter(s=>s.band===b&&s.section===sec.k).sort((a,c)=>(a.chair||99)-(c.chair||99));const rec=(att[b+'_'+boothDate]||{}).s||{};return l.length?`<div class="grp" style="padding-left:0">${b} 團・${l.length} 人</div>`+l.map(s=>{const t=statsFor(s,att),cur=rec[s.id]||'';return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line)"><button class="li" data-sid="${esc(s.id)}" style="flex:1 1 150px;width:auto">${avatar(s,32)}<span>${esc(s.name)}</span><span class="s num">${t.rate==null?'—':t.rate+'%'}</span></button>${rollOK?(()=>{const l=lessons.find(x=>x.id===lid(s.id,boothDate));return `<button class="btn sm" data-lsn="${esc(s.id)}" style="${l?'background:#2a4b5b':''}">${l?(l.parSign?'紀錄表 ✓家長已簽':'紀錄表 ✓'):'紀錄表'}</button>`})():''}${rollOK&&STAMP_BANDS.includes(b)?(()=>{const got=stamps.some(x=>x.sid===s.id&&x.reason==='分部課表現優秀'&&x.date===boothDate);return `<button class="btn sm" data-exc="${esc(s.id)}" ${got?'disabled':''} style="${got?'background:#5fe0a0;color:#07131b':''}">${got?'✓ 優秀':'優秀 ＋1'}</button>`})():''}${rollOK?`<span style="display:flex;gap:4px">${Object.entries(ST).map(([k,[n,c]])=>`<button class="btn sm" data-roll="${esc(s.id)}" data-b="${b}" data-v="${k}" aria-pressed="${cur===k}" style="min-width:42px;padding:0 8px;${cur===k?`background:${c};border-color:${c};color:#07131b`:''}" aria-label="${n}">${({P:'出',L:'遲',E:'假',A:'缺'})[k]}</button>`).join('')}</span>`:''}</div>`}).join(''):''}).join('');
   showPanel(`<h2 style="font-size:28px;color:${sec.c}">${sec.n}分艙</h2>
   <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0">${co.map(t=>`<span style="display:inline-flex;align-items:center;gap:6px">${tAvatar(t,44)}<span><b>${esc(t.name)}</b><br><span class="who">${esc(roleName(t))}</span></span></span>`).join('')||'<span class="who">尚未設定分部老師</span>'}</div>
   ${rollOK?`<label class="toggle" style="margin-bottom:8px">分部點名日期 <input type="date" id="bDate" value="${esc(boothDate)}" style="min-height:36px"></label><p class="who" style="margin:0 0 6px">出＝出席・遲＝遲到・假＝請假・缺＝缺席，再點一次可取消。</p>`:''}${!own?`<p class="who">這是${sec.n}的分艙，名單由${sec.n}老師管理。</p>`:can('staff')?rows||'<p class="who">這個聲部還沒有船員</p>':'<p class="who">學生名單僅老師可見</p>'}`,
   el=>{el.querySelectorAll('[data-sid]').forEach(b=>b.addEventListener('click',()=>{curSid=b.dataset.sid;const s=students.find(x=>x.id===curSid);if(s)archBand=s.band;closeDrawer();location.hash='#archive'}));
+    el.querySelectorAll('[data-lsn]').forEach(b=>b.addEventListener('click',()=>openLesson(b.dataset.lsn,boothDate,()=>openBooth(sec))));
     el.querySelectorAll('[data-exc]').forEach(b=>b.addEventListener('click',()=>addStamp(b.dataset.exc,'frag','分部課表現優秀',boothDate).then(()=>{toast(`獲得 1 個${FRAG}（分部課表現優秀）`);setTimeout(()=>openBooth(sec),250)},()=>toast('沒有存到'))));
     el.querySelectorAll('[data-roll]').forEach(b=>b.addEventListener('click',()=>{const cur=((att[b.dataset.b+'_'+boothDate]||{}).s||{})[b.dataset.roll];setAtt(b.dataset.b,boothDate,b.dataset.roll,cur===b.dataset.v?'':b.dataset.v);openBooth(sec)}));
     const bd=el.querySelector('#bDate');if(bd)bd.addEventListener('change',()=>{boothDate=bd.value||today();openBooth(sec)})});
@@ -1762,6 +1799,7 @@ function startData(){
   on(db.collection('students'),q=>{clearTimeout(to);students=q.docs.map(d=>({id:d.id,...d.data()}));if(FB)syncCodes();render()},()=>toast('讀取名冊失敗'));
   on(db.collection('att'),q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());att=o;render()});
   on(db.collection('notes'),q=>{notes=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+  on(db.collection('lessons'),q=>{lessons=q.docs.map(d=>({id:d.id,...d.data()}));render()});
   if(FB&&isCapFB())on(db.collection('staff'),q=>{staffList=q.docs.map(d=>({id:d.id,...d.data()}));syncStaff();render()});
   route();
 }
