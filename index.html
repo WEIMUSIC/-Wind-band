@@ -387,6 +387,8 @@ td select,td input{min-height:38px;padding:4px 8px}
 .sghud .chip{background:#0a1a23;border:1px solid #2a4b5b}
 .sgmain{display:grid;grid-template-columns:230px 1fr}
 .sgleft{background:rgba(7,19,27,.88);border:1px solid #2a4b5b;margin:8px;border-radius:16px;padding:10px;text-align:center}
+#sgGame:not(.sing) .sgso{display:none}#sgGame.sing .sgmain{display:none}#sgGame.sing #sgStaff{border-top:0}#sgGame.sing:fullscreen #sgStaff,#sgGame.sing.sgfull #sgStaff{margin:auto 0}#sgGame.sing:fullscreen,#sgGame.sing.sgfull{background:#fbf3e0}
+#sgStaff.nosol .sgsol,#sgStaff.nofing .sgfg{display:none}
 #sgStaff{position:relative;background:#fbf3e0;border-top:3px solid #c9a24a;height:160px;overflow:hidden}
 .sgfix{position:absolute;left:0;top:0;pointer-events:none}
 .sgstw{position:absolute;left:140px;right:0;top:0;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}#sgStaffIn{position:absolute;left:0;top:0;will-change:transform}
@@ -404,14 +406,14 @@ td select,td input{min-height:38px;padding:4px 8px}
   <div id="sgMenu">
     <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn back" href="#bridge">← 回訓練中心</a><button class="btn back hide" id="sgBookBack">📚 回書架</button></div>
     <h2 style="font-size:clamp(28px,3.8vw,40px)" id="sgHead">🎵 樂曲練功房</h2>
-    <p class="who" style="margin:4px 0 10px">外星怪獸要攻擊戰艦了！在怪獸飛到戰艦前吹出正確的音，就能發射雷射擊退牠。</p>
-    <div class="tabs" id="sgIns" style="flex-wrap:wrap;margin-bottom:10px"></div>
+    <p class="who" style="margin:4px 0 10px">外星怪獸要攻擊戰艦了！在怪獸飛到戰艦前吹（唱）出正確的音，就能發射雷射擊退牠。</p>
+    <div id="sgModeSel" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div><div class="tabs" id="sgIns" style="flex-wrap:wrap;margin-bottom:10px"></div>
     <div id="sgTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
     <div id="sgCards"></div>
   </div>
   <div id="sgPre" class="hide">
     <h2 id="spTitle" style="font-size:clamp(28px,4vw,44px);margin:0"></h2><p id="spIns" style="margin:4px 0 10px;color:#ffd166;font-weight:700"></p>
-    <p style="font-weight:700;max-width:620px;margin:0 auto 12px">先按「開啟麥克風」，吹出正確的音才算擊中！建議在安靜的地方、一個人吹，並把喇叭音量調小或戴耳機。</p>
+    <p style="font-weight:700;max-width:620px;margin:0 auto 12px">先按「開啟麥克風」，吹（唱）出正確的音才算擊中！建議在安靜的地方、一個人吹，並把喇叭音量調小或戴耳機。</p>
     <div style="display:flex;gap:10px;justify-content:center;align-items:center"><button class="btn pri" id="spMicBtn">🎤 開啟麥克風</button><b id="spMicMsg">未開啟</b></div>
     <div id="spNote" class="chip" style="margin:10px auto;display:inline-block;padding:8px 16px"></div>
     <p class="who" style="margin:8px 0 0">開始前先選好速度和設定</p>
@@ -422,11 +424,11 @@ td select,td input{min-height:38px;padding:4px 8px}
     <div style="display:flex;gap:12px;justify-content:center;margin-top:12px"><button class="btn pri" id="spGo" style="min-height:60px;font-size:24px;min-width:200px">▶ 開始</button><button class="btn" id="spBack">← 選單</button></div>
   </div>
   <div id="sgGame" class="hide">
-    <div class="sghud"><button class="btn sm" id="sgQuit">← 離開</button><button class="btn sm" id="sgPause">⏸ 暫停</button><button class="btn sm" id="sgFull">⛶ 全螢幕</button><span class="chip" id="sgHearts"></span><span class="chip num">分數 <b id="sgScore">0</b></span><span class="chip" id="sgMult"></span>
+    <div class="sghud"><button class="btn sm" id="sgQuit">← 離開</button><button class="btn sm" id="sgPause">⏸ 暫停</button><button class="btn sm" id="sgFull">⛶ 全螢幕</button><button class="btn sm sgso" id="sgSolT"></button><button class="btn sm sgso" id="sgFingT"></button><span class="chip" id="sgHearts"></span><span class="chip num">分數 <b id="sgScore">0</b></span><span class="chip" id="sgMult"></span>
       <span style="flex:1 1 160px;min-width:120px"><span style="display:block;height:8px;border-radius:4px;background:#1c3442;overflow:hidden"><i id="sgFever" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#ff5fd2,#ffd166)"></i></span><small id="sgFeverT" class="who">FEVER 0/8</small></span>
       <span class="who" id="sgMode" style="flex-basis:100%;color:#ffc94d"></span></div>
     <div style="height:4px;background:#0a1a23"><i id="sgProg" style="display:block;height:100%;width:0;background:#5fe0a0"></i></div>
-    <div class="sgmain"><div class="sgleft"><div class="who">現在吹</div><div id="sgNowName" style="font:900 46px/1 'Chakra Petch';margin-top:4px">♩</div><div id="sgNowSol" style="font-weight:900;font-size:22px"></div><div id="sgNowF" style="margin-top:6px"></div><div id="sgNext" style="border-top:2px dashed #2a4b5b;margin-top:8px;padding-top:6px"></div></div>
+    <div class="sgmain"><div class="sgleft"><div class="who" id="sgNowLab">現在吹</div><div id="sgNowName" style="font:900 46px/1 'Chakra Petch';margin-top:4px">♩</div><div id="sgNowSol" style="font-weight:900;font-size:22px"></div><div id="sgNowF" style="margin-top:6px"></div><div id="sgNext" style="border-top:2px dashed #2a4b5b;margin-top:8px;padding-top:6px"></div></div>
       <div id="sgField" style="min-height:380px"></div></div>
     <div id="sgStaff"></div>
     <div id="sgResult" class="hide"></div>
@@ -1740,6 +1742,7 @@ const TR={
     f:[[0,0,0],[1,0,1],[1,1,0],[1,0,0],[0,0,0],[1,1,0],[0,1,0],[0,0,0],[1,0,0],[0,0,0],[1,0,0],[0,0,0],[1,1,0],[0,1,0],[0,0,0]]},
   pc:{n:'打擊',key:'',clef:'',tr:0,kind:'none',scale:'',f:[]}
 };
+const sgV=()=>sg.sing?'唱':'吹';
 const SOL=['Do','Re','Mi','Fa','Sol','La','Si'],LET={C:0,D:2,E:4,F:5,G:7,A:9,B:11},LIDX={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
 const parseN=t=>{const m=t.match(/^([A-G])(b|#)?(\d)$/);return{l:m[1],a:m[2]==='b'?-1:m[2]==='#'?1:0,o:+m[3]}};
 const midiOf=n=>12*(n.o+1)+LET[n.l]+n.a, nameOf=n=>n.l+(n.a<0?'♭':n.a>0?'♯':'')+n.o;
@@ -1758,6 +1761,7 @@ function staffSVG(n,clef){
   const acc=n.a?`<text x="${x-30}" y="${y+7}" font-size="26" fill="#ffd166" font-family="serif">${n.a<0?'♭':'♯'}</text>`:'';
   return `<svg viewBox="0 ${Math.min(0,y-30)} 280 ${Math.max(130,bot+40-Math.min(0,y-30))}" width="100%" style="max-width:300px" aria-label="${nameOf(n)}">${lines}${ledg}${clefT}${acc}<ellipse cx="${x}" cy="${y}" rx="10" ry="7.5" transform="rotate(-20 ${x} ${y})" fill="#ffd166"/>${d>=ref+4?`<line x1="${x-9}" y1="${y}" x2="${x-9}" y2="${y+7*step}" stroke="#ffd166" stroke-width="2.2"/>`:`<line x1="${x+9}" y1="${y}" x2="${x+9}" y2="${y-7*step}" stroke="#ffd166" stroke-width="2.2"/>`}</svg>`}
 function fingSVG(I,f){
+  if(I.kind==='voice')return `<div style="padding:16px;border:1px dashed var(--line);border-radius:12px;font-weight:700">🎤 不用指法<br>用唱名把這個音唱出來<br><span class="who">高低八度都可以</span></div>`;
   if(f==null)return `<div class="who" style="padding:16px;border:1px dashed var(--line);border-radius:12px">高音區指法請向分部老師確認</div>`;
   if(I.kind==='valve'){const lab=['1','2','3'];return `<svg viewBox="0 0 240 110" width="240" aria-label="按鍵 ${f.map((v,i)=>v?lab[i]:'').join('')||'不按'}">${f.map((v,i)=>`<rect x="${30+i*65}" y="18" width="50" height="58" rx="12" fill="#0a1a23" stroke="#c9a24a" stroke-width="3"/><circle cx="${55+i*65}" cy="47" r="18" fill="${v?'#ffd166':'#1c3442'}" stroke="#c9a24a" stroke-width="2"/><text x="${55+i*65}" y="98" text-anchor="middle" font-size="14" fill="#8fa9b7">第${lab[i]}鍵</text>`).join('')}</svg><div style="margin-top:4px;font-weight:700">${f.some(v=>v)?'按 '+f.map((v,i)=>v?lab[i]:'').filter(Boolean).join('＋'):'全部放開（空按）'}</div>`}
   if(I.kind==='slide')return `<svg viewBox="0 0 300 90" width="300" aria-label="第 ${f} 把位"><rect x="20" y="30" width="260" height="10" rx="5" fill="#2a4b5b"/>${[1,2,3,4,5,6,7].map(p=>`<line x1="${20+(p-1)*43}" x2="${20+(p-1)*43}" y1="22" y2="48" stroke="#8fa9b7"/><text x="${20+(p-1)*43}" y="68" text-anchor="middle" font-size="14" fill="${p===f?'#ffd166':'#8fa9b7'}" font-weight="${p===f?900:400}">${p}</text>`).join('')}<rect x="${10+(f-1)*43}" y="18" width="20" height="34" rx="5" fill="#ffd166"/></svg><div style="margin-top:4px;font-weight:700">第 ${f} 把位</div>`;
@@ -1798,7 +1802,7 @@ let AC=null;const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioCon
 const VOX={fl:{h:[1,.32,.12,.05,.02],lp:4200,att:.07,vib:[5,.004],br:.025},cl:{h:[1,.02,.6,.02,.38,.02,.22,0,.12,0,.06],lp:3200,att:.035},
   sx:{h:[1,.75,.6,.48,.38,.3,.22,.16,.11,.08],lp:3400,att:.035,vib:[5,.005]},hn:{h:[1,.6,.36,.2,.1,.05,.03],lp:1300,att:.09},
   tp:{h:[1,.85,.75,.62,.5,.4,.3,.24,.18,.13,.09],lp:5200,att:.025},tb:{h:[1,.78,.62,.48,.36,.26,.18,.12,.08],lp:2400,att:.045},
-  eu:{h:[1,.6,.34,.2,.11,.06],lp:1700,att:.06},tu:{h:[1,.55,.28,.13,.06,.03],lp:850,att:.07},pc:{h:[1,.3],lp:2000,att:.01}};
+  eu:{h:[1,.6,.34,.2,.11,.06],lp:1700,att:.06},tu:{h:[1,.55,.28,.13,.06,.03],lp:850,att:.07},pc:{h:[1,.3],lp:2000,att:.01},vo:{h:[1,.45,.18,.08,.03],lp:2200,att:.09,vib:[5.5,.007]}};
 const pwCache={};
 function voice(ins,f,t,vol){const c=ac(),V=VOX[ins]||VOX.fl;t=t??c.currentTime;vol=vol??.16;
   const o=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain();
@@ -1870,17 +1874,19 @@ const nCol=n=>ACOL[nIdx(n)];
 const LINES=['第一行','第二行','第三行','第四行','第五行','第六行'];
 /* every playable entry: whole song + each 4-bar line */
 function sgEntries(){const out=[];SONGS.forEach(S=>{out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'song'});for(let i=0;i*4<S.m.length;i++)out.push({key:S.id+'_'+(i+1),S,from:i*4+1,to:Math.min(S.m.length,i*4+4),n:S.n+'・'+LINES[i],kind:'seg'})});return out}
-let sg={speed:.8,demo:true,metro:true,fhint:'both',filter:'all',book:0,ent:null,run:false,raf:0};
-try{const v=JSON.parse(localStorage.getItem('wb-song2')||'{}');['speed','demo','metro','fhint','filter'].forEach(k=>{if(k in v)sg[k]=v[k]})}catch(_){}
-const sgSave=()=>{try{localStorage.setItem('wb-song2',JSON.stringify({speed:sg.speed,demo:sg.demo,metro:sg.metro,fhint:sg.fhint,filter:sg.filter}))}catch(_){}};
+let sg={sing:false,ssol:true,sfing:true,speed:.8,demo:true,metro:true,fhint:'both',filter:'all',book:0,ent:null,run:false,raf:0};
+try{const v=JSON.parse(localStorage.getItem('wb-song2')||'{}');['sing','ssol','sfing','speed','demo','metro','fhint','filter'].forEach(k=>{if(k in v)sg[k]=v[k]})}catch(_){}
+const sgSave=()=>{try{localStorage.setItem('wb-song2',JSON.stringify({sing:sg.sing,ssol:sg.ssol,sfing:sg.sfing,speed:sg.speed,demo:sg.demo,metro:sg.metro,fhint:sg.fhint,filter:sg.filter}))}catch(_){}};
 let SGB={};try{SGB=JSON.parse(localStorage.getItem('wb-songbest')||'{}')}catch(_){}
-const bestKey=e=>tr.ins+'|'+e.key;
+const bestKey=e=>(sg.sing?'唱|':'')+tr.ins+'|'+e.key;
 function sgNotes(e){const I=TR[tr.ins],sc=I.scale?I.scale.split(' ').map(parseN):[];let b=0;const out=[];
-  e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d,len])=>{const n=sc[d]||null;out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(midiOf(n)+I.tr):0,f:I.f?I.f[d]:null});b+=len})});return{notes:out,beats:b}}
+  e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d,len])=>{const n=sc[d]||null;out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?(m=>{while(m<60)m+=12;while(m>79)m-=12;return m})(midiOf(n)):midiOf(n)+I.tr):0,f:I.f?I.f[d]:null});b+=len})});return{notes:out,beats:b}}
 function sgShow(id){['sgMenu','sgPre','sgGame'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#sgResult').classList.add('hide')}
 /* ---------- menu ---------- */
 function renderSong(){if(sg.run)return;sgShow('sgMenu');
-  $('#sgIns').innerHTML=Object.entries(TR).map(([k,v])=>`<button class="tab ${k===tr.ins?'on':''}" data-sins="${k}" style="min-width:auto;padding:0 12px;font:700 15px 'Noto Sans TC';border-color:${(SK[k]||SEC[8]).c}">${v.n}</button>`).join('');
+  if(sg.sing&&!TR[tr.ins].scale)tr.ins='fl';
+  $('#sgModeSel').innerHTML=[[0,'👾 怪獸闖關（吹奏）'],[1,'🎤 唱譜練習']].map(([v,t])=>`<button class="btn ${+sg.sing===v?'pri':''}" data-smode="${v}" style="min-height:48px;font-size:18px">${t}</button>`).join('')+(sg.sing?'<span class="who" style="align-self:center">選自己的樂器，跟著五線譜用唱名唱出來（高低八度都算對）</span>':'');
+  $('#sgIns').innerHTML=Object.entries(TR).filter(([k,v])=>!sg.sing||v.scale).map(([k,v])=>`<button class="tab ${k===tr.ins?'on':''}" data-sins="${k}" style="min-width:auto;padding:0 12px;font:700 15px 'Noto Sans TC';border-color:${(SK[k]||SEC[8]).c}">${v.n}</button>`).join('');
   const bk=BOOKS.find(x=>x.b===sg.book);
   $('#sgBookBack').classList.toggle('hide',!bk);$('#sgHead').textContent=bk?'📖 '+bk.n+(bk.sub?'・'+bk.sub:''):'🎵 樂曲練功房';
   if(!bk){$('#sgTabs').innerHTML='';
@@ -1896,13 +1902,13 @@ function renderSong(){if(sg.run)return;sgShow('sgMenu');
 }
 /* ---------- pre-start ---------- */
 function sgPre(e){sg.ent=e;sgShow('sgPre');const I=TR[tr.ins];if(sg.micWas&&!an)micStart().then(()=>{$('#spMicMsg').textContent=an?'麥克風已開啟':'未開啟';$('#spMicBtn').classList.toggle('hide',!!an);sgPreLoop()});
-  $('#spTitle').textContent=e.n;$('#spIns').textContent=I.n+(I.key?'・'+I.key+' 記譜':'');
+  $('#spTitle').textContent=e.n;$('#spIns').textContent=(sg.sing?'🎤 唱譜練習・':'')+I.n+(I.key?'・'+I.key+' 記譜':'')+(sg.sing?'・高低八度都算對':'');
   $('#spSpeed').value=String(sg.speed);$('#spDemo').value=sg.demo?'1':'0';$('#spMetro').value=sg.metro?'1':'0';$('#spHint').value=sg.fhint;
   $('#spMicMsg').textContent=an?'麥克風已開啟':'未開啟';$('#spMicBtn').classList.toggle('hide',!!an);
   $('#spNote').textContent=I.scale?'🎤 開啟麥克風後，這裡會顯示偵測到的音':'🥁 打擊：開啟麥克風後，跟著音符敲擊或拍手';sgPreLoop()}
 function sgPreLoop(){cancelAnimationFrame(sg.raf);const loop=()=>{if($('#sgPre').classList.contains('hide')||location.hash!=='#song')return;sg.raf=requestAnimationFrame(loop);if(!an)return;
   an.getFloatTimeDomainData(buf);const I=TR[tr.ins];if(!I.scale){let r=0;for(const v of buf)r+=v*v;r=Math.sqrt(r/buf.length);$('#spNote').textContent=r>.05?'🥁 聽到聲音了！':'🥁 試著敲一下或拍手';return}
-  const f=detect(buf,ac().sampleRate);if(f<25||f>2500){$('#spNote').textContent='🎤 請吹一個音試試看';return}
+  const f=detect(buf,ac().sampleRate);if(f<25||f>2500){$('#spNote').textContent='🎤 請'+sgV()+'一個音試試看';return}
   const m=Math.round(69+12*Math.log2(f/440))-I.tr;$('#spNote').textContent='🎤 聽到：'+['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][((m%12)+12)%12]};loop()}
 /* ---------- game ---------- */
 const LEAD=4;let GS=null;
@@ -1913,15 +1919,15 @@ function sgStart(){const e=sg.ent;if(!e)return;const I=TR[tr.ins],{notes,beats}=
   for(let i=0;i<lead;i++)click(c.currentTime+.3+i*spb,i===0);
   if(sg.metro)for(let b=0;b<beats;b++)click(GS.t0+b*spb,b%4===0,sg.demo);
   if(sg.demo)notes.forEach(n=>sgTone(GS.t0+n.start*spb,n.hz,n.len*spb*.9));
-  sgShow('sgGame');sgStaff();sg.run=true;cancelAnimationFrame(sg.raf);
+  $('#sgNowLab').textContent='現在'+sgV();$('#sgGame').classList.toggle('sing',sg.sing);sgTog();sgShow('sgGame');sgStaff();sg.run=true;cancelAnimationFrame(sg.raf);
   $('#sgMode').textContent=GS.scoring?'':'沒有麥克風：練習模式（不計分），到 GitHub 網站版並允許麥克風才能闖關';
   const loop=()=>{if(!sg.run)return;sg.raf=requestAnimationFrame(loop);if(GS.paused)return;sgTick()};loop()}
-function sgTone(t,f,dur){if(!TR[tr.ins].scale){drumHit(t);return}const v=voice(tr.ins,f,t,.15);v.stop(t+Math.max(.08,dur-.06))}
+function sgTone(t,f,dur){if(!TR[tr.ins].scale){drumHit(t);return}const v=voice(sg.sing?'vo':tr.ins,f,t,.15);v.stop(t+Math.max(.08,dur-.06))}
 const sgMult=()=>(1+Math.min(GS.combo,20)*.05)*(GS.fever?2:1);
 function sgFx(t,x,y,col,sz){GS.fx.push({t,x,y,col,sz:sz||30,at:performance.now()})}
 function sgHit(n,dt){const p=Math.abs(dt)<=.3;n.res='hit';n.mt=performance.now();GS.combo++;GS.maxc=Math.max(GS.maxc,GS.combo);p?GS.np++:GS.ng++;
   const pts=Math.round((p?100:70)*sgMult());GS.score+=pts;n.fxt=p?'完美！':'很好！';
-  if(n.len>=2){n.res='hold';n.fxt+=' 繼續吹住！'}
+  if(n.len>=2){n.res='hold';n.fxt+=' 繼續'+sgV()+'住！'}
   if(GS.combo>=8&&!GS.fever){GS.fever=true;sgFx('🔥 FEVER！分數 ×2',0,0,'#ff5fd2',40)}}
 function sgMiss(n){n.res='miss';n.mt=performance.now();GS.combo=0;GS.nm++;if(GS.fever){GS.fever=false;sgFx('FEVER 結束',0,0,'#aab4ff',30)}
   if(GS.scoring){GS.hearts--;GS.shake=performance.now();if(GS.hearts<=0)sgFinish(false)}}
@@ -1937,7 +1943,7 @@ function sgTick(){const c=ac(),now=c.currentTime,beat=(now-GS.t0)/GS.spb,{notes,
   if(GS.scoring&&!I.scale&&an&&!nearClick()){if(r>.04&&r>GS.prevR*1.8){const n=notes.find(x=>!x.res&&Math.abs(beat-x.start)<=.35);if(n)sgHit(n,beat-n.start)}GS.prevR=r}
   /* long-tone hold */
   notes.forEach(n=>{if(n.res!=='hold')return;if(beat<n.start+n.len-.15){if(I.scale&&f>0){let ce=1200*Math.log2(f/n.hz);ce=((ce%1200)+1800)%1200-600;n.htot++;if(Math.abs(ce)<=60)n.hold++}else if(I.scale&&!nearClick())n.htot++}
-    else{n.res='hit';if(!I.scale||n.htot===0||n.hold/n.htot>=.7){GS.lok++;const b=Math.round(50*sgMult());GS.score+=b;n.fxt='長音滿分 +'+b}else n.fxt='長音要吹滿喔'; n.mt=performance.now()}});
+    else{n.res='hit';if(!I.scale||n.htot===0||n.hold/n.htot>=.7){GS.lok++;const b=Math.round(50*sgMult());GS.score+=b;n.fxt='長音滿分 +'+b}else n.fxt='長音要'+sgV()+'滿喔'; n.mt=performance.now()}});
   /* misses */
   notes.forEach(n=>{if(!n.res&&beat>n.start+Math.min(n.len,1.5)*.7+.25){if(GS.scoring)sgMiss(n);else{n.res='pass';n.mt=performance.now()}}});
   sgDraw(beat);
@@ -1964,6 +1970,11 @@ function sgMini(n){const I=GS.I,f=n.f;if(f==null)return '';
   if(I.kind==='slide')return `<text y="-54" text-anchor="middle" font-size="16" font-weight="900" fill="#ffd166" stroke="#1a1630" stroke-width="3" paint-order="stroke">第${f}把位</text>`;
   if(I===TR.fl){const X=[-30,-18,-6,6,22,34,46];return `<g transform="translate(-8 -66)"><rect x="-44" y="-8" width="100" height="16" rx="8" fill="#e9d6a8" opacity=".92"/><ellipse cx="-38" cy="0" rx="4" ry="2.5" fill="#555"/>${f.h.map((v,i)=>`<circle cx="${X[i]}" cy="${i?0:12}" r="${i?5:4}" fill="${v?(i<4?'#2bb673':'#e0464b'):'#fff'}" stroke="#555" stroke-width="1"/>`).join('')}</g>`}
   if(I.kind==='wood')return `<g transform="translate(44 -40)"><rect x="-8" y="-6" width="16" height="96" rx="8" fill="#e9d6a8" opacity=".9"/>${f.h.map((v,i)=>`<circle cx="${i?0:-12}" cy="${i?i*12+6:2}" r="${i?5:4}" fill="${v?(i<4?'#2bb673':'#e0464b'):'#fff'}" stroke="#555" stroke-width="1"/>`).join('')}</g>`;return ''}
+function sgFingStaff(n,x,y){const m=sgMini(n);if(!m)return '';const I=GS.I;
+  if(I.kind==='valve')return `<g transform="translate(${x} ${y+14}) scale(1.4) translate(0 70)">${m}</g>`;if(I.kind==='slide')return `<text x="${x}" y="${y+26}" text-anchor="middle" font-size="22" font-weight="900" fill="#5a3d12">第${n.f}把位</text>`;
+  if(I===TR.fl)return `<g transform="translate(${x} ${y+14}) scale(1.4) translate(0 66)">${m}</g>`;return `<g transform="translate(${x} ${y-8}) scale(1.15) translate(-44 46)">${m}</g>`}
+function sgTog(){$('#sgStaff').classList.toggle('nosol',!sg.ssol);$('#sgStaff').classList.toggle('nofing',!sg.sfing);
+  $('#sgSolT').textContent=sg.ssol?'🙈 關閉唱名':'👀 顯示唱名';$('#sgFingT').textContent=sg.sfing?'🙈 關閉指法':'👀 顯示指法'}
 function sgDraw(beat){const W=$('#sgField').clientWidth||900,H=Math.max(380,$('#sgField').clientHeight||380),SX=150,PX=(W-SX-80)/LEAD,{notes}=GS,now=performance.now();
   const yOf=d=>H*.18+(5-d)*(H*.68/5);let h='';
   const sh=GS.shake&&now-GS.shake<300?Math.sin(now/20)*6:0;
@@ -1991,8 +2002,8 @@ function sgDraw(beat){const W=$('#sgField').clientWidth||900,H=Math.max(380,$('#
     $('#sgNowF').innerHTML=sg.fhint==='off'||!GS.I.scale?'':fingSVG(GS.I,cur.f);$('#sgNext').innerHTML=nx?`下一個：<b style="color:${nCol(nx)}">${nSol(nx)}</b> ${esc(nx.name)}`:'最後一個音'}
   sgStaffUpd(beat)}
 /* 五線譜：譜號和拍號畫在同一條五線上，音符從右邊捲過來；吹過的音變色（綠＝打中、紅＝漏掉） */
-const SG_LS=18,SG_BOT=118,SG_X0=210,SG_CUR=330;
-function sgStaff(){const I=GS.I,PXB=110;GS.SPX=PXB;const clef=I.clef||'g',ref=clef==='f'?18:30,st=SG_LS/2,bot=SG_BOT,w=GS.beats*PXB+600;let h='';
+let SG_LS=18,SG_BOT=118,SG_H=160,SG_L=140,SG_CUR=330;const SG_X0=210;
+function sgStaff(){const I=GS.I,S=sg.sing;SG_LS=S?24:18;SG_BOT=S?240:118;SG_H=S?420:160;SG_L=S?180:140;SG_CUR=S?400:330;const PXB=S?160:110;GS.SPX=PXB;const clef=I.clef||'g',ref=clef==='f'?18:30,st=SG_LS/2,bot=SG_BOT,w=GS.beats*PXB+600;let h='';
   let bar=0;GS.notes.forEach((n,i)=>{const x=n.start*PXB+30;if(n.bar!==bar){bar=n.bar;if(n.bar>GS.e.from)h+=`<line x1="${x-24}" x2="${x-24}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/>`;h+=`<text x="${x-18}" y="${bot-4*SG_LS-8}" font-size="12" fill="#8a6a3a">${n.bar}</text>`}
     if(!n.n){h+=`<g id="sgn${i}"><rect x="${x-6}" y="${bot-2*SG_LS-6}" width="12" height="12" fill="#1a1630"/></g>`;return}
     const d=n.n.o*7+LIDX[n.n.l],y=bot-(d-ref)*st,hollow=n.len>=2,up=d<ref+4;let g='';
@@ -2001,6 +2012,7 @@ function sgStaff(){const I=GS.I,PXB=110;GS.SPX=PXB;const clef=I.clef||'g',ref=cl
     if(n.n.a)g+=`<text x="${x-30}" y="${y+8}" font-size="26" fill="#1a1630">${n.n.a<0?'♭':'♯'}</text>`;
     g+=`<ellipse class="nh" cx="${x}" cy="${y}" rx="${st*1.25}" ry="${st*.9}" transform="rotate(-20 ${x} ${y})" fill="${hollow?'#fffaf0':'#1a1630'}" stroke="#1a1630" stroke-width="2.6"/>`;
     if(n.len<4)g+=up?`<line x1="${x+st*1.15}" y1="${y}" x2="${x+st*1.15}" y2="${y-7*st}" stroke="#1a1630" stroke-width="2.4"/>`:`<line x1="${x-st*1.15}" y1="${y}" x2="${x-st*1.15}" y2="${y+7*st}" stroke="#1a1630" stroke-width="2.4"/>`;
+    if(S){g+=`<text class="sgsol" x="${x}" y="62" text-anchor="middle" font-size="30" font-weight="900" fill="${nCol(n)}" stroke="#fbf3e0" stroke-width="4" paint-order="stroke">${nSol(n)}</text>`;const fg=sgFingStaff(n,x,300);if(fg)g+=`<g class="sgfg">${fg}</g>`}
     h+=`<g id="sgn${i}">${g}</g>`});
   h+=`<line x1="${GS.beats*PXB+6}" x2="${GS.beats*PXB+6}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/><line x1="${GS.beats*PXB+12}" x2="${GS.beats*PXB+12}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="5"/>`;
   /* fixed layer: five lines across the whole width, clef, 4/4 */
@@ -2008,17 +2020,18 @@ function sgStaff(){const I=GS.I,PXB=110;GS.SPX=PXB;const clef=I.clef||'g',ref=cl
   const clefT=clef==='f'?`<g transform="translate(14 ${o-14*k}) scale(${k})"><path d="M30 64 C28 46 64 44 63 66 C62 86 44 98 26 106" fill="none" stroke="#1a1630" stroke-width="3.4" stroke-linecap="round"/><circle cx="31" cy="64" r="5" fill="#1a1630"/><circle cx="72" cy="57" r="3.2" fill="#1a1630"/><circle cx="72" cy="71" r="3.2" fill="#1a1630"/></g>`
     :`<g transform="translate(10 ${o}) scale(${k})"><path d="M50 100 L40 22 C38 8 56 10 53 28 C51 42 25 52 25 72 C25 90 58 93 59 76 C60 61 38 58 37 71 C37 79 44 82 49 78" fill="none" stroke="#1a1630" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 100 C52 112 38 114 38 106" fill="none" stroke="#1a1630" stroke-width="3.2" stroke-linecap="round"/><circle cx="41" cy="106" r="4.5" fill="#1a1630"/></g>`;
   let lines='';for(let i=0;i<5;i++)lines+=`<line x1="0" x2="4000" y1="${bot-i*SG_LS}" y2="${bot-i*SG_LS}" stroke="#2a1d0a" stroke-width="1.6"/>`;
-  const ts=`<text x="${clef==='f'?130:104}" y="${bot-2*SG_LS-4}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="#1a1630" text-anchor="middle">4</text><text x="${clef==='f'?130:104}" y="${bot-2}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="#1a1630" text-anchor="middle">4</text>`;
-  $('#sgStaff').innerHTML=`<svg class="sgfix" width="100%" height="160">${lines}<line x1="2" x2="2" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="2"/>${clefT}${ts}</svg>
-    <div class="sgstw"><svg id="sgStaffIn" viewBox="0 0 ${w} 160" width="${w}" height="160">${h}</svg></div><div class="sgcur" style="left:${SG_CUR}px"></div>`;GS.nst={}}
-function sgStaffUpd(beat){const el=$('#sgStaffIn');if(!el)return;el.style.transform=`translateX(${SG_CUR-140-30-beat*GS.SPX}px)`;
+  const tx=(clef==='f'?130:104)*SG_LS/18;const ts=`<text x="${tx}" y="${bot-2*SG_LS-4}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="#1a1630" text-anchor="middle">4</text><text x="${tx}" y="${bot-2}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="#1a1630" text-anchor="middle">4</text>`;
+  $('#sgStaff').innerHTML=`<svg class="sgfix" width="100%" height="${SG_H}">${lines}<line x1="2" x2="2" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="2"/>${clefT}${ts}</svg>
+    <div class="sgstw" style="left:${SG_L}px"><svg id="sgStaffIn" viewBox="0 0 ${w} ${SG_H}" width="${w}" height="${SG_H}">${h}</svg></div><div class="sgcur" style="left:${SG_CUR}px"></div>`;$('#sgStaff').style.height=SG_H+'px';GS.nst={}}
+function sgStaffUpd(beat){const el=$('#sgStaffIn');if(!el)return;el.style.transform=`translateX(${SG_CUR-SG_L-30-beat*GS.SPX}px)`;
   GS.notes.forEach((n,i)=>{const cur=!n.res&&beat>=n.start-.3&&beat<n.start+n.len,st=n.res==='miss'?'m':n.res==='hit'||n.res==='hold'?'h':n.res==='pass'?'p':cur?'c':'';
     if(GS.nst[i]===st)return;GS.nst[i]=st;const g=document.getElementById('sgn'+i);if(!g)return;const col=st==='m'?'#e0464b':st==='h'?'#2bb673':st==='c'?'#e08a00':st==='p'?'#9a8a70':'#1a1630';
     g.querySelectorAll('.nh').forEach(x=>{x.setAttribute('stroke',col);if(x.getAttribute('fill')!=='#fffaf0')x.setAttribute('fill',col)});
     g.querySelectorAll('line').forEach(x=>{if(+x.getAttribute('stroke-width')===2.4)x.setAttribute('stroke',col)})})}
 /* ---------- events ---------- */
 $('#sgBookBack').addEventListener('click',()=>{sg.book=0;renderSong()});
-$('#v-song').addEventListener('click',e=>{const b=e.target.closest('[data-sins],[data-sflt],[data-sent],[data-sline],[data-sbook]');if(!b)return;
+$('#v-song').addEventListener('click',e=>{const b=e.target.closest('[data-smode],[data-sins],[data-sflt],[data-sent],[data-sline],[data-sbook]');if(!b)return;
+  if(b.dataset.smode!=null){sg.sing=b.dataset.smode==='1';sgSave();renderSong();return}
   if(b.dataset.sins){tr.ins=b.dataset.sins;try{localStorage.setItem('wb-train',JSON.stringify({ins:tr.ins,oct:tr.oct,dir:tr.dir,bpm:tr.bpm,hold:tr.hold,rest:tr.rest,auto:tr.auto}))}catch(_){}renderSong();return}
   if(b.dataset.sflt){sg.filter=b.dataset.sflt;sgSave();renderSong();return}
   if(b.dataset.sbook){sg.book=+b.dataset.sbook;renderSong();return}
@@ -2037,6 +2050,7 @@ $('#spGo').addEventListener('click',()=>{sgStart();sgFullOn()});$('#spBack').add
 function sgPause(){if(!sg.run||!GS||GS.paused||GS.done)return;GS.paused=true;try{AC&&AC.suspend()}catch(_){}$('#sgCd').textContent='';$('#sgResume').disabled=false;$('#sgPaused').classList.remove('hide');$('#sgPause').textContent='▶ 繼續'}
 function sgResume(){if(!GS||!GS.paused||GS.cd)return;GS.cd=true;$('#sgResume').disabled=true;let n=3;$('#sgCd').textContent=n;
   const t=setInterval(()=>{n--;if(n>0){$('#sgCd').textContent=n;return}clearInterval(t);GS.cd=false;GS.paused=false;$('#sgPaused').classList.add('hide');$('#sgPause').textContent='⏸ 暫停';try{AC&&AC.resume()}catch(_){}},700)}
+$('#sgSolT').addEventListener('click',()=>{sg.ssol=!sg.ssol;sgSave();sgTog()});$('#sgFingT').addEventListener('click',()=>{sg.sfing=!sg.sfing;sgSave();sgTog()});
 $('#sgPause').addEventListener('click',()=>GS&&GS.paused?sgResume():sgPause());$('#sgResume').addEventListener('click',sgResume);
 /* 停掉已經排好的節拍器和示範音：關掉整個聲音時鐘，麥克風之後自動重開 */
 function sgKillAudio(){if(an)sg.micWas=true;try{AC&&AC.close()}catch(_){}AC=null;mic=null;an=null;clickTimes=[]}
