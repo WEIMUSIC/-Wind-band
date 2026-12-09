@@ -362,20 +362,61 @@ td select,td input{min-height:38px;padding:4px 8px}
         <div id="tunScore" class="who" style="min-height:1.4em"></div><p id="tunMsg" class="who" style="margin:6px 0 0;color:#ffc94d"></p></div>
     </div></div>
 </section>
-<style>#sgMsg:empty{display:none}</style>
+<style>
+#v-song{max-width:1200px}
+.sgcard{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;border-radius:16px;border:2px solid #2a4b5b;background:#12283a;color:var(--ink);min-height:120px;cursor:pointer}
+.sgcard.seg{background:#1c2244;border-color:#3a3f7a}.sgcard b{font-size:18px}.sgcard .st{color:#ffd166;font-size:20px;letter-spacing:2px}
+.sgcard:hover{box-shadow:0 0 0 3px #ffd166}
+#sgCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+#sgPre{text-align:center;background:radial-gradient(circle at 50% 30%,#3b2a78,#140f2e);border-radius:20px;padding:24px 16px}
+#sgPre select{min-height:44px;width:100%;font-size:16px;border:2px solid #ffd166;border-radius:12px}
+.sggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;max-width:640px;margin:10px auto;text-align:left}
+#sgGame{position:relative;border-radius:20px;overflow:hidden;background:url(img/space.jpg) center/cover;border:2px solid #2a4b5b}
+.sghud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;background:rgba(7,19,27,.7)}
+.sghud .chip{background:#0a1a23;border:1px solid #2a4b5b}
+.sgmain{display:grid;grid-template-columns:230px 1fr}
+.sgleft{background:rgba(7,19,27,.88);border:1px solid #2a4b5b;margin:8px;border-radius:16px;padding:10px;text-align:center}
+#sgStaff{position:relative;display:flex;background:#f6ead0;border-top:3px solid #c9a24a;height:140px;overflow:hidden}
+.sgclef{flex:none;background:#f6ead0;z-index:2}.sgstw{position:relative;flex:1;overflow:hidden}#sgStaffIn{position:absolute;left:0;top:0;will-change:transform}
+.sgcur{position:absolute;left:310px;top:0;bottom:0;width:36px;margin-left:-18px;background:rgba(255,209,102,.35);border-left:3px solid #e0464b;z-index:3;pointer-events:none}
+#sgResult{position:absolute;inset:0;background:rgba(10,8,30,.78);display:flex;align-items:center;justify-content:center;z-index:9;text-align:center}
+.sgres h2{font-size:46px;margin:0 0 6px}.sgstars span{font-size:64px;color:#555;display:inline-block;animation:sgpop .5s both}.sgstars span.on{color:#ffd166}
+@keyframes sgpop{from{transform:scale(0)}to{transform:scale(1)}}
+.sgst{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:10px;margin:12px auto;max-width:520px}.sgst b{display:block;font-size:30px}
+.sgres .best{color:#ffd166;font-size:24px;font-weight:900}
+@media(max-width:760px){.sgmain{grid-template-columns:1fr}.sgleft{display:none}.sggrid{grid-template-columns:1fr}}
+</style>
 <section class="view hide" id="v-song">
-  <a class="btn back" href="#bridge">← 回訓練中心</a>
-  <h2 style="font-size:clamp(28px,3.8vw,40px)">訓練中心・樂曲練習</h2>
-  <p class="who" style="margin:4px 0 4px"><b id="sgTitle" style="color:var(--ink);font-size:18px"></b>　<span id="sgSub"></span></p>
-  <div class="tabs" id="sgIns" style="flex-wrap:wrap;margin:10px 0"></div>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px"><span id="sgSpeed" style="display:inline-flex;gap:6px"></span>
-    <label class="who">第 <select id="sgFrom"></select> 到 <select id="sgTo"></select> 小節</label><button class="btn sm" id="sgAll">整首</button>
-    <label class="who" style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="sgDemo" style="min-height:0;width:20px;height:20px"> 播放示範旋律</label>
-    <label class="who" style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="sgMetro" style="min-height:0;width:20px;height:20px"> 節拍器</label></div>
-  <div style="position:relative"><div id="sgLane"></div><b id="sgCount" style="position:absolute;left:160px;top:8px;font-size:22px;color:#ffd166"></b></div>
-  <div style="display:flex;gap:12px;align-items:center;margin:12px 0;flex-wrap:wrap"><button class="btn pri" id="sgGo" style="min-height:52px;font-size:18px;min-width:180px">▶ 開始跟奏</button><span class="who">音符碰到紅線時吹出那個音。綠色＝完美、黃色＝很好、紅色＝再加油。</span></div>
-  <div class="card" id="sgMsg" style="text-align:center;min-height:0;margin-bottom:12px" aria-live="polite"></div>
-  <div class="tgrid" id="sgNow" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>
+  <div id="sgMenu">
+    <a class="btn back" href="#bridge">← 回訓練中心</a>
+    <h2 style="font-size:clamp(28px,3.8vw,40px)">🎵 樂曲練功房</h2>
+    <p class="who" style="margin:4px 0 10px">外星怪獸要攻擊戰艦了！在怪獸飛到戰艦前吹出正確的音，就能發射雷射擊退牠。</p>
+    <div class="tabs" id="sgIns" style="flex-wrap:wrap;margin-bottom:10px"></div>
+    <div id="sgTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
+    <div id="sgCards"></div>
+  </div>
+  <div id="sgPre" class="hide">
+    <h2 id="spTitle" style="font-size:clamp(28px,4vw,44px);margin:0"></h2><p id="spIns" style="margin:4px 0 10px;color:#ffd166;font-weight:700"></p>
+    <p style="font-weight:700;max-width:620px;margin:0 auto 12px">先按「開啟麥克風」，吹出正確的音才算擊中！建議在安靜的地方、一個人吹，並把喇叭音量調小或戴耳機。</p>
+    <div style="display:flex;gap:10px;justify-content:center;align-items:center"><button class="btn pri" id="spMicBtn">🎤 開啟麥克風</button><b id="spMicMsg">未開啟</b></div>
+    <div id="spNote" class="chip" style="margin:10px auto;display:inline-block;padding:8px 16px"></div>
+    <p class="who" style="margin:8px 0 0">開始前先選好速度和設定</p>
+    <div class="sggrid"><label><b>速度</b><select id="spSpeed"><option value="0.6">慢速</option><option value="0.8">中速</option><option value="1">原速</option></select></label>
+      <label><b>示範旋律</b><select id="spDemo"><option value="1">開（會被麥克風收到，建議戴耳機）</option><option value="0">關</option></select></label>
+      <label><b>節拍器</b><select id="spMetro"><option value="1">節拍器：4 拍</option><option value="0">關</option></select></label>
+      <label><b>指法位置</b><select id="spHint"><option value="both">指法：面板＋怪獸</option><option value="panel">只有面板</option><option value="off">不顯示指法</option></select></label></div>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:12px"><button class="btn pri" id="spGo" style="min-height:60px;font-size:24px;min-width:200px">▶ 開始</button><button class="btn" id="spBack">← 選單</button></div>
+  </div>
+  <div id="sgGame" class="hide">
+    <div class="sghud"><button class="btn sm" id="sgQuit">← 離開</button><span class="chip" id="sgHearts"></span><span class="chip num">分數 <b id="sgScore">0</b></span><span class="chip" id="sgMult"></span>
+      <span style="flex:1 1 160px;min-width:120px"><span style="display:block;height:8px;border-radius:4px;background:#1c3442;overflow:hidden"><i id="sgFever" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#ff5fd2,#ffd166)"></i></span><small id="sgFeverT" class="who">FEVER 0/8</small></span>
+      <span class="who" id="sgMode" style="flex-basis:100%;color:#ffc94d"></span></div>
+    <div style="height:4px;background:#0a1a23"><i id="sgProg" style="display:block;height:100%;width:0;background:#5fe0a0"></i></div>
+    <div class="sgmain"><div class="sgleft"><div class="who">現在吹</div><div id="sgNowName" style="font:900 46px/1 'Chakra Petch';margin-top:4px">♩</div><div id="sgNowSol" style="font-weight:900;font-size:22px"></div><div id="sgNowF" style="margin-top:6px"></div><div id="sgNext" style="border-top:2px dashed #2a4b5b;margin-top:8px;padding-top:6px"></div></div>
+      <div id="sgField" style="min-height:380px"></div></div>
+    <div id="sgStaff"></div>
+    <div id="sgResult" class="hide"></div>
+  </div>
 </section>
 <style>.itgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px}
 .itrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
@@ -1770,73 +1811,154 @@ function tunLoop(){tunRAF=requestAnimationFrame(tunLoop);if(!an||location.hash!=
   if(tr.run&&mt.phase==='hold'){mt.total++;if(ok)mt.good++;$('#tunScore').textContent=mt.total>20?`穩定度 ${Math.round(mt.good/mt.total*100)}%`:''}}
 
 addEventListener('hashchange',()=>{if(location.hash!=='#train'){if(tr.run)trStop();refStop()}});
-/* ---- training center: piece practice (follow-along with mic scoring) ---- */
+/* ---- training center: 樂曲練功房（星艦防衛戰）---- */
 const SONGS=[{id:'jolly',n:'Jolly Old St. Nicholas',sub:'傳統聖誕歌・旋律（第一部）',bpm:96,
-  /* [scale index in the instrument's long-tone scale (3 = do), beats]; this melody uses no fa, so every instrument's long-tone scale fits */
+  /* [scale index in the instrument's long-tone scale (3 = do), beats]; this melody uses no fa */
   m:[[[5,1],[5,1],[5,1],[5,1]],[[4,1],[4,1],[4,2]],[[3,1],[3,1],[3,1],[3,1]],[[5,4]],
      [[1,1],[1,1],[1,1],[1,1]],[[0,1],[0,1],[3,2]],[[0,1],[1,1],[2,1],[3,1]],[[4,4]],
      [[5,1],[5,1],[5,1],[5,1]],[[4,1],[4,1],[4,2]],[[3,1],[3,1],[3,1],[3,1]],[[5,4]],
      [[1,1],[1,1],[1,1],[1,1]],[[0,1],[0,1],[3,2]],[[4,1],[3,1],[4,1],[5,1]],[[3,4]]]}];
-const SOLD=['Sol','La','Si','Do','Re','Mi','Fa','Sol'];
-let sg={song:'jolly',speed:.8,from:1,to:16,demo:true,metro:true,run:false,t0:0,notes:[],cur:-1,raf:0,timers:[],res:[]};
-try{const v=JSON.parse(localStorage.getItem('wb-song')||'{}');Object.assign(sg,v,{run:false,notes:[],cur:-1,raf:0,timers:[],res:[]})}catch(_){}
-const sgSave=()=>{try{localStorage.setItem('wb-song',JSON.stringify({song:sg.song,speed:sg.speed,from:sg.from,to:sg.to,demo:sg.demo,metro:sg.metro}))}catch(_){}};
-function sgBuild(){const S=SONGS.find(x=>x.id===sg.song)||SONGS[0],I=TR[tr.ins],sc=I.scale?I.scale.split(' ').map(parseN):[];let b=0,out=[];
-  S.m.forEach((bar,mi)=>{if(mi+1<sg.from||mi+1>sg.to)return;bar.forEach(([d,len])=>{const n=sc[d];out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(midiOf(n)+I.tr):0,f:I.f?I.f[d]:null,hit:0,tot:0});b+=len})});return{S,notes:out,beats:b}}
-function renderSong(){const I=TR[tr.ins],{S,notes}=sgBuild();
+const SOLD=['Sol','La','Si','Do','Re','Mi','Fa','Sol'],MCOL=['#5cc6f2','#b48cff','#ff9ec7','#ff6b4a','#ffb347','#ffd166','#7be07a','#5cc6f2'];
+const LINES=['第一行','第二行','第三行','第四行','第五行','第六行'];
+/* every playable entry: whole song + each 4-bar line */
+function sgEntries(){const out=[];SONGS.forEach(S=>{out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'song'});for(let i=0;i*4<S.m.length;i++)out.push({key:S.id+'_'+(i+1),S,from:i*4+1,to:Math.min(S.m.length,i*4+4),n:S.n+'・'+LINES[i],kind:'seg'})});return out}
+let sg={speed:.8,demo:true,metro:true,fhint:'both',filter:'all',ent:null,run:false,raf:0};
+try{const v=JSON.parse(localStorage.getItem('wb-song2')||'{}');['speed','demo','metro','fhint','filter'].forEach(k=>{if(k in v)sg[k]=v[k]})}catch(_){}
+const sgSave=()=>{try{localStorage.setItem('wb-song2',JSON.stringify({speed:sg.speed,demo:sg.demo,metro:sg.metro,fhint:sg.fhint,filter:sg.filter}))}catch(_){}};
+let SGB={};try{SGB=JSON.parse(localStorage.getItem('wb-songbest')||'{}')}catch(_){}
+const bestKey=e=>tr.ins+'|'+e.key;
+function sgNotes(e){const I=TR[tr.ins],sc=I.scale?I.scale.split(' ').map(parseN):[];let b=0;const out=[];
+  e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d,len])=>{const n=sc[d]||null;out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(midiOf(n)+I.tr):0,f:I.f?I.f[d]:null});b+=len})});return{notes:out,beats:b}}
+function sgShow(id){['sgMenu','sgPre','sgGame'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#sgResult').classList.add('hide')}
+/* ---------- menu ---------- */
+function renderSong(){if(sg.run)return;sgShow('sgMenu');
   $('#sgIns').innerHTML=Object.entries(TR).map(([k,v])=>`<button class="tab ${k===tr.ins?'on':''}" data-sins="${k}" style="min-width:auto;padding:0 12px;font:700 15px 'Noto Sans TC';border-color:${(SK[k]||SEC[8]).c}">${v.n}</button>`).join('');
-  $('#sgTitle').textContent=S.n;$('#sgSub').textContent=S.sub+'・'+(I.key?I.n+'譜':'');
-  $('#sgSpeed').innerHTML=[[.6,'慢速'],[.8,'中速'],[1,'原速']].map(([v,t])=>`<button class="btn sm ${sg.speed===v?'pri':''}" data-sspd="${v}">${t}</button>`).join('');
-  const opt=(v)=>Array.from({length:S.m.length},(_,i)=>`<option ${i+1===v?'selected':''}>${i+1}</option>`).join('');
-  $('#sgFrom').innerHTML=opt(sg.from);$('#sgTo').innerHTML=opt(sg.to);$('#sgDemo').checked=sg.demo;$('#sgMetro').checked=sg.metro;
-  $('#sgGo').textContent=sg.run?'■ 停止':'▶ 開始跟奏';
-  if(!I.scale){$('#sgLane').innerHTML='';$('#sgNow').innerHTML='<p class="who">打擊沒有音高：請跟著節拍器和示範旋律拍出節奏，暫時不評分。</p>';return}
-  sgDraw(notes,-1);sgNowUI(notes[0]);}
-function sgY(n){return n?150-(midiOf(n)-midiOf(parseN(TR[tr.ins].scale.split(' ')[0])))*7:150}
-function sgDraw(notes,beat){const PX=70,X0=140,w=$('#sgLane').clientWidth||900;const off=beat<0?0:beat*PX;
-  let h=`<svg viewBox="0 0 ${w} 200" width="100%" height="200" aria-label="音符跑道"><rect x="0" y="0" width="${w}" height="200" rx="14" fill="#0a1a23"/>`;
-  for(let i=0;i<5;i++)h+=`<line x1="0" x2="${w}" y1="${40+i*28}" y2="${40+i*28}" stroke="#16303d"/>`;
-  let bar=0;notes.forEach((n,i)=>{const x=X0+n.start*PX-off,ww=n.len*PX-6;if(x+ww<-10||x>w+10)return;
-    if(n.bar!==bar){bar=n.bar;h+=`<line x1="${x-3}" x2="${x-3}" y1="20" y2="190" stroke="#2a4b5b"/><text x="${x}" y="16" font-size="11" fill="#56707e">${n.bar}</text>`}
-    const r=n.tot>4?n.hit/n.tot:-1,col=r<0?(i===sg.cur?'#ffd166':'#2a4b5b'):r>=.6?'#5fe0a0':r>=.3?'#ffc94d':'#ff5a6e',y=sgY(n.n);
-    h+=`<rect x="${x}" y="${y-13}" width="${ww}" height="26" rx="8" fill="${col}" opacity="${i===sg.cur?1:.85}"/><text x="${x+8}" y="${y+5}" font-size="14" font-weight="800" fill="#07131b">${esc(n.name)}<tspan font-size="11" font-weight="600" dx="4">${SOLD[n.d]}</tspan></text>`});
-  h+=`<line x1="${X0}" x2="${X0}" y1="10" y2="196" stroke="#ff6b4a" stroke-width="3"/></svg>`;$('#sgLane').innerHTML=h}
-function sgNowUI(n){if(!n){$('#sgNow').innerHTML='';return}const I=TR[tr.ins];
-  $('#sgNow').innerHTML=`<div class="card" style="text-align:center"><div class="who">現在這個音</div><div style="font:900 52px/1 'Chakra Petch';margin:6px 0">${esc(n.name)}</div><div style="color:#ffd166;font-weight:900;font-size:20px">${SOLD[n.d]}</div>${staffSVG(n.n,I.clef)}</div>
-    <div class="card" style="text-align:center"><h3>指法</h3>${fingSVG(I,n.f)}</div>`}
-function sgTone(t,f,dur){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.setValueAtTime(.16,t+dur-.06);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02)}
-function sgStart(){const I=TR[tr.ins],{S,notes,beats}=sgBuild();if(!notes.length)return;const c=ac();c.resume&&c.resume();
-  sg.notes=notes;sg.res=[];sg.cur=-1;sg.run=true;const spb=60/(S.bpm*sg.speed),lead=4;sg.t0=c.currentTime+.2+lead*spb;sg.spb=spb;
-  for(let i=0;i<lead;i++)click(c.currentTime+.2+i*spb,i===0);
-  if(sg.metro)for(let b=0;b<beats;b++)click(sg.t0+b*spb,b%4===0);
-  if(sg.demo&&I.scale)notes.forEach(n=>sgTone(sg.t0+n.start*spb,n.hz,n.len*spb*.92));
-  $('#sgMsg').textContent='';$('#sgGo').textContent='■ 停止';micStart();
-  const loop=()=>{if(!sg.run)return;sg.raf=requestAnimationFrame(loop);const now=ac().currentTime,beat=(now-sg.t0)/spb;
-    if(beat<0){$('#sgCount').textContent='預備… '+Math.ceil(-beat);sgDraw(notes,beat);return}
-    $('#sgCount').textContent='';const i=notes.findIndex(n=>beat>=n.start&&beat<n.start+n.len);
-    if(i!==sg.cur){sg.cur=i;sgNowUI(notes[i])}
-    if(i>=0&&I.scale&&an){const n=notes[i],into=beat-n.start;if(into>.15&&into<n.len-.1&&!nearClick()){an.getFloatTimeDomainData(buf);const f=detect(buf,ac().sampleRate);n.tot++;if(f>0){let ce=1200*Math.log2(f/n.hz);ce=((ce%1200)+1800)%1200-600;if(Math.abs(ce)<=50)n.hit++}}}
-    sgDraw(notes,beat);if(beat>=beats+.5)sgEnd(true)};loop()}
-function sgEnd(done){sg.run=false;cancelAnimationFrame(sg.raf);$('#sgGo').textContent='▶ 開始跟奏';$('#sgCount').textContent='';
-  if(!done){$('#sgMsg').textContent='';return}const ns=sg.notes,I=TR[tr.ins];
-  if(!I.scale||!an){$('#sgMsg').innerHTML='練習完成！<br><span class="who">沒有麥克風所以沒有評分：請到 GitHub 網站版（weimusic.github.io/-Wind-band）並允許麥克風。</span>';return}
-  const sc=ns.map(n=>n.tot>4?n.hit/n.tot:0),avg=Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*100),stars=avg>=80?3:avg>=55?2:avg>=30?1:0;
-  const bars={};ns.forEach((n,i)=>{(bars[n.bar]=bars[n.bar]||[]).push(sc[i])});const weak=Object.entries(bars).map(([b,a])=>[+b,a.reduce((x,y)=>x+y,0)/a.length]).sort((a,b)=>a[1]-b[1]).filter(x=>x[1]<.6).slice(0,3);
-  const cnt=k=>sc.filter(k).length;
-  $('#sgMsg').innerHTML=`<div style="font-size:30px;color:#ffd166">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><b class="num" style="font-size:36px">${avg}</b> 分
-    <div class="who">完美 ${cnt(x=>x>=.6)}・很好 ${cnt(x=>x>=.3&&x<.6)}・再加油 ${cnt(x=>x<.3)}</div>
-    ${weak.length?`<p style="margin:8px 0 0">最需要加強：${weak.map(([b])=>`<button class="btn sm" data-sbar="${b}">第 ${b} 小節</button>`).join(' ')}</p>`:'<p style="margin:8px 0 0">每個小節都吹得很穩，太棒了！</p>'}`}
-$('#v-song').addEventListener('click',e=>{const b=e.target.closest('[data-sins],[data-sspd],[data-sbar]');if(!b)return;if(sg.run)sgEnd(false);
-  if(b.dataset.sins){tr.ins=b.dataset.sins;try{localStorage.setItem('wb-train',JSON.stringify({ins:tr.ins,oct:tr.oct,dir:tr.dir,bpm:tr.bpm,hold:tr.hold,rest:tr.rest,auto:tr.auto}))}catch(_){}}
-  if(b.dataset.sspd)sg.speed=+b.dataset.sspd;
-  if(b.dataset.sbar){const k=+b.dataset.sbar;sg.from=k;sg.to=k;$('#sgMsg').textContent='';}
-  sgSave();renderSong()});
-$('#sgFrom').addEventListener('change',e=>{sg.from=+e.target.value;if(sg.to<sg.from)sg.to=sg.from;sgSave();renderSong()});
-$('#sgTo').addEventListener('change',e=>{sg.to=+e.target.value;if(sg.to<sg.from)sg.from=sg.to;sgSave();renderSong()});
-$('#sgAll').addEventListener('click',()=>{sg.from=1;sg.to=(SONGS.find(x=>x.id===sg.song)||SONGS[0]).m.length;sgSave();renderSong()});
-$('#sgDemo').addEventListener('change',e=>{sg.demo=e.target.checked;sgSave()});$('#sgMetro').addEventListener('change',e=>{sg.metro=e.target.checked;sgSave()});
-$('#sgGo').addEventListener('click',()=>sg.run?sgEnd(false):sgStart());
-addEventListener('hashchange',()=>{if(location.hash!=='#song'&&sg.run)sgEnd(false)});
+  $('#sgTabs').innerHTML=[['all','全部'],['song','🎵 歌曲練習'],['seg','✂️ 分段挑戰']].map(([k,t])=>`<button class="btn sm ${sg.filter===k?'pri':''}" data-sflt="${k}">${t}</button>`).join('');
+  $('#sgCards').innerHTML=sgEntries().filter(e=>sg.filter==='all'||sg.filter===e.kind).map(e=>{const b=SGB[bestKey(e)]||{},nn=sgNotes(e).notes.length;
+    return `<button class="sgcard ${e.kind}" data-sent="${esc(e.key)}"><b>${esc(e.n)}</b><span class="who">第 ${e.from}–${e.to} 小節・${nn} 個音</span><span class="st">${[0,1,2].map(i=>i<(b.stars||0)?'★':'☆').join('')}</span>${b.score?`<span class="who">最佳 ${b.score} 分</span>`:''}</button>`}).join('');
+}
+/* ---------- pre-start ---------- */
+function sgPre(e){sg.ent=e;sgShow('sgPre');const I=TR[tr.ins];
+  $('#spTitle').textContent=e.n;$('#spIns').textContent=I.n+(I.key?'・'+I.key+' 記譜':'');
+  $('#spSpeed').value=String(sg.speed);$('#spDemo').value=sg.demo?'1':'0';$('#spMetro').value=sg.metro?'1':'0';$('#spHint').value=sg.fhint;
+  $('#spMicMsg').textContent=an?'麥克風已開啟':'未開啟';$('#spMicBtn').classList.toggle('hide',!!an);
+  $('#spNote').textContent=I.scale?'🎤 開啟麥克風後，這裡會顯示偵測到的音':'🥁 打擊：開啟麥克風後，跟著音符敲擊或拍手';sgPreLoop()}
+function sgPreLoop(){cancelAnimationFrame(sg.raf);const loop=()=>{if($('#sgPre').classList.contains('hide')||location.hash!=='#song')return;sg.raf=requestAnimationFrame(loop);if(!an)return;
+  an.getFloatTimeDomainData(buf);const I=TR[tr.ins];if(!I.scale){let r=0;for(const v of buf)r+=v*v;r=Math.sqrt(r/buf.length);$('#spNote').textContent=r>.05?'🥁 聽到聲音了！':'🥁 試著敲一下或拍手';return}
+  const f=detect(buf,ac().sampleRate);if(f<25||f>2500){$('#spNote').textContent='🎤 請吹一個音試試看';return}
+  const m=Math.round(69+12*Math.log2(f/440))-I.tr;$('#spNote').textContent='🎤 聽到：'+['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][((m%12)+12)%12]};loop()}
+/* ---------- game ---------- */
+const LEAD=4;let GS=null;
+function sgStart(){const e=sg.ent;if(!e)return;const I=TR[tr.ins],{notes,beats}=sgNotes(e);if(!notes.length)return;
+  const c=ac();c.resume&&c.resume();const spb=60/(e.S.bpm*sg.speed),lead=4;
+  GS={e,I,notes,beats,spb,t0:c.currentTime+.3+lead*spb,hearts:10,score:0,combo:0,maxc:0,fever:false,np:0,ng:0,nm:0,ltot:notes.filter(n=>n.len>=2).length,lok:0,fx:[],streak:0,lastF:0,art:true,peak:0,prevR:0,scoring:!!an,done:false};
+  notes.forEach(n=>{n.res=null;n.mt=0;n.hold=0;n.htot=0});
+  for(let i=0;i<lead;i++)click(c.currentTime+.3+i*spb,i===0);
+  if(sg.metro)for(let b=0;b<beats;b++)click(GS.t0+b*spb,b%4===0);
+  if(sg.demo&&I.scale)notes.forEach(n=>sgTone(GS.t0+n.start*spb,n.hz,n.len*spb*.9));
+  sgShow('sgGame');sgStaff();sg.run=true;cancelAnimationFrame(sg.raf);
+  $('#sgMode').textContent=GS.scoring?'':'沒有麥克風：練習模式（不計分），到 GitHub 網站版並允許麥克風才能闖關';
+  const loop=()=>{if(!sg.run)return;sg.raf=requestAnimationFrame(loop);sgTick()};loop()}
+function sgTone(t,f,dur){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13,t+.02);g.gain.setValueAtTime(.13,t+dur-.06);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02)}
+const sgMult=()=>(1+Math.min(GS.combo,20)*.05)*(GS.fever?2:1);
+function sgFx(t,x,y,col,sz){GS.fx.push({t,x,y,col,sz:sz||30,at:performance.now()})}
+function sgHit(n,dt){const p=Math.abs(dt)<=.3;n.res='hit';n.mt=performance.now();GS.combo++;GS.maxc=Math.max(GS.maxc,GS.combo);p?GS.np++:GS.ng++;
+  const pts=Math.round((p?100:70)*sgMult());GS.score+=pts;n.fxt=p?'完美！':'很好！';
+  if(n.len>=2){n.res='hold';n.fxt+=' 繼續吹住！'}
+  if(GS.combo>=8&&!GS.fever){GS.fever=true;sgFx('🔥 FEVER！分數 ×2',0,0,'#ff5fd2',40)}}
+function sgMiss(n){n.res='miss';n.mt=performance.now();GS.combo=0;GS.nm++;if(GS.fever){GS.fever=false;sgFx('FEVER 結束',0,0,'#aab4ff',30)}
+  if(GS.scoring){GS.hearts--;GS.shake=performance.now();if(GS.hearts<=0)sgFinish(false)}}
+function sgTick(){const c=ac(),now=c.currentTime,beat=(now-GS.t0)/GS.spb,{notes,I}=GS;
+  /* audio analysis */
+  let f=-1,r=0;if(an&&!nearClick()){an.getFloatTimeDomainData(buf);for(const v of buf)r+=v*v;r=Math.sqrt(r/buf.length);
+    if(I.scale)f=detect(buf,c.sampleRate);
+    if(r<.012||r<GS.peak*.45)GS.art=true;GS.peak=Math.max(r,GS.peak*.96)}
+  if(GS.scoring&&I.scale){const n=notes.find(x=>!x.res&&beat>=x.start-.35&&beat<=x.start+Math.min(x.len,1.5)*.7+.25);
+    if(n&&f>0){let ce=1200*Math.log2(f/n.hz);ce=((ce%1200)+1800)%1200-600;const ok=Math.abs(ce)<=60;
+      const prev=notes[notes.indexOf(n)-1],same=prev&&prev.hz===n.hz&&prev.res;
+      if(ok&&(!same||GS.art)){GS.streak++;if(GS.streak>=3){sgHit(n,beat-n.start);GS.art=false;GS.streak=0}}else if(!ok)GS.streak=0}}
+  if(GS.scoring&&!I.scale&&an&&!nearClick()){if(r>.04&&r>GS.prevR*1.8){const n=notes.find(x=>!x.res&&Math.abs(beat-x.start)<=.35);if(n)sgHit(n,beat-n.start)}GS.prevR=r}
+  /* long-tone hold */
+  notes.forEach(n=>{if(n.res!=='hold')return;if(beat<n.start+n.len-.15){if(I.scale&&f>0){let ce=1200*Math.log2(f/n.hz);ce=((ce%1200)+1800)%1200-600;n.htot++;if(Math.abs(ce)<=60)n.hold++}else if(I.scale&&!nearClick())n.htot++}
+    else{n.res='hit';if(!I.scale||n.htot===0||n.hold/n.htot>=.7){GS.lok++;const b=Math.round(50*sgMult());GS.score+=b;n.fxt='長音滿分 +'+b}else n.fxt='長音要吹滿喔'; n.mt=performance.now()}});
+  /* misses */
+  notes.forEach(n=>{if(!n.res&&beat>n.start+Math.min(n.len,1.5)*.7+.25){if(GS.scoring)sgMiss(n);else{n.res='pass';n.mt=performance.now()}}});
+  sgDraw(beat);
+  if(beat>=GS.beats+.8&&!GS.done)sgFinish(true)}
+function sgFinish(win){if(GS.done)return;GS.done=true;sg.run=false;cancelAnimationFrame(sg.raf);
+  const N=GS.notes.length,base=(GS.np+.7*GS.ng)/N,lt=GS.ltot?GS.lok/GS.ltot:base,sc=GS.scoring?Math.round((base*.85+lt*.15)*100):0,stars=!GS.scoring||!win?0:sc>=90?3:sc>=75?2:sc>=50?1:0;
+  const k=bestKey(GS.e),old=SGB[k]||{},nb=GS.scoring&&win&&sc>(old.score||0);if(GS.scoring){SGB[k]={score:Math.max(sc,old.score||0),stars:Math.max(stars,old.stars||0)};try{localStorage.setItem('wb-songbest',JSON.stringify(SGB))}catch(_){}}
+  const weak={};GS.notes.forEach(n=>{if(n.res==='miss')weak[n.bar]=(weak[n.bar]||0)+1});const wk=Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $('#sgResult').innerHTML=`<div class="sgres"><h2>${!GS.scoring?'🎶 練習結束':win?'🎉 防衛成功！':'💥 戰艦被攻破…'}</h2>
+    <div class="sgstars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.2+i*.3}s">★</span>`).join('')}</div>${nb?'<div class="best">🏆 新紀錄！</div>':''}
+    <div class="sgst"><div><b>${sc}</b>得分（滿分 100）</div><div><b>${GS.maxc}</b>最高連擊</div><div><b>${GS.lok} / ${GS.ltot}</b>長音滿分</div>
+      <div><b style="color:#ffe14d">${GS.np}</b>完美</div><div><b>${GS.ng}</b>很好</div><div><b style="color:#ff8a8a">${GS.nm}</b>漏掉</div></div>
+    ${GS.scoring&&!GS.scoring?'':''}${!GS.scoring?'<p class="who">沒有麥克風所以沒有計分。請到 GitHub 網站版（weimusic.github.io/-Wind-band）並允許麥克風。</p>':''}
+    ${wk.length&&GS.e.kind==='song'?`<p>最需要加強：${wk.map(([b])=>{const i=Math.floor((b-1)/4);return `第 ${b} 小節`}).join('、')}　<button class="btn sm" data-sline="${Math.floor((wk[0][0]-1)/4)+1}">練習那一行</button></p>`:''}
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn pri" id="sgAgain" style="min-height:52px;font-size:18px">再玩一次</button><button class="btn" id="sgBack2">回選單</button></div></div>`;
+  $('#sgResult').classList.remove('hide')}
+/* ---------- drawing ---------- */
+function sgMon(n,x,y,a){const c=MCOL[n.d]||'#5cc6f2',hint=sg.fhint==='both'?sgMini(n):'';
+  return `<g transform="translate(${x} ${y})" opacity="${a}">${hint}<ellipse cx="0" cy="34" rx="26" ry="6" fill="#000" opacity=".25"/>
+    <path d="M-26 10 Q-28 -26 0 -28 Q28 -26 26 10 Q24 30 0 30 Q-24 30 -26 10Z" fill="${c}"/><circle cx="-14" cy="-32" r="4" fill="${c}"/><line x1="-10" y1="-26" x2="-14" y2="-32" stroke="${c}" stroke-width="3"/><circle cx="14" cy="-32" r="4" fill="${c}"/><line x1="10" y1="-26" x2="14" y2="-32" stroke="${c}" stroke-width="3"/>
+    <circle cx="-9" cy="-4" r="8" fill="#fff"/><circle cx="9" cy="-4" r="8" fill="#fff"/><circle cx="-7" cy="-3" r="4" fill="#1a1630"/><circle cx="11" cy="-3" r="4" fill="#1a1630"/><path d="M-8 14 Q0 20 8 14" stroke="#1a1630" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <text y="58" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="#1a1630" stroke-width="4" paint-order="stroke">${SOLD[n.d]}</text></g>`}
+function sgMini(n){const I=GS.I,f=n.f;if(f==null)return '';
+  if(I.kind==='valve')return `<g transform="translate(-30 -70)">${f.map((v,i)=>`<circle cx="${10+i*20}" cy="0" r="7" fill="${v?'#ffd166':'#0a1a23'}" stroke="#c9a24a" stroke-width="2"/>`).join('')}</g>`;
+  if(I.kind==='slide')return `<text y="-54" text-anchor="middle" font-size="16" font-weight="900" fill="#ffd166" stroke="#1a1630" stroke-width="3" paint-order="stroke">第${f}把位</text>`;
+  if(I.kind==='wood')return `<g transform="translate(44 -40)"><rect x="-8" y="-6" width="16" height="96" rx="8" fill="#e9d6a8" opacity=".9"/>${f.h.map((v,i)=>`<circle cx="${i?0:-12}" cy="${i?i*12+6:2}" r="${i?5:4}" fill="${v?(i<4?'#2bb673':'#e0464b'):'#fff'}" stroke="#555" stroke-width="1"/>`).join('')}</g>`;return ''}
+function sgDraw(beat){const W=$('#sgField').clientWidth||900,H=380,SX=150,PX=(W-SX-80)/LEAD,{notes}=GS,now=performance.now();
+  const yOf=d=>70+(5-d)*52;let h='';
+  const sh=GS.shake&&now-GS.shake<300?Math.sin(now/20)*6:0;
+  h+=`<image href="img/ship.webp" x="${-40+sh}" y="${H/2-110}" width="230" height="220" preserveAspectRatio="xMidYMid meet" opacity=".95"/>`;
+  if(GS.fever)h+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#ff5fd2" opacity="${.08+.05*Math.sin(now/120)}"/>`;
+  notes.forEach(n=>{const x=SX+(n.start-beat)*PX;if(x>W+60)return;const y=yOf(n.d);
+    if(!n.res||n.res==='hold'){if(n.res==='hold')h+=`<line x1="${SX-10}" y1="${H/2}" x2="${Math.max(SX+30,x)}" y2="${y}" stroke="${MCOL[n.d]}" stroke-width="6" opacity="${.5+.3*Math.sin(now/60)}"/>`;
+      if(x<-60)return;h+=sgMon(n,Math.max(SX+20,x),y,n.res==='hold'?.6:1);
+      if(n.len>=2&&!n.res)h+=`<rect x="${x}" y="${y+64}" width="${n.len*PX-10}" height="6" rx="3" fill="${MCOL[n.d]}" opacity=".6"/>`;return}
+    const age=(now-n.mt)/1000;if(age>.9)return;
+    if(n.res==='hit'){h+=`<line x1="${SX-10}" y1="${H/2}" x2="${SX+40}" y2="${y}" stroke="#fff" stroke-width="${8*(1-age)}" opacity="${1-age}"/>`;
+      for(let i=0;i<8;i++){const a=i*Math.PI/4,r=20+age*90;h+=`<circle cx="${SX+40+Math.cos(a)*r}" cy="${y+Math.sin(a)*r}" r="${7*(1-age)}" fill="${MCOL[n.d]}"/>`}}
+    if(n.fxt||n.res==='miss')h+=`<text x="${SX+90}" y="${y-24-age*30}" font-size="30" font-weight="900" fill="${n.res==='miss'?'#ff8a8a':'#ffe14d'}" stroke="#1a1630" stroke-width="5" paint-order="stroke" opacity="${1-age}">${n.res==='miss'?'漏掉了':esc(n.fxt)}</text>`});
+  GS.fx=GS.fx.filter(f=>now-f.at<1400);GS.fx.forEach(f=>{const a=(now-f.at)/1400;h+=`<text x="${W/2}" y="${H/2-a*40}" text-anchor="middle" font-size="${f.sz}" font-weight="900" fill="${f.col}" stroke="#1a1630" stroke-width="6" paint-order="stroke" opacity="${1-a}">${esc(f.t)}</text>`});
+  if(beat<0)h+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="80" font-weight="900" fill="#ffd166" stroke="#1a1630" stroke-width="8" paint-order="stroke">${Math.ceil(-beat)}</text>`;
+  $('#sgField').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">${h}</svg>`;
+  /* HUD */
+  $('#sgHearts').textContent=GS.scoring?'❤️'.repeat(Math.max(0,GS.hearts))+'🖤'.repeat(10-Math.max(0,GS.hearts)):'練習模式';
+  $('#sgScore').textContent=GS.score;$('#sgMult').textContent=GS.fever?'🔥 FEVER ×2':'倍率 ×'+sgMult().toFixed(2);
+  $('#sgFever').style.width=Math.min(100,GS.combo/8*100)+'%';$('#sgFeverT').textContent=GS.fever?'FEVER！':`FEVER ${Math.min(GS.combo,8)}/8`;
+  $('#sgProg').style.width=Math.max(0,Math.min(100,beat/GS.beats*100))+'%';
+  /* left panel */
+  const cur=notes.find(n=>beat<n.start+n.len&&(beat>=n.start-.5||n===notes[0]))||notes[notes.length-1],nx=notes[notes.indexOf(cur)+1];
+  if(GS.curShown!==cur){GS.curShown=cur;$('#sgNowName').textContent=cur.name||'♩';$('#sgNowSol').textContent=SOLD[cur.d];$('#sgNowSol').style.color=MCOL[cur.d];
+    $('#sgNowF').innerHTML=sg.fhint==='off'||!GS.I.scale?'':fingSVG(GS.I,cur.f);$('#sgNext').innerHTML=nx?`下一個：<b style="color:${MCOL[nx.d]}">${SOLD[nx.d]}</b> ${esc(nx.name)}`:'最後一個音'}
+  /* staff scroll */
+  const st=$('#sgStaffIn');if(st)st.style.transform=`translateX(${200-beat*GS.SPX}px)`}
+function sgStaff(){const I=GS.I,PXB=90;GS.SPX=PXB;const clef=I.clef||'g',bot=92,step=7,ref=clef==='f'?18:30,w=GS.beats*PXB+400;let h='';
+  for(let i=0;i<5;i++)h+=`<line x1="0" x2="${w}" y1="${bot-i*14}" y2="${bot-i*14}" stroke="#3b2a12" stroke-width="1.4"/>`;
+  let bar=0;GS.notes.forEach(n=>{const x=n.start*PXB+20;if(n.bar!==bar){bar=n.bar;h+=`<line x1="${x-14}" x2="${x-14}" y1="${bot-56}" y2="${bot}" stroke="#3b2a12" stroke-width="1.4"/><text x="${x-10}" y="${bot-62}" font-size="11" fill="#8a6a3a">${n.bar}</text>`}
+    if(!n.n){h+=`<text x="${x}" y="${bot-24}" font-size="26" fill="#3b2a12">${n.len>=4?'𝅝':n.len>=2?'𝅗𝅥':'♩'}</text>`;return}
+    const d=n.n.o*7+LIDX[n.n.l],y=bot-(d-ref)*step,hollow=n.len>=2;
+    for(let p=bot+14;p<=y+1;p+=14)h+=`<line x1="${x-14}" x2="${x+14}" y1="${p}" y2="${p}" stroke="#3b2a12"/>`;for(let p=bot-70;p>=y-1;p-=14)h+=`<line x1="${x-14}" x2="${x+14}" y1="${p}" y2="${p}" stroke="#3b2a12"/>`;
+    if(n.n.a)h+=`<text x="${x-26}" y="${y+6}" font-size="20" fill="#3b2a12">${n.n.a<0?'♭':'♯'}</text>`;
+    h+=`<ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" transform="rotate(-20 ${x} ${y})" fill="${hollow?'none':'#1a1630'}" stroke="#1a1630" stroke-width="2.2"/>`;
+    if(n.len<4)h+=d>=ref+4?`<line x1="${x-8}" y1="${y}" x2="${x-8}" y2="${y+49}" stroke="#1a1630" stroke-width="2"/>`:`<line x1="${x+8}" y1="${y}" x2="${x+8}" y2="${y-49}" stroke="#1a1630" stroke-width="2"/>`});
+  const o=bot-92,clefT=clef==='f'?`<g transform="translate(0 ${o-14})" fill="#1a1630"><path d="M30 64 C28 46 64 44 63 66 C62 86 44 98 26 106" fill="none" stroke="#1a1630" stroke-width="3.2" stroke-linecap="round"/><circle cx="31" cy="64" r="5"/><circle cx="72" cy="57" r="3"/><circle cx="72" cy="71" r="3"/></g>`
+    :`<g transform="translate(0 ${o})"><path d="M50 100 L40 22 C38 8 56 10 53 28 C51 42 25 52 25 72 C25 90 58 93 59 76 C60 61 38 58 37 71 C37 79 44 82 49 78" fill="none" stroke="#1a1630" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 100 C52 112 38 114 38 106" fill="none" stroke="#1a1630" stroke-width="3" stroke-linecap="round"/><circle cx="41" cy="106" r="4.5" fill="#1a1630"/></g>`;
+  $('#sgStaff').innerHTML=`<svg class="sgclef" viewBox="0 0 90 130" height="130">${clefT}</svg><div class="sgstw"><svg id="sgStaffIn" viewBox="0 -10 ${w} 140" width="${w}" height="140">${h}</svg></div><div class="sgcur"></div>`}
+/* ---------- events ---------- */
+$('#v-song').addEventListener('click',e=>{const b=e.target.closest('[data-sins],[data-sflt],[data-sent],[data-sline]');if(!b)return;
+  if(b.dataset.sins){tr.ins=b.dataset.sins;try{localStorage.setItem('wb-train',JSON.stringify({ins:tr.ins,oct:tr.oct,dir:tr.dir,bpm:tr.bpm,hold:tr.hold,rest:tr.rest,auto:tr.auto}))}catch(_){}renderSong();return}
+  if(b.dataset.sflt){sg.filter=b.dataset.sflt;sgSave();renderSong();return}
+  if(b.dataset.sent){const en=sgEntries().find(x=>x.key===b.dataset.sent);if(en)sgPre(en);return}
+  if(b.dataset.sline){const en=sgEntries().find(x=>x.key===GS.e.S.id+'_'+b.dataset.sline);if(en)sgPre(en)}});
+$('#spMicBtn').addEventListener('click',async()=>{await micStart();$('#spMicMsg').textContent=an?'麥克風已開啟':'無法開啟：Claude 頁面會擋住麥克風，請到 GitHub 網站版';$('#spMicBtn').classList.toggle('hide',!!an);sgPreLoop()});
+['spSpeed','spDemo','spMetro','spHint'].forEach(id=>$('#'+id).addEventListener('change',()=>{sg.speed=+$('#spSpeed').value;sg.demo=$('#spDemo').value==='1';sg.metro=$('#spMetro').value==='1';sg.fhint=$('#spHint').value;sgSave()}));
+$('#spGo').addEventListener('click',sgStart);$('#spBack').addEventListener('click',renderSong);
+$('#sgQuit').addEventListener('click',()=>{sg.run=false;cancelAnimationFrame(sg.raf);if(GS)GS.done=true;sgPre(sg.ent)});
+$('#sgResult').addEventListener('click',e=>{if(e.target.id==='sgAgain')sgPre(sg.ent);if(e.target.id==='sgBack2')renderSong()});
+addEventListener('hashchange',()=>{if(location.hash!=='#song'&&sg.run){sg.run=false;cancelAnimationFrame(sg.raf);if(GS)GS.done=true}});
+
 /* ---- 回條／繳費登記（指揮、指導老師） ---- */
 let items=[],itBand='',itOnlyMiss=false;
 function renderItems(){const bands=allowBands();if(!bands.includes(itBand))itBand=bands[0]||'C';
