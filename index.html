@@ -391,6 +391,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 .sgleft{background:rgba(7,19,27,.88);border:1px solid #2a4b5b;margin:8px;border-radius:16px;padding:10px;text-align:center}
 #sgGame:not(.sing) .sgso{display:none}#sgGame.sing .sgmain{display:none}#sgGame.sing #sgStaff{border-top:0}#sgGame.sing:fullscreen #sgStaff,#sgGame.sing.sgfull #sgStaff{margin:auto 0}#sgGame.sing:fullscreen,#sgGame.sing.sgfull{background:#fbf3e0}
 #sgStaff.nosol .sgsol,#sgStaff.nofing .sgfg{display:none}
+#dpBar,#dpCv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}fieldset.dpbig{position:fixed;inset:0;z-index:9999;background:#0d1b24;margin:0;border-radius:0;overflow:auto;padding:14px}fieldset.dpbig canvas{width:min(100%,calc((100vh - 140px)*2.38))!important;margin:0 auto}
 #sgStaff{position:relative;background:#fbf3e0;border-top:3px solid #c9a24a;height:160px;overflow:hidden}
 .sgfix{position:absolute;left:0;top:0;pointer-events:none}
 .sgstw{position:absolute;left:140px;right:0;top:0;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}#sgStaffIn{position:absolute;left:0;top:0;will-change:transform}
@@ -874,6 +875,35 @@ function profileHTML(s,attDocs,ns,ed,ts,st,ls){
       ${ed&&canEdit?`<form class="form" data-form="vid"><input name="title" placeholder="標題，例如：期中個別測驗" required><input name="url" type="url" placeholder="https://（雲端硬碟或 YouTube 連結）" required pattern="https://.*"><button class="btn">加入</button></form>`:''}</div>
   </div>${stampCard(s,attDocs,st,ed)}${lessonCard(s,ls||lessons.filter(x=>x.sid===s.id),ed)}`;
 }
+/* ---- 手寫／畫譜板 ---- */
+function drawPad(cv,bar,init,staffOn){const W=cv.width,H=cv.height,x=cv.getContext('2d');let strokes=[],cur=null,col='#1b1b1b',wd=4,penSeen=false,base=null,dirty=false;
+  const staffY=[70,250],LS=20;
+  const paintStaff=c=>{if(!staffOn)return;c.strokeStyle='#b9ad93';c.lineWidth=1.5;staffY.forEach(y0=>{for(let i=0;i<5;i++){c.beginPath();c.moveTo(20,y0+i*LS);c.lineTo(W-20,y0+i*LS);c.stroke()}})};
+  const drawStroke=(c,st)=>{c.save();c.globalCompositeOperation=st.c==='erase'?'destination-out':'source-over';c.strokeStyle=st.c==='erase'?'#000':st.c;c.lineCap=c.lineJoin='round';
+    const p=st.p;for(let i=1;i<p.length;i++){c.lineWidth=(st.c==='erase'?st.w*4:st.w)*(.6+.8*(p[i][2]||.5));c.beginPath();c.moveTo(p[i-1][0],p[i-1][1]);c.lineTo(p[i][0],p[i][1]);c.stroke()}
+    if(p.length===1){c.fillStyle=st.c==='erase'?'#000':st.c;c.beginPath();c.arc(p[0][0],p[0][1],st.w/2,0,7);c.fill()}c.restore()};
+  /* ink layer kept separate so the eraser never wipes the staff lines */
+  const ink=document.createElement('canvas');ink.width=W;ink.height=H;const ix=ink.getContext('2d');
+  const redraw=()=>{ix.clearRect(0,0,W,H);if(base)ix.drawImage(base,0,0,W,H);strokes.forEach(st=>drawStroke(ix,st));x.clearRect(0,0,W,H);paintStaff(x);x.drawImage(ink,0,0)};
+  if(init){const im=new Image();im.onload=()=>{/* old drawing already has its staff painted in: hide the live staff to avoid doubling */base=im;staffOn=false;sync();redraw()};im.src=init}
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,e.pressure&&e.pointerType==='pen'?e.pressure:.5]};
+  cv.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')penSeen=true;if(penSeen&&e.pointerType==='touch')return;e.preventDefault();cv.setPointerCapture(e.pointerId);cur={c:col,w:wd,p:[pos(e)]};strokes.push(cur);dirty=true;redraw()});
+  cv.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(ev=>cur.p.push(pos(ev)));redraw()});
+  const end=()=>{cur=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  const sync=()=>{const b=bar.querySelector('[data-dpstaff]');b.textContent='🎼 五線譜：'+(staffOn?'開':'關');b.classList.toggle('pri',staffOn)};
+  bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.dpc){col=b.dataset.dpc;bar.querySelectorAll('[data-dpc]').forEach(q=>q.classList.toggle('pri',q===b))}
+    else if(b.dataset.dpw){wd=+b.dataset.dpw;bar.querySelectorAll('[data-dpw]').forEach(q=>q.classList.toggle('pri',q===b))}
+    else if(b.hasAttribute('data-dpundo')){strokes.pop();dirty=true;redraw()}
+    else if(b.hasAttribute('data-dpclr')){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='確定清除？';setTimeout(()=>{delete b.dataset.ok;b.textContent='🗑 清除'},2500);return}strokes=[];base=null;dirty=true;delete b.dataset.ok;b.textContent='🗑 清除';redraw()}
+    else if(b.hasAttribute('data-dpbig')){const fs=cv.closest('fieldset'),on=fs.classList.toggle('dpbig');b.textContent=on?'✓ 完成':'⛶ 放大'}
+    else if(b.hasAttribute('data-dpstaff')){staffOn=!staffOn;sync();redraw()}});
+  sync();redraw();
+  return{staff:()=>staffOn,out:()=>{if(!dirty)return init||'';if(!strokes.length&&!base)return '';
+    const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');c.fillStyle='#fffdf7';c.fillRect(0,0,W,H);paintStaff(c);c.drawImage(ink,0,0);
+    let d=o.toDataURL('image/png');if(d.length>300000)d=o.toDataURL('image/jpeg',.8);return d}}}
+/* tap a drawing to see it big */
+document.addEventListener('click',e=>{const im=e.target.closest('[data-zoomimg]');if(!im)return;const w=window.open('','_blank');if(w){w.document.write(`<title>分部課手寫</title><body style="margin:0;background:#222;display:grid;place-items:center;min-height:100vh"><img src="${im.src}" style="max-width:100%;background:#fffdf7">`);w.document.close()}});
 /* ---- 分部課課堂紀錄表 ---- */
 const LA=['認真積極','表現持平','多話分心','消極散漫'],LR=['非常好','良好','尚可','不理想','多努力'];
 const lid=(sid,d)=>sid+'_'+d;
@@ -889,7 +919,7 @@ function lessonView(l,o){const sg=(t,v)=>`<span class="chip" style="${v?'backgro
   const me=ident(),canDir=me.role==='cap'||me.role==='cond'||(me.role==='dir'&&allowBands().includes(l.band));
   return `<div class="note" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="m"><b>${esc(l.date)}</b>・${esc((SK[l.section]||{}).n||'')}・${esc(l.by||'分部老師')}</div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"><span class="pill" style="background:var(--panel2)">課堂態度：${esc(l.att||'—')}</span><span class="pill" style="background:var(--panel2)">練習成果：${esc(l.res||'—')}</span><span class="pill" style="background:var(--panel2)">用品：${l.gear==='miss'?'缺帶 '+esc(l.miss||''):l.gear==='ok'?'齊全':'—'}</span></div>
-    ${l.prog?`<p style="margin:4px 0"><b>學習進度：</b>${esc(l.prog)}</p>`:''}${l.msg?`<p style="margin:4px 0"><b>親師溝通：</b>${esc(l.msg)}</p>`:''}
+    ${l.prog?`<p style="margin:4px 0"><b>學習進度：</b>${esc(l.prog)}</p>`:''}${l.draw?`<img src="${esc(l.draw)}" alt="分部老師手寫" data-zoomimg style="display:block;max-width:100%;width:520px;background:#fffdf7;border-radius:8px;margin:6px 0;cursor:zoom-in">`:''}${l.msg?`<p style="margin:4px 0"><b>親師溝通：</b>${esc(l.msg)}</p>`:''}
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">${sg('分部老師',l.by)}${sg('社團老師',l.dirSign&&l.dirSign.name)}${sg('家長',l.parSign?'已閱讀':'')}
       ${o.ed&&canDir&&!l.dirSign?`<button class="btn sm" data-lsign="dir" data-lid="${esc(l.id)}">社團老師簽名</button>`:''}${o.par&&!l.parSign?`<button class="btn sm pri" data-lsign="par" data-lid="${esc(l.id)}">家長簽名（我已閱讀）</button>`:''}</div>
     ${l.parSign&&l.parSign.reply?`<p style="margin:6px 0 0"><b>家長回覆：</b>${esc(l.parSign.reply)}</p>`:''}</div>`}
@@ -901,12 +931,20 @@ function openLesson(sid,d,back){const s=students.find(x=>x.id===sid);if(!s)retur
     <fieldset style="border:1px solid var(--line);border-radius:12px;padding:8px 12px"><legend>課堂態度</legend>${radio('att',LA,ex.att)}</fieldset>
     <fieldset style="border:1px solid var(--line);border-radius:12px;padding:8px 12px"><legend>練習成果</legend>${radio('res',LR,ex.res)}</fieldset>
     <label>學習進度<textarea name="prog" rows="3" placeholder="例如：第 12 首前 16 小節，換氣位置要再練" style="width:100%">${esc(ex.prog||'')}</textarea></label>
+    <fieldset style="border:1px solid var(--line);border-radius:12px;padding:8px 12px"><legend>✏️ 手寫／畫譜（可用手指或觸控筆）</legend>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px" id="dpBar">
+        <button type="button" class="btn sm pri" data-dpbig>⛶ 放大</button><button type="button" class="btn sm" data-dpstaff>🎼 五線譜：開</button>
+        ${[['#1b1b1b','黑'],['#d62f3a','紅'],['#1f63d6','藍']].map(([c,n],i)=>`<button type="button" class="btn sm ${i?'':'pri'}" data-dpc="${c}" style="min-width:44px"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c};vertical-align:middle"></span> ${n}</button>`).join('')}
+        <button type="button" class="btn sm" data-dpw="2">細</button><button type="button" class="btn sm pri" data-dpw="4">中</button><button type="button" class="btn sm" data-dpw="8">粗</button>
+        <button type="button" class="btn sm" data-dpc="erase">🧽 橡皮擦</button><button type="button" class="btn sm" data-dpundo>↶ 復原</button><button type="button" class="btn sm" data-dpclr>🗑 清除</button></div>
+      <canvas id="dpCv" width="1000" height="420" style="width:100%;aspect-ratio:1000/420;background:#fffdf7;border-radius:10px;touch-action:none;display:block;cursor:crosshair"></canvas></fieldset>
     <fieldset style="border:1px solid var(--line);border-radius:12px;padding:8px 12px"><legend>用品</legend>${radio('gear',['齊全','缺帶'],ex.gear==='miss'?'缺帶':ex.gear==='ok'?'齊全':'')}<input name="miss" value="${esc(ex.miss||'')}" placeholder="缺帶什麼？例如：譜夾、竹片" style="width:100%"></fieldset>
     <label>親師溝通<textarea name="msg" rows="3" placeholder="想讓家長知道的事" style="width:100%">${esc(ex.msg||'')}</textarea></label>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri">儲存紀錄表</button>${ex.id?'<button type="button" class="btn" id="lsDel">刪除這份</button>':''}</div>
     <p class="who" style="margin:0">儲存後，社團老師與家長會在孩子的檔案看到這份紀錄並簽名。${STAMP_BANDS.includes(s.band)?`課堂態度「認真積極」且練習成果「非常好」，會自動得到 1 個${FRAG}。`:''}</p></form>`,el=>{
+    const pad=drawPad(el.querySelector('#dpCv'),el.querySelector('#dpBar'),ex.draw||'',ex.drawStaff!==false);
     el.querySelector('#lsForm').addEventListener('submit',e=>{e.preventDefault();if(!db){toast('尚未連線');return}const v=Object.fromEntries(new FormData(e.target)),dd=v.date||today();
-      const doc={sid,band:s.band,section:s.section,date:dd,att:v.att||'',res:v.res||'',prog:(v.prog||'').trim(),gear:v.gear==='缺帶'?'miss':v.gear==='齊全'?'ok':'',miss:v.gear==='缺帶'?(v.miss||'').trim():'',msg:(v.msg||'').trim(),by:heroInfo().name||'分部老師',ts:Date.now()};
+      const doc={sid,band:s.band,section:s.section,date:dd,att:v.att||'',res:v.res||'',prog:(v.prog||'').trim(),gear:v.gear==='缺帶'?'miss':v.gear==='齊全'?'ok':'',miss:v.gear==='缺帶'?(v.miss||'').trim():'',msg:(v.msg||'').trim(),draw:pad.out(),drawStaff:pad.staff(),by:heroInfo().name||'分部老師',ts:Date.now()};
       const keep=ex.id===lid(sid,dd)?{dirSign:ex.dirSign||null,parSign:ex.parSign||null}:{dirSign:null,parSign:null};
       db.doc('lessons/'+lid(sid,dd)).set({...doc,...keep}).then(async()=>{let r=false;try{r=await lessonStamp(doc,lessonStar(doc))}catch(_){}
         toast(r==='add'?`紀錄表已儲存，${s.name} 獲得 1 個${FRAG}（認真積極＋非常好）`:r==='del'?`紀錄表已儲存，已收回分部課的${FRAG}`:'紀錄表已儲存');closeDrawer();back&&back()},()=>toast('沒有存到（需要老師權限）'))});
@@ -2111,7 +2149,7 @@ function renderLsum(){const bands=allowBands();if(!bands.includes(lsBand))lsBand
         <td class="num" style="text-align:center">${my.length}</td><td>${l?esc(l.date.slice(5).replace('-','/')):'<span class="who">—</span>'}</td>
         <td>${l?chip(l.att||'—',LS_BAD_A.includes(l.att))+' '+chip(l.res||'—',LS_BAD_R.includes(l.res)):'<span class="who">還沒有紀錄</span>'}</td>
         <td style="text-align:center">${star?'⭐'.repeat(Math.min(star,5)):''}</td><td style="text-align:center">${miss?`<span style="color:#ffb3bd">${miss} 次</span>`:''}</td>
-        <td class="who" style="max-width:260px">${l&&l.prog?esc(l.prog):''}</td></tr>`}).join('');
+        <td class="who" style="max-width:260px">${l&&l.prog?esc(l.prog):''}${l&&l.draw?' ✏️有手寫':''}</td></tr>`}).join('');
     return `<div class="card" style="margin-bottom:14px;border-left:6px solid ${sec.c}">
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><h3 style="margin:0;color:${sec.c}">${sec.n}</h3><span class="who">${st.length} 人</span>
         <span style="display:inline-flex;gap:8px;flex-wrap:wrap">${co.map(t=>`<span style="display:inline-flex;align-items:center;gap:4px">${tAvatar(t,28)}<b>${esc(t.name)}</b></span>`).join('')||'<span class="pill" style="background:#4a1f26;color:#ffb3bd">尚未設定分部老師</span>'}</span></div>
