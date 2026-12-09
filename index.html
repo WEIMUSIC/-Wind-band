@@ -444,7 +444,7 @@ let db=null,user=null,canEdit=false,canNote=false;
 /* ---- backend: Claude artifact db, or Firebase on the GitHub site ---- */
 const FB=typeof claude==='undefined';
 const FBCFG={apiKey:"AIzaSyA0f0HH1W8ZWvaEyABRSoIR1Py7Rd6dCQM",authDomain:"daming-wind-band.firebaseapp.com",projectId:"daming-wind-band",storageBucket:"daming-wind-band.firebasestorage.app",messagingSenderId:"1096819800262",appId:"1:1096819800262:web:e5f6382488ec37d28dbfc7"};
-const CAP_EMAILS=['__CAPTAIN_EMAIL__'];
+const CAP_EMAILS=['frog14cute@st.tc.edu.tw'];
 let fbUser=null,myStaff=null,staffList=[],imgCache={},imgWant=new Set(),pendingTid=null;
 const PX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 function blobURL(id){if(!id)return PX;if(!FB)return '/_blob/'+encodeURIComponent(id);if(imgCache[id])return imgCache[id];
