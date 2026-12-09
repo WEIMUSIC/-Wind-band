@@ -1979,7 +1979,12 @@ function sgMini(n){const I=GS.I,f=n.f;if(f==null)return '';
   if(I===TR.fl){const X=[-30,-18,-6,6,22,34,46];return `<g transform="translate(-8 -66)"><rect x="-44" y="-8" width="100" height="16" rx="8" fill="#e9d6a8" opacity=".92"/><ellipse cx="-38" cy="0" rx="4" ry="2.5" fill="#555"/>${f.h.map((v,i)=>`<circle cx="${X[i]}" cy="${i?0:12}" r="${i?5:4}" fill="${v?(i<4?'#2bb673':'#e0464b'):'#fff'}" stroke="#555" stroke-width="1"/>`).join('')}</g>`}
   if(I.kind==='wood')return `<g transform="translate(44 -40)"><rect x="-8" y="-6" width="16" height="96" rx="8" fill="#e9d6a8" opacity=".9"/>${f.h.map((v,i)=>`<circle cx="${i?0:-12}" cy="${i?i*12+6:2}" r="${i?5:4}" fill="${v?(i<4?'#2bb673':'#e0464b'):'#fff'}" stroke="#555" stroke-width="1"/>`).join('')}</g>`;return ''}
 function sgFingStaff(n,x,y){const m=sgMini(n);if(!m)return '';const I=GS.I;
-  if(I.kind==='valve')return `<g transform="translate(${x} ${y+14}) scale(1.4) translate(0 70)">${m}</g>`;if(I.kind==='slide')return `<text x="${x}" y="${y+26}" text-anchor="middle" font-size="22" font-weight="900" fill="#5a3d12">第${n.f}把位</text>`;
+  if(I.kind==='valve')return `<g transform="translate(${x} ${y+14}) scale(1.4) translate(0 70)">${m}</g>`;if(I.kind==='slide'){const f=n.f,X=p=>-30+(p-1)*15,e=X(f);
+    return `<g transform="translate(${x} ${y+2}) scale(1.1)"><path d="M-58 5 L-80 -6 L-80 31 L-58 21 Z" fill="#f3d27a" stroke="#b88a1c" stroke-width="2"/><line x1="-58" x2="-58" y1="2" y2="24" stroke="#b88a1c" stroke-width="3"/>
+      <line x1="-58" x2="${e-22}" y1="6" y2="6" stroke="#8a7550" stroke-width="3"/><line x1="-58" x2="${e-22}" y1="20" y2="20" stroke="#8a7550" stroke-width="3"/>
+      <path d="M${e-30} 6 H${e-7} a7 7 0 0 1 0 14 H${e-30}" fill="none" stroke="#d9a520" stroke-width="5" stroke-linecap="round"/>
+      <line x1="${X(1)}" x2="${X(7)}" y1="36" y2="36" stroke="#8a7550" stroke-width="1.5"/>${[1,2,3,4,5,6,7].map(p=>`<line x1="${X(p)}" x2="${X(p)}" y1="${p===f?29:33}" y2="39" stroke="${p===f?'#e08a00':'#8a7550'}" stroke-width="${p===f?3:1.5}"/>`).join('')}
+      <circle cx="${e}" cy="56" r="12" fill="#e08a00"/><text x="${e}" y="62" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">${f}</text></g>`}
   if(I===TR.fl)return `<g transform="translate(${x} ${y+14}) scale(1.4) translate(0 66)">${m}</g>`;return `<g transform="translate(${x} ${y-8}) scale(1.15) translate(-44 46)">${m}</g>`}
 function sgTog(){$('#sgStaff').classList.toggle('nosol',!sg.ssol);$('#sgStaff').classList.toggle('nofing',!sg.sfing);
   $('#sgSolT').textContent=sg.ssol?'🙈 關閉唱名':'👀 顯示唱名';$('#sgFingT').textContent=sg.sfing?'🙈 關閉指法':'👀 顯示指法'}
