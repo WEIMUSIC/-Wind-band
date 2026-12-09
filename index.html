@@ -460,7 +460,7 @@ const SKINS=['#f6dcc2','#f2c9a0','#d9a679','#b98258','#8a5a3b'],HAIRS=['#1a1a1a'
 const LOOK_OPTS=[['hs','髮型',['短髮','旁分','長髮','馬尾','捲髮','丸子頭']],['hc','髮色',HAIRS],['sk','膚色',SKINS],['ey','眼睛',['圓眼','笑眼','閃亮']],['gl','眼鏡',['無','圓框','方框','墨鏡']],['br','鬍子',['無','八字鬍','落腮鬍']],['ac','配件',['無','耳機','小花','耳環']],['ch','腮紅',['無','有']],['hat','帽子',['不戴','戴']]];
 function lookOf(t){const h=hsh(t.id+t.name),d={hs:h%2,hc:[0,1,2,3,5][(h>>3)%5],sk:(h%4)+0,ey:0,gl:(h>>6)%3===0?1:0,br:0,ac:0,ch:0,hat:1};return{...d,...(t.look||{})}}
 function tAvatar(t,sz,isBack){const back=isBack;
-  if(t.img)return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><image href="/_blob/${encodeURIComponent(back&&t.imgBack?t.imgBack:t.img)}" x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMax meet"/></svg>`;
+  if(t.img){const k=Math.max(.8,Math.min(1.4,+t.scale||1)),q=64*k;return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" overflow="visible" aria-hidden="true"><image href="/_blob/${encodeURIComponent(back&&t.imgBack?t.imgBack:t.img)}" x="${32-q/2}" y="${64-q}" width="${q}" height="${q}" preserveAspectRatio="xMidYMax meet"/></svg>`}
   const L=lookOf(t),cap=t.role==='cap',cond=t.role==='cond',dir=t.role==='dir',c=cap?'#ff6b4a':cond?'#ffd166':dir?'#5cc6f2':t.role==='care'?'#ff8fb1':(SK[t.section]||SEC[8]).c;
   const skin=SKINS[L.sk]||SKINS[1],hair=HAIRS[L.hc]||HAIRS[0],hat=+L.hat===1;
   if(back){let hb='';
