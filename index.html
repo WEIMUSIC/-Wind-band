@@ -413,7 +413,7 @@ td select,td input{min-height:38px;padding:4px 8px}
     <h3>教官名冊（老師角色）</h3>
     <form class="form" id="tForm" style="margin:0 0 12px">
       <input name="name" placeholder="老師姓名，例如：王老師" required>
-      <select name="role" aria-label="身分"><option value="cap">艦長</option><option value="cond">總指揮</option><option value="dir">團指導老師</option><option value="sec">分部老師</option><option value="care">課托老師</option></select>
+      <select name="role" aria-label="身分"><option value="cap">艦長</option><option value="cond">總指揮</option><option value="dir">各團指導老師</option><option value="sec">分部老師</option><option value="care">課托老師</option></select>
       <select name="section" aria-label="分部">${''}</select>
       <span style="display:flex;gap:10px;align-items:center">負責 <label><input type="checkbox" name="b" value="A" style="min-height:0"> A</label><label><input type="checkbox" name="b" value="B" style="min-height:0"> B</label><label><input type="checkbox" name="b" value="C" style="min-height:0"> C</label></span>
       <input name="pw" type="password" minlength="4" required placeholder="登入密碼（至少 4 碼）" autocomplete="new-password" style="flex:1 1 160px"><button class="btn pri">新增老師</button>
@@ -892,7 +892,9 @@ $('#crewTable').addEventListener('click',e=>{
   const sid=b.closest('tr').dataset.sid;db.doc('students/'+sid).delete().then(()=>toast('已刪除'),()=>toast('刪除失敗'));
 });
 $('#tForm [name=section]').innerHTML=SEC.map(x=>`<option value="${x.k}">${x.n}</option>`).join('');
-const syncRole=()=>{$('#tForm [name=section]').classList.toggle('hide',$('#tForm [name=role]').value==='cap')};
+const syncRole=()=>{const f=$('#tForm'),r=f.querySelector('[name=role]').value;f.querySelector('[name=section]').classList.toggle('hide',r!=='sec');
+  const bs=[...f.querySelectorAll('[name=b]:checked')].map(x=>x.value),o=f.querySelector('[name=role] option[value=dir]');o.textContent=bs.length?bs.join('、')+' 團指導老師':'各團指導老師'};
+$('#tForm').addEventListener('change',e=>{if(e.target.name==='b')syncRole()});
 $('#tForm [name=role]').addEventListener('change',syncRole);syncRole();
 $('#tForm').addEventListener('submit',e=>{
   e.preventDefault();if(!db||!canEdit)return;const f=e.target,fd=new FormData(f),role=fd.get('role');
