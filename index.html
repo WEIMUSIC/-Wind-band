@@ -1818,7 +1818,9 @@ const SONGS=[{id:'jolly',n:'Jolly Old St. Nicholas',sub:'傳統聖誕歌・旋�
      [[1,1],[1,1],[1,1],[1,1]],[[0,1],[0,1],[3,2]],[[0,1],[1,1],[2,1],[3,1]],[[4,4]],
      [[5,1],[5,1],[5,1],[5,1]],[[4,1],[4,1],[4,2]],[[3,1],[3,1],[3,1],[3,1]],[[5,4]],
      [[1,1],[1,1],[1,1],[1,1]],[[0,1],[0,1],[3,2]],[[4,1],[3,1],[4,1],[5,1]],[[3,4]]]}];
-const SOLD=['Sol','La','Si','Do','Re','Mi','Fa','Sol'],MCOL=['#5cc6f2','#b48cff','#ff9ec7','#ff6b4a','#ffb347','#ffd166','#7be07a','#5cc6f2'];
+const SOLD=['Sol','La','Si','Do','Re','Mi','Fa','Sol'];
+/* 外星怪獸：Do 紅、Re 橙、Mi 黃、Fa 綠、Sol 青、La 藍、Si 紫（來自音樂冒險王國外星版） */
+const ALN=[5,6,7,1,2,3,4,5],ACOL=['','#ef4444','#fb923c','#facc15','#4ade80','#22d3ee','#6366f1','#d946ef'],MCOL=ALN.map(i=>ACOL[i]);
 const LINES=['第一行','第二行','第三行','第四行','第五行','第六行'];
 /* every playable entry: whole song + each 4-bar line */
 function sgEntries(){const out=[];SONGS.forEach(S=>{out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'song'});for(let i=0;i*4<S.m.length;i++)out.push({key:S.id+'_'+(i+1),S,from:i*4+1,to:Math.min(S.m.length,i*4+4),n:S.n+'・'+LINES[i],kind:'seg'})});return out}
@@ -1898,10 +1900,9 @@ function sgFinish(win){if(GS.done)return;GS.done=true;sg.run=false;cancelAnimati
     <div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn pri" id="sgAgain" style="min-height:52px;font-size:18px">再玩一次</button><button class="btn" id="sgBack2">回選單</button></div></div>`;
   $('#sgResult').classList.remove('hide')}
 /* ---------- drawing ---------- */
-function sgMon(n,x,y,a){const c=MCOL[n.d]||'#5cc6f2',hint=sg.fhint==='both'?sgMini(n):'';
-  return `<g transform="translate(${x} ${y})" opacity="${a}">${hint}<ellipse cx="0" cy="34" rx="26" ry="6" fill="#000" opacity=".25"/>
-    <path d="M-26 10 Q-28 -26 0 -28 Q28 -26 26 10 Q24 30 0 30 Q-24 30 -26 10Z" fill="${c}"/><circle cx="-14" cy="-32" r="4" fill="${c}"/><line x1="-10" y1="-26" x2="-14" y2="-32" stroke="${c}" stroke-width="3"/><circle cx="14" cy="-32" r="4" fill="${c}"/><line x1="10" y1="-26" x2="14" y2="-32" stroke="${c}" stroke-width="3"/>
-    <circle cx="-9" cy="-4" r="8" fill="#fff"/><circle cx="9" cy="-4" r="8" fill="#fff"/><circle cx="-7" cy="-3" r="4" fill="#1a1630"/><circle cx="11" cy="-3" r="4" fill="#1a1630"/><path d="M-8 14 Q0 20 8 14" stroke="#1a1630" stroke-width="3" fill="none" stroke-linecap="round"/>
+function sgMon(n,x,y,a){const c=MCOL[n.d]||'#5cc6f2',hint=sg.fhint==='both'?sgMini(n):'',bob=Math.sin(performance.now()/240+n.start*1.7)*5;
+  return `<g transform="translate(${x} ${y+bob})" opacity="${a}">${hint}<ellipse cx="0" cy="40" rx="28" ry="6" fill="#000" opacity=".3"/>
+    <image href="img/alien/a${ALN[n.d]}.webp" x="-40" y="-42" width="80" height="80" preserveAspectRatio="xMidYMid meet" style="filter:drop-shadow(0 0 8px ${c})"/>
     <text y="58" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="#1a1630" stroke-width="4" paint-order="stroke">${SOLD[n.d]}</text></g>`}
 function sgMini(n){const I=GS.I,f=n.f;if(f==null)return '';
   if(I.kind==='valve')return `<g transform="translate(-30 -70)">${f.map((v,i)=>`<circle cx="${10+i*20}" cy="0" r="7" fill="${v?'#ffd166':'#0a1a23'}" stroke="#c9a24a" stroke-width="2"/>`).join('')}</g>`;
