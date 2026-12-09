@@ -380,6 +380,8 @@ td select,td input{min-height:38px;padding:4px 8px}
 #sgPre select{min-height:44px;width:100%;font-size:16px;border:2px solid #ffd166;border-radius:12px}
 .sggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;max-width:640px;margin:10px auto;text-align:left}
 #sgGame{position:relative;border-radius:20px;overflow:hidden;background:url(img/space.jpg) center/cover;border:2px solid #2a4b5b}
+#sgGame:fullscreen,#sgGame.sgfull{position:fixed;inset:0;z-index:999;border-radius:0;border:0;display:flex;flex-direction:column;width:100vw;height:100vh;height:100dvh}
+#sgGame:fullscreen .sgmain,#sgGame.sgfull .sgmain{flex:1;min-height:0}#sgGame:fullscreen #sgField,#sgGame.sgfull #sgField{height:100%}
 .sghud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;background:rgba(7,19,27,.7)}
 .sghud .chip{background:#0a1a23;border:1px solid #2a4b5b}
 .sgmain{display:grid;grid-template-columns:230px 1fr}
@@ -416,7 +418,7 @@ td select,td input{min-height:38px;padding:4px 8px}
     <div style="display:flex;gap:12px;justify-content:center;margin-top:12px"><button class="btn pri" id="spGo" style="min-height:60px;font-size:24px;min-width:200px">▶ 開始</button><button class="btn" id="spBack">← 選單</button></div>
   </div>
   <div id="sgGame" class="hide">
-    <div class="sghud"><button class="btn sm" id="sgQuit">← 離開</button><span class="chip" id="sgHearts"></span><span class="chip num">分數 <b id="sgScore">0</b></span><span class="chip" id="sgMult"></span>
+    <div class="sghud"><button class="btn sm" id="sgQuit">← 離開</button><button class="btn sm" id="sgFull">⛶ 全螢幕</button><span class="chip" id="sgHearts"></span><span class="chip num">分數 <b id="sgScore">0</b></span><span class="chip" id="sgMult"></span>
       <span style="flex:1 1 160px;min-width:120px"><span style="display:block;height:8px;border-radius:4px;background:#1c3442;overflow:hidden"><i id="sgFever" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#ff5fd2,#ffd166)"></i></span><small id="sgFeverT" class="who">FEVER 0/8</small></span>
       <span class="who" id="sgMode" style="flex-basis:100%;color:#ffc94d"></span></div>
     <div style="height:4px;background:#0a1a23"><i id="sgProg" style="display:block;height:100%;width:0;background:#5fe0a0"></i></div>
@@ -1932,8 +1934,8 @@ function sgMini(n){const I=GS.I,f=n.f;if(f==null)return '';
   if(I.kind==='slide')return `<text y="-54" text-anchor="middle" font-size="16" font-weight="900" fill="#ffd166" stroke="#1a1630" stroke-width="3" paint-order="stroke">第${f}把位</text>`;
   if(I===TR.fl){const X=[-30,-18,-6,6,22,34,46];return `<g transform="translate(-8 -66)"><rect x="-44" y="-8" width="100" height="16" rx="8" fill="#e9d6a8" opacity=".92"/><ellipse cx="-38" cy="0" rx="4" ry="2.5" fill="#555"/>${f.h.map((v,i)=>`<circle cx="${X[i]}" cy="${i?0:12}" r="${i?5:4}" fill="${v?(i<4?'#2bb673':'#e0464b'):'#fff'}" stroke="#555" stroke-width="1"/>`).join('')}</g>`}
   if(I.kind==='wood')return `<g transform="translate(44 -40)"><rect x="-8" y="-6" width="16" height="96" rx="8" fill="#e9d6a8" opacity=".9"/>${f.h.map((v,i)=>`<circle cx="${i?0:-12}" cy="${i?i*12+6:2}" r="${i?5:4}" fill="${v?(i<4?'#2bb673':'#e0464b'):'#fff'}" stroke="#555" stroke-width="1"/>`).join('')}</g>`;return ''}
-function sgDraw(beat){const W=$('#sgField').clientWidth||900,H=380,SX=150,PX=(W-SX-80)/LEAD,{notes}=GS,now=performance.now();
-  const yOf=d=>70+(5-d)*52;let h='';
+function sgDraw(beat){const W=$('#sgField').clientWidth||900,H=Math.max(380,$('#sgField').clientHeight||380),SX=150,PX=(W-SX-80)/LEAD,{notes}=GS,now=performance.now();
+  const yOf=d=>H*.18+(5-d)*(H*.68/5);let h='';
   const sh=GS.shake&&now-GS.shake<300?Math.sin(now/20)*6:0;
   h+=`<image href="img/ship.webp" x="${-40+sh}" y="${H/2-110}" width="230" height="220" preserveAspectRatio="xMidYMid meet" opacity=".95"/>`;
   if(GS.fever)h+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#ff5fd2" opacity="${.08+.05*Math.sin(now/120)}"/>`;
@@ -1981,9 +1983,15 @@ $('#v-song').addEventListener('click',e=>{const b=e.target.closest('[data-sins],
   if(b.dataset.sline){const en=sgEntries().find(x=>x.key===GS.e.S.id+'_'+b.dataset.sline);if(en)sgPre(en)}});
 $('#spMicBtn').addEventListener('click',async()=>{await micStart();$('#spMicMsg').textContent=an?'麥克風已開啟':'無法開啟：Claude 頁面會擋住麥克風，請到 GitHub 網站版';$('#spMicBtn').classList.toggle('hide',!!an);sgPreLoop()});
 ['spSpeed','spDemo','spMetro','spHint'].forEach(id=>$('#'+id).addEventListener('change',()=>{sg.speed=+$('#spSpeed').value;sg.demo=$('#spDemo').value==='1';sg.metro=$('#spMetro').value==='1';sg.fhint=$('#spHint').value;sgSave()}));
-$('#spGo').addEventListener('click',sgStart);$('#spBack').addEventListener('click',renderSong);
-$('#sgQuit').addEventListener('click',()=>{sg.run=false;cancelAnimationFrame(sg.raf);if(GS)GS.done=true;sgPre(sg.ent)});
-$('#sgResult').addEventListener('click',e=>{if(e.target.id==='sgAgain')sgPre(sg.ent);if(e.target.id==='sgBack2')renderSong()});
+function sgFullOn(){const g=$('#sgGame');if(document.fullscreenElement||g.classList.contains('sgfull'))return;const rq=g.requestFullscreen||g.webkitRequestFullscreen;
+  if(rq){try{const p=rq.call(g);if(p&&p.catch)p.catch(()=>g.classList.add('sgfull'))}catch(_){g.classList.add('sgfull')}}else g.classList.add('sgfull');sgFullBtn()}
+function sgFullOff(){const g=$('#sgGame');g.classList.remove('sgfull');if(document.fullscreenElement){const ex=document.exitFullscreen||document.webkitExitFullscreen;try{const p=ex.call(document);p&&p.catch&&p.catch(()=>{})}catch(_){}}sgFullBtn()}
+function sgFullBtn(){const on=!!document.fullscreenElement||$('#sgGame').classList.contains('sgfull');$('#sgFull').textContent=on?'⛶ 離開全螢幕':'⛶ 全螢幕'}
+$('#sgFull').addEventListener('click',()=>{(document.fullscreenElement||$('#sgGame').classList.contains('sgfull'))?sgFullOff():sgFullOn()});
+document.addEventListener('fullscreenchange',()=>sgFullBtn());
+$('#spGo').addEventListener('click',()=>{sgStart();sgFullOn()});$('#spBack').addEventListener('click',renderSong);
+$('#sgQuit').addEventListener('click',()=>{sgFullOff();sg.run=false;cancelAnimationFrame(sg.raf);if(GS)GS.done=true;sgPre(sg.ent)});
+$('#sgResult').addEventListener('click',e=>{if(e.target.id==='sgAgain'){sgFullOff();sgPre(sg.ent)}if(e.target.id==='sgBack2'){sgFullOff();renderSong()}});
 addEventListener('hashchange',()=>{if(location.hash!=='#song'&&sg.run){sg.run=false;cancelAnimationFrame(sg.raf);if(GS)GS.done=true}});
 
 /* ---- 回條／繳費登記（指揮、指導老師） ---- */
