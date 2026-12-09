@@ -1878,8 +1878,9 @@ const TPS=[[0,'實際音（C 調）'],[-2,'降 B 樂器（豎笛、小號）'],[
 function toolsStop(){tk.run=false;clearTimeout(tk.timer);cancelAnimationFrame(tk.raf);tk.raf=0;tkRefStop()}
 function tkRefStop(){if(tk.ref){try{tk.ref.g.gain.setTargetAtTime(0,ac().currentTime,.05);tk.ref.o.stop(ac().currentTime+.2)}catch(_){}tk.ref=null}const b=$('#tkRefs');b&&b.querySelectorAll('button').forEach(x=>x.classList.remove('pri'))}
 function openTools(){
-  showPanel(`<h2 style="font-size:28px;margin-bottom:4px">調音器・節拍器</h2><p class="who" style="margin:0 0 14px">合奏前一起調音，練習時打開節拍器。</p>
-  <div class="card" style="text-align:center;margin-bottom:14px"><h3>調音器</h3>
+  showPanel(`<h2 style="font-size:28px;margin-bottom:8px">調音器・節拍器</h2>
+  <div class="tabs" style="margin-bottom:14px"><button class="tab ${tk.mode!=='met'?'on':''}" data-tkm="tun" style="min-width:auto;padding:0 18px;font:700 16px 'Noto Sans TC'">調音器</button><button class="tab ${tk.mode==='met'?'on':''}" data-tkm="met" style="min-width:auto;padding:0 18px;font:700 16px 'Noto Sans TC'">節拍器</button></div>
+  <div class="card ${tk.mode==='met'?'hide':''}" id="tkTun" style="text-align:center;margin-bottom:14px"><h3>調音器</h3>
     <svg viewBox="0 0 300 160" width="100%" style="max-width:320px" aria-hidden="true"><path d="M30 140 A120 120 0 0 1 270 140" fill="none" stroke="#1c3442" stroke-width="18"/><path d="M118 23 A120 120 0 0 1 182 23" fill="none" stroke="#5fe0a0" stroke-width="18" opacity=".5"/>
       <text x="30" y="158" font-size="12" fill="#8fa9b7" text-anchor="middle">−50</text><text x="150" y="14" font-size="12" fill="#8fa9b7" text-anchor="middle">0</text><text x="270" y="158" font-size="12" fill="#8fa9b7" text-anchor="middle">+50</text>
       <line id="tkNeedle" x1="150" y1="140" x2="150" y2="30" stroke="#56707e" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="140" r="9" fill="#c9a24a"/></svg>
@@ -1889,7 +1890,7 @@ function openTools(){
       <label class="who">A = <select id="tkA4">${[436,438,439,440,441,442,443,445].map(v=>`<option ${v===tk.a4?'selected':''}>${v}</option>`).join('')}</select> Hz</label></div>
     <div id="tkRefs" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px"><span class="who" style="align-self:center">參考音</span>${[['B♭',58],['F',53],['A',57],['B♭ 高',70]].map(([t,m])=>`<button class="btn sm" data-ref="${m}">♪ ${t}</button>`).join('')}</div>
     <p id="tkMsg" class="who" style="margin:8px 0 0;color:#ffc94d"></p></div>
-  <div class="card" style="text-align:center"><h3>節拍器</h3>
+  <div class="card ${tk.mode==='met'?'':'hide'}" id="tkMetC" style="text-align:center"><h3>節拍器</h3>
     <div style="display:flex;align-items:center;justify-content:center;gap:10px"><button class="btn sm" data-bpm="-1" aria-label="慢一點">−</button><b class="num" id="tkBpm" style="font-size:48px;min-width:3ch">${tk.bpm}</b><button class="btn sm" data-bpm="1" aria-label="快一點">＋</button><span class="who">BPM</span></div>
     <input type="range" id="tkBpmIn" min="40" max="208" value="${tk.bpm}" style="width:100%;min-height:0;padding:0;margin:6px 0" aria-label="速度">
     <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${[60,72,80,92,100,120].map(v=>`<button class="btn sm" data-set="${v}">${v}</button>`).join('')}</div>
@@ -1906,7 +1907,10 @@ function openTools(){
     $('#tkA4').addEventListener('change',e=>{tk.a4=+e.target.value;tkSave()});
     $('#tkTap').addEventListener('click',()=>{const t=performance.now();tk.tap=tk.tap.filter(x=>t-x<2500);tk.tap.push(t);if(tk.tap.length>=2){const d=(tk.tap[tk.tap.length-1]-tk.tap[0])/(tk.tap.length-1);setB(60000/d)}});
     $('#tkGo').addEventListener('click',()=>{if(tk.run){tk.run=false;clearTimeout(tk.timer);$('#tkGo').textContent='▶ 開始';tkLights(-1);return}tkMet()});
-    tkLights(-1);tkMic()});
+    el.querySelectorAll('[data-tkm]').forEach(b=>b.addEventListener('click',()=>{tk.mode=b.dataset.tkm;el.querySelectorAll('[data-tkm]').forEach(x=>x.classList.toggle('on',x===b));
+      $('#tkTun').classList.toggle('hide',tk.mode==='met');$('#tkMetC').classList.toggle('hide',tk.mode!=='met');
+      if(tk.mode==='met'){tkRefStop();cancelAnimationFrame(tk.raf);tk.raf=0}else{if(tk.run){tk.run=false;clearTimeout(tk.timer);$('#tkGo').textContent='▶ 開始';tkLights(-1)}tkMic()}}));
+    tkLights(-1);if(tk.mode!=='met')tkMic()});
 }
 function tkLights(b){const el=$('#tkLights');if(!el)return;const n=tk.beats;el.innerHTML=Array.from({length:n},(_,i)=>`<span style="width:24px;height:24px;border-radius:50%;background:${i===b?(i===0&&n>1?'#ff6b4a':'#5fe0a0'):'#1c3442'}"></span>`).join('')}
 function tkMet(){const c=ac();c.resume&&c.resume();tk.run=true;$('#tkGo').textContent='■ 停止';let next=c.currentTime+.1,beat=0;
@@ -1914,7 +1918,7 @@ function tkMet(){const c=ac();c.resume&&c.resume();tk.run=true;$('#tkGo').textCo
 async function tkMic(){
   if(!mic){try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const c=ac();mic=c.createMediaStreamSource(st);an=c.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);mic.connect(an)}
     catch(_){const m=$('#tkMsg');if(m)m.textContent='無法使用麥克風：請允許麥克風權限。在 Claude 頁面裡麥克風會被擋住，請到 GitHub 網站版（weimusic.github.io/-Wind-band）使用調音器；節拍器和參考音不受影響。';const c=$('#tkCents');if(c)c.textContent='';return}}
-  const loop=()=>{if(!$('#tkNote')||$('#ov').classList.contains('hide')){tk.raf=0;return}tk.raf=requestAnimationFrame(loop);if(nearClick())return;an.getFloatTimeDomainData(buf);const f=detect(buf,ac().sampleRate);
+  const loop=()=>{if(!$('#tkNote')||$('#ov').classList.contains('hide')||tk.mode==='met'){tk.raf=0;return}tk.raf=requestAnimationFrame(loop);if(nearClick())return;an.getFloatTimeDomainData(buf);const f=detect(buf,ac().sampleRate);
     if(f<25||f>2500){$('#tkNote').textContent='—';$('#tkCents').textContent='請吹奏';$('#tkCents').style.color='var(--dim)';$('#tkHz').textContent='';$('#tkNeedle').setAttribute('transform','rotate(0 150 140)');$('#tkNeedle').setAttribute('stroke','#56707e');return}
     const mf=69+12*Math.log2(f/tk.a4),m=Math.round(mf),cents=(mf-m)*100,ok=Math.abs(cents)<=5,near=Math.abs(cents)<=15,col=ok?'#5fe0a0':near?'#ffc94d':'#ff5a6e',w=m-tk.tp;
     $('#tkNote').textContent=NN[((w%12)+12)%12];$('#tkCents').textContent=(cents>0?'+':'')+cents.toFixed(0)+' 音分 '+(ok?'準！':cents>0?'偏高・管子拉出來一點':'偏低・管子推進去一點');$('#tkCents').style.color=col;
