@@ -1845,7 +1845,7 @@ function tunLoop(){tunRAF=requestAnimationFrame(tunLoop);if(!an||location.hash!=
 
 addEventListener('hashchange',()=>{if(location.hash!=='#train'){if(tr.run)trStop();refStop()}});
 /* ---- training center: 樂曲練功房（星艦防衛戰）---- */
-const BOOKS=[{b:1,n:'第一冊',c:'#ffd166'},{b:2,n:'第二冊',c:'#9fe4ff'}];
+const BOOKS=[{b:1,n:'第一冊',sub:'Yamaha Band Student Book 1',c:'#ffd166'},{b:2,n:'第二冊',sub:'',c:'#9fe4ff'}];
 const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳統聖誕歌・旋律（第一部）',bpm:96,
   /* [scale index in the instrument's long-tone scale (3 = do), beats]; this melody uses no fa */
   m:[[[5,1],[5,1],[5,1],[5,1]],[[4,1],[4,1],[4,2]],[[3,1],[3,1],[3,1],[3,1]],[[5,4]],
@@ -1875,9 +1875,9 @@ function sgShow(id){['sgMenu','sgPre','sgGame'].forEach(x=>$('#'+x).classList.to
 function renderSong(){if(sg.run)return;sgShow('sgMenu');
   $('#sgIns').innerHTML=Object.entries(TR).map(([k,v])=>`<button class="tab ${k===tr.ins?'on':''}" data-sins="${k}" style="min-width:auto;padding:0 12px;font:700 15px 'Noto Sans TC';border-color:${(SK[k]||SEC[8]).c}">${v.n}</button>`).join('');
   const bk=BOOKS.find(x=>x.b===sg.book);
-  $('#sgBookBack').classList.toggle('hide',!bk);$('#sgHead').textContent=bk?'📖 '+bk.n:'🎵 樂曲練功房';
+  $('#sgBookBack').classList.toggle('hide',!bk);$('#sgHead').textContent=bk?'📖 '+bk.n+(bk.sub?'・'+bk.sub:''):'🎵 樂曲練功房';
   if(!bk){$('#sgTabs').innerHTML='';
-    $('#sgCards').innerHTML=`<div class="sgorbs">${BOOKS.map(o=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="sgorb" data-sbook="${o.b}" style="--c:${o.c}"><span class="orb"></span><b>${o.n}</b><span class="who">${n?n+' 首':'還沒有曲目'}</span></button>`}).join('')}</div>`;return}
+    $('#sgCards').innerHTML=`<div class="sgorbs">${BOOKS.map(o=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="sgorb" data-sbook="${o.b}" style="--c:${o.c}"><span class="orb"></span><b>${o.n}</b>${o.sub?`<span style="font-weight:700;color:${o.c}">${o.sub}</span>`:''}<span class="who">${n?n+' 首':'還沒有曲目'}</span></button>`}).join('')}</div>`;return}
   $('#sgTabs').innerHTML=[['all','全部'],['song','🎵 整首'],['seg','✂️ 分段挑戰']].map(([k,t])=>`<button class="btn sm ${sg.filter===k?'pri':''}" data-sflt="${k}">${t}</button>`).join('');
   const list=SONGS.filter(x=>x.book===bk.b).sort((a,c)=>a.page-c.page||a.no-c.no);
   if(!list.length){$('#sgCards').innerHTML=`<p class="who">${bk.n}還沒有曲目。把課本那一頁拍照傳給 Claude，就能加進來。</p>`;return}
