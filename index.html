@@ -145,7 +145,7 @@ a.btn{color:var(--ink)}a.btn.pri{color:#1b0a05}
   <div class="card hide" id="pwBox" style="margin-top:16px;background:var(--panel2)"><div style="display:flex;align-items:center;gap:12px"><span id="pwWho"></span><div><b id="pwName"></b><div class="who">身份驗證</div></div></div>
     <form class="form" id="pwForm"><input type="password" id="pwIn" placeholder="輸入密碼" autocomplete="current-password" aria-label="密碼" style="flex:1 1 200px"><button class="btn pri">確認登艦</button><button type="button" class="btn" id="pwCancel">取消</button></form>
     <div id="gBox" class="hide" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn pri" id="gBtn">用 Google 帳號登入</button><button type="button" class="btn" id="gCancel">取消</button></div>
-    <div id="eBox" class="hide" style="margin-top:12px;padding:10px;border:1px dashed var(--line,#456);border-radius:10px"><div style="font-size:.9em;margin-bottom:6px">Google 視窗打不開（手機常見）？改用 <b>Email 登入連結</b>：輸入 Gmail，到信箱點連結就登入。</div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="eMail" type="email" placeholder="老師的 Gmail" autocomplete="email" style="flex:1 1 180px"><button type="button" class="btn" id="eBtn">寄登入連結</button></div></div>
+    <div id="eBox" class="hide" style="margin-top:12px;padding:12px;border:1px dashed var(--line,#456);border-radius:10px"><div style="font-weight:800;margin-bottom:6px">🔑 用帳號密碼登入<span class="who" style="font-weight:400">（帳號密碼由艦長建立；手機建議用這個）</span></div><form id="eForm" style="display:flex;gap:8px;flex-wrap:wrap"><input id="eMail" type="email" placeholder="老師的 Email" autocomplete="username" style="flex:1 1 200px" required><input id="ePw" type="password" placeholder="密碼" autocomplete="current-password" style="flex:1 1 140px" required><button class="btn pri" id="eBtn">登入</button></form><button type="button" class="btn sm" id="eForgot" style="margin-top:8px">忘記密碼？寄重設信</button></div>
     <p id="pwMsg" style="color:var(--abs);margin:8px 0 0;min-height:1.4em"></p></div></div></div>
 
 <style>
@@ -1510,18 +1510,19 @@ $('#pwForm').addEventListener('submit',async e=>{e.preventDefault();if(!pwFor)re
 $('#pwCancel').addEventListener('click',()=>{pwFor=null;$('#pwBox').classList.add('hide')});
 $('#gCancel').addEventListener('click',()=>{pendingTid=null;$('#pwBox').classList.add('hide')});
 $('#gBtn').addEventListener('click',()=>googleLogin());
-$('#eBtn').addEventListener('click',async()=>{const em=($('#eMail').value||'').trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){$('#pwMsg').textContent='請輸入正確的 Email';return}
-  try{await firebase.auth().sendSignInLinkToEmail(em,{url:location.origin+location.pathname,handleCodeInApp:true});try{localStorage.setItem('wb-elink',em);if(pendingTid)localStorage.setItem('wb-elink-tid',pendingTid)}catch(_){}
-    $('#pwMsg').textContent=`已寄出登入連結到 ${em}，請打開信箱（也看看垃圾郵件），點信中的連結就會自動登入。`}
-  catch(e){const c=(e&&e.code)||'';$('#pwMsg').textContent=/operation-not-allowed/.test(c)?'Firebase 還沒開啟「電子郵件連結登入」，請艦長到 Authentication 開啟。':'寄送失敗（'+c+'），請稍後再試。'}});
+$('#eForm').addEventListener('submit',async e=>{e.preventDefault();const em=($('#eMail').value||'').trim().toLowerCase(),pw=$('#ePw').value||'';if(!em||!pw)return;
+  $('#pwMsg').textContent='登入中…';try{await firebase.auth().signInWithEmailAndPassword(em,pw);$('#ePw').value='';$('#pwMsg').textContent='登入成功'}
+  catch(e){const c=(e&&e.code)||'';$('#pwMsg').textContent=/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?'Email 或密碼不對，請再試一次（帳號要先由艦長建立）':/too-many-requests/.test(c)?'嘗試太多次了，請過幾分鐘再試':/operation-not-allowed/.test(c)?'Firebase 還沒開啟「電子郵件/密碼」登入，請艦長到 Authentication 開啟':/user-disabled/.test(c)?'這個帳號已被停用':'登入失敗（'+c+'）'}});
+$('#eForgot').addEventListener('click',async()=>{const em=($('#eMail').value||'').trim().toLowerCase();if(!em){$('#pwMsg').textContent='請先在上面填 Email，再按忘記密碼';return}
+  try{await firebase.auth().sendPasswordResetEmail(em);$('#pwMsg').textContent=`如果 ${em} 是老師帳號，重設密碼的信已寄出，請到信箱（含垃圾郵件）收信`}catch(e){$('#pwMsg').textContent='寄送失敗（'+((e&&e.code)||'')+'），可以請艦長在 Firebase 幫你重設密碼'}});
 async function googleLogin(){if(!FB||!window.firebase)return;const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});$('#pwMsg').textContent='登入中…';
-  const hint=setTimeout(()=>{if(!(fbUser&&!fbUser.isAnonymous)){$('#pwMsg').textContent='Google 視窗沒有出現或一片空白？請改用下方的「Email 登入連結」。';$('#eBox').classList.remove('hide')}},12000);
+  const hint=setTimeout(()=>{if(!(fbUser&&!fbUser.isAnonymous)){$('#pwMsg').textContent='Google 視窗沒有出現或一片空白？請改用下方的「帳號密碼登入」。';$('#eBox').classList.remove('hide')}},12000);
   try{await firebase.auth().signInWithPopup(pv);clearTimeout(hint)}catch(e){clearTimeout(hint);const c=(e&&e.code)||'';
-    if(/popup-blocked/.test(c)){$('#pwMsg').textContent='Google 視窗被擋住了。請改用下方的「Email 登入連結」。';$('#eBox').classList.remove('hide')}
+    if(/popup-blocked/.test(c)){$('#pwMsg').textContent='Google 視窗被擋住了。請改用下方的「帳號密碼登入」。';$('#eBox').classList.remove('hide')}
     else if(/popup-closed|cancelled-popup/.test(c))$('#pwMsg').textContent='登入視窗被關掉了，請再按一次「用 Google 帳號登入」。';
     else if(/unauthorized-domain/.test(c))$('#pwMsg').textContent='這個網址還沒有加入 Firebase 的授權網域。';
     else if(/operation-not-allowed/.test(c))$('#pwMsg').textContent='Firebase 還沒有開啟 Google 登入。';
-    else $('#pwMsg').textContent='登入沒有完成（'+c+'），可以改用下方的「Email 登入連結」。';$('#eBox').classList.remove('hide')}}
+    else $('#pwMsg').textContent='登入沒有完成（'+c+'），可以改用下方的「帳號密碼登入」。';$('#eBox').classList.remove('hide')}}
 async function googleLogout(){if(!FB||!window.firebase)return;authed.clear();heroId=null;try{localStorage.removeItem('wb-hero')}catch(_){}await firebase.auth().signOut();toast('已登出 Google')}
 function afterAuth(){if(!FB)return;const em=fbUser&&fbUser.email;
   if(pendingTid){const want=pendingTid;if(authed.has(want)){pendingTid=null;$('#gBox').classList.add('hide'),$('#eBox').classList.add('hide');choose(want)}else if(em){pendingTid=null;$('#pwMsg').textContent=`這個 Google 帳號（${em}）沒有被設定為這位老師，請艦長到船員名冊設定 Gmail。`}}
