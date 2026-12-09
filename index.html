@@ -986,7 +986,7 @@ async function findByCode(code){if(!db)return null;if(FB){try{const sn=await db.
 function heroInfo(){if(heroId==='parent'&&parentInfo)return{name:`${parentInfo.band} 團家長`,sprite:(sz,b)=>avatar({id:'par'+parentInfo.sid,name:'家長',section:PSEC[parentInfo.band]||'pc'},sz,b)};const t=teachers.find(x=>x.id===heroId&&authed.has(x.id));if(t)return{name:t.name,sprite:(sz,b)=>tAvatar(t,sz,b),tid:t.id};
   const v=VISITORS.find(x=>x.id===heroId)||VISITORS[0];return{name:v.name,sprite:(sz,b)=>avatar(v,sz,b)}}
 const heroValid=()=>!!((heroId==='parent'&&parentInfo)||teachers.find(x=>x.id===heroId&&authed.has(x.id))||VISITORS.find(x=>x.id===heroId));
-function ident(){if(heroId==='parent'&&parentInfo)return{role:'parent',bands:[parentInfo.band],p:parentInfo};const t=teachers.find(x=>x.id===heroId&&authed.has(x.id));if(t)return{role:t.role,bands:(t.bands||[]).length?t.bands:null,section:t.section||null,t};
+function ident(){if(heroId==='parent'&&parentInfo)return{role:'parent',bands:[parentInfo.band],p:parentInfo};const t=teachers.find(x=>x.id===heroId&&authed.has(x.id));if(t){if(FB&&myStaff&&myStaff.role==='cap'&&myStaff.tid===t.id)return{role:'cap',bands:null,section:t.section||null,t,also:t.role};return{role:t.role,bands:(t.bands||[]).length?t.bands:null,section:t.section||null,t}}
   if(FB&&myStaff&&myStaff.role==='cap'&&!myStaff.tid&&heroId!=='parent'&&!VISITORS.find(v=>v.id===heroId))return{role:'cap'};
   if(!FB&&canEdit&&heroId!=='parent'&&!VISITORS.find(v=>v.id===heroId)&&!teachers.some(x=>x.role==='cap'))return{role:'cap'};return{role:'visitor'}}
 function allowBands(){const d=ident();if(d.role==='visitor')return[];if(d.role==='parent')return d.bands;if(d.role==='dir'||d.role==='sec'||d.role==='care')return d.bands||BANDS;return BANDS}
@@ -998,7 +998,7 @@ function can(k){const r=ident().role;
   if(k==='staff')return canEdit&&r!=='visitor'&&r!=='parent';
   return true}
 function seesStudent(s){const d=ident();if(!can('staff')||!allowBands().includes(s.band))return false;return d.role!=='sec'||s.section===d.section}
-function identLabel(){const d=ident();if(d.role==='parent')return `${d.p.band} 團家長・${d.p.name.replace('（示範）','')}`;if(d.t)return roleName(d.t);return d.role==='cap'?'艦長（預設）':'家長／訪客'}
+function identLabel(){const d=ident();if(d.role==='parent')return `${d.p.band} 團家長・${d.p.name.replace('（示範）','')}`;if(d.t)return d.also&&d.also!=='cap'?'艦長・'+roleName(d.t):roleName(d.t);return d.role==='cap'?'艦長（預設）':'家長／訪客'}
 
 const G={sc:'hub',from:null,me:{fi:8.5,fj:6.5,path:[],moving:false,t:0},cam:null,blocked:new Set(),feats:[],ents:[],pending:null,raf:0,dirty:true,W:16,H:10};
 const gsvg=$('#gsvg');
@@ -1385,6 +1385,7 @@ function openPick(){
   $('#pickov').classList.remove('hide');
 }
 function choose(id){heroId=id;try{localStorage.setItem('wb-hero',heroId)}catch(_){}
+  {const t=teachers.find(x=>x.id===id);if(t&&(t.bands||[]).length===1){band=archBand=jBand=itBand=t.bands[0]}}
   $('#pwBox').classList.add('hide');$('#pickov').classList.add('hide');
   if(G.meNode){if((G.sc==='rehearsal'&&!can('roll'))||(G.sc==='practice'&&!can('practice')))enter('hub');else buildScene()}
   render();if(location.hash&&location.hash!=='#bridge')route();toast(`歡迎登艦，${heroInfo().name}（${identLabel()}）`)}
