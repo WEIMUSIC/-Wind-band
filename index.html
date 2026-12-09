@@ -1821,6 +1821,11 @@ const SONGS=[{id:'jolly',n:'Jolly Old St. Nicholas',sub:'傳統聖誕歌・旋�
 const SOLD=['Sol','La','Si','Do','Re','Mi','Fa','Sol'];
 /* 外星怪獸：Do 紅、Re 橙、Mi 黃、Fa 綠、Sol 青、La 藍、Si 紫（來自音樂冒險王國外星版） */
 const ALN=[5,6,7,1,2,3,4,5],ACOL=['','#ef4444','#fb923c','#facc15','#4ade80','#22d3ee','#6366f1','#d946ef'],MCOL=ALN.map(i=>ACOL[i]);
+/* 唱名跟著各樂器的譜：用譜上寫的音名（C=Do、D=Re…），所以豎笛譜上的 A 就是 La */
+const FIXSOL=['Do','Re','Mi','Fa','Sol','La','Si'];
+const nIdx=n=>n.n?LIDX[n.n.l]+1:ALN[n.d];
+const nSol=n=>n.n?FIXSOL[LIDX[n.n.l]]+(n.n.a<0?'♭':n.n.a>0?'♯':''):SOLD[n.d];
+const nCol=n=>ACOL[nIdx(n)];
 const LINES=['第一行','第二行','第三行','第四行','第五行','第六行'];
 /* every playable entry: whole song + each 4-bar line */
 function sgEntries(){const out=[];SONGS.forEach(S=>{out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'song'});for(let i=0;i*4<S.m.length;i++)out.push({key:S.id+'_'+(i+1),S,from:i*4+1,to:Math.min(S.m.length,i*4+4),n:S.n+'・'+LINES[i],kind:'seg'})});return out}
@@ -1900,10 +1905,10 @@ function sgFinish(win){if(GS.done)return;GS.done=true;sg.run=false;cancelAnimati
     <div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn pri" id="sgAgain" style="min-height:52px;font-size:18px">再玩一次</button><button class="btn" id="sgBack2">回選單</button></div></div>`;
   $('#sgResult').classList.remove('hide')}
 /* ---------- drawing ---------- */
-function sgMon(n,x,y,a){const c=MCOL[n.d]||'#5cc6f2',hint=sg.fhint==='both'?sgMini(n):'',bob=Math.sin(performance.now()/240+n.start*1.7)*5;
+function sgMon(n,x,y,a){const c=nCol(n)||'#5cc6f2',hint=sg.fhint==='both'?sgMini(n):'',bob=Math.sin(performance.now()/240+n.start*1.7)*5;
   return `<g transform="translate(${x} ${y+bob})" opacity="${a}">${hint}<ellipse cx="0" cy="40" rx="28" ry="6" fill="#000" opacity=".3"/>
-    <image href="img/alien/a${ALN[n.d]}.webp" x="-40" y="-42" width="80" height="80" preserveAspectRatio="xMidYMid meet" style="filter:drop-shadow(0 0 8px ${c})"/>
-    <text y="58" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="#1a1630" stroke-width="4" paint-order="stroke">${SOLD[n.d]}</text></g>`}
+    <image href="img/alien/a${nIdx(n)}.webp" x="-40" y="-42" width="80" height="80" preserveAspectRatio="xMidYMid meet" style="filter:drop-shadow(0 0 8px ${c})"/>
+    <text y="58" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" stroke="#1a1630" stroke-width="4" paint-order="stroke">${nSol(n)}</text></g>`}
 function sgMini(n){const I=GS.I,f=n.f;if(f==null)return '';
   if(I.kind==='valve')return `<g transform="translate(-30 -70)">${f.map((v,i)=>`<circle cx="${10+i*20}" cy="0" r="7" fill="${v?'#ffd166':'#0a1a23'}" stroke="#c9a24a" stroke-width="2"/>`).join('')}</g>`;
   if(I.kind==='slide')return `<text y="-54" text-anchor="middle" font-size="16" font-weight="900" fill="#ffd166" stroke="#1a1630" stroke-width="3" paint-order="stroke">第${f}把位</text>`;
@@ -1914,12 +1919,12 @@ function sgDraw(beat){const W=$('#sgField').clientWidth||900,H=380,SX=150,PX=(W-
   h+=`<image href="img/ship.webp" x="${-40+sh}" y="${H/2-110}" width="230" height="220" preserveAspectRatio="xMidYMid meet" opacity=".95"/>`;
   if(GS.fever)h+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#ff5fd2" opacity="${.08+.05*Math.sin(now/120)}"/>`;
   notes.forEach(n=>{const x=SX+(n.start-beat)*PX;if(x>W+60)return;const y=yOf(n.d);
-    if(!n.res||n.res==='hold'){if(n.res==='hold')h+=`<line x1="${SX-10}" y1="${H/2}" x2="${Math.max(SX+30,x)}" y2="${y}" stroke="${MCOL[n.d]}" stroke-width="6" opacity="${.5+.3*Math.sin(now/60)}"/>`;
+    if(!n.res||n.res==='hold'){if(n.res==='hold')h+=`<line x1="${SX-10}" y1="${H/2}" x2="${Math.max(SX+30,x)}" y2="${y}" stroke="${nCol(n)}" stroke-width="6" opacity="${.5+.3*Math.sin(now/60)}"/>`;
       if(x<-60)return;h+=sgMon(n,Math.max(SX+20,x),y,n.res==='hold'?.6:1);
-      if(n.len>=2&&!n.res)h+=`<rect x="${x}" y="${y+64}" width="${n.len*PX-10}" height="6" rx="3" fill="${MCOL[n.d]}" opacity=".6"/>`;return}
+      if(n.len>=2&&!n.res)h+=`<rect x="${x}" y="${y+64}" width="${n.len*PX-10}" height="6" rx="3" fill="${nCol(n)}" opacity=".6"/>`;return}
     const age=(now-n.mt)/1000;if(age>.9)return;
     if(n.res==='hit'){h+=`<line x1="${SX-10}" y1="${H/2}" x2="${SX+40}" y2="${y}" stroke="#fff" stroke-width="${8*(1-age)}" opacity="${1-age}"/>`;
-      for(let i=0;i<8;i++){const a=i*Math.PI/4,r=20+age*90;h+=`<circle cx="${SX+40+Math.cos(a)*r}" cy="${y+Math.sin(a)*r}" r="${7*(1-age)}" fill="${MCOL[n.d]}"/>`}}
+      for(let i=0;i<8;i++){const a=i*Math.PI/4,r=20+age*90;h+=`<circle cx="${SX+40+Math.cos(a)*r}" cy="${y+Math.sin(a)*r}" r="${7*(1-age)}" fill="${nCol(n)}"/>`}}
     if(n.fxt||n.res==='miss')h+=`<text x="${SX+90}" y="${y-24-age*30}" font-size="30" font-weight="900" fill="${n.res==='miss'?'#ff8a8a':'#ffe14d'}" stroke="#1a1630" stroke-width="5" paint-order="stroke" opacity="${1-age}">${n.res==='miss'?'漏掉了':esc(n.fxt)}</text>`});
   GS.fx=GS.fx.filter(f=>now-f.at<1400);GS.fx.forEach(f=>{const a=(now-f.at)/1400;h+=`<text x="${W/2}" y="${H/2-a*40}" text-anchor="middle" font-size="${f.sz}" font-weight="900" fill="${f.col}" stroke="#1a1630" stroke-width="6" paint-order="stroke" opacity="${1-a}">${esc(f.t)}</text>`});
   if(beat<0)h+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="80" font-weight="900" fill="#ffd166" stroke="#1a1630" stroke-width="8" paint-order="stroke">${Math.ceil(-beat)}</text>`;
@@ -1931,8 +1936,8 @@ function sgDraw(beat){const W=$('#sgField').clientWidth||900,H=380,SX=150,PX=(W-
   $('#sgProg').style.width=Math.max(0,Math.min(100,beat/GS.beats*100))+'%';
   /* left panel */
   const cur=notes.find(n=>beat<n.start+n.len&&(beat>=n.start-.5||n===notes[0]))||notes[notes.length-1],nx=notes[notes.indexOf(cur)+1];
-  if(GS.curShown!==cur){GS.curShown=cur;$('#sgNowName').textContent=cur.name||'♩';$('#sgNowSol').textContent=SOLD[cur.d];$('#sgNowSol').style.color=MCOL[cur.d];
-    $('#sgNowF').innerHTML=sg.fhint==='off'||!GS.I.scale?'':fingSVG(GS.I,cur.f);$('#sgNext').innerHTML=nx?`下一個：<b style="color:${MCOL[nx.d]}">${SOLD[nx.d]}</b> ${esc(nx.name)}`:'最後一個音'}
+  if(GS.curShown!==cur){GS.curShown=cur;$('#sgNowName').textContent=cur.name||'♩';$('#sgNowSol').textContent=nSol(cur);$('#sgNowSol').style.color=nCol(cur);
+    $('#sgNowF').innerHTML=sg.fhint==='off'||!GS.I.scale?'':fingSVG(GS.I,cur.f);$('#sgNext').innerHTML=nx?`下一個：<b style="color:${nCol(nx)}">${nSol(nx)}</b> ${esc(nx.name)}`:'最後一個音'}
   /* staff scroll */
   const st=$('#sgStaffIn');if(st)st.style.transform=`translateX(${200-beat*GS.SPX}px)`}
 function sgStaff(){const I=GS.I,PXB=90;GS.SPX=PXB;const clef=I.clef||'g',bot=92,step=7,ref=clef==='f'?18:30,w=GS.beats*PXB+400;let h='';
