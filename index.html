@@ -1912,6 +1912,7 @@ function sgMon(n,x,y,a){const c=nCol(n)||'#5cc6f2',hint=sg.fhint==='both'?sgMini
 function sgMini(n){const I=GS.I,f=n.f;if(f==null)return '';
   if(I.kind==='valve')return `<g transform="translate(-30 -70)">${f.map((v,i)=>`<circle cx="${10+i*20}" cy="0" r="7" fill="${v?'#ffd166':'#0a1a23'}" stroke="#c9a24a" stroke-width="2"/>`).join('')}</g>`;
   if(I.kind==='slide')return `<text y="-54" text-anchor="middle" font-size="16" font-weight="900" fill="#ffd166" stroke="#1a1630" stroke-width="3" paint-order="stroke">第${f}把位</text>`;
+  if(I===TR.fl){const X=[-30,-18,-6,6,22,34,46];return `<g transform="translate(-8 -66)"><rect x="-44" y="-8" width="100" height="16" rx="8" fill="#e9d6a8" opacity=".92"/><ellipse cx="-38" cy="0" rx="4" ry="2.5" fill="#555"/>${f.h.map((v,i)=>`<circle cx="${X[i]}" cy="${i?0:12}" r="${i?5:4}" fill="${v?(i<4?'#2bb673':'#e0464b'):'#fff'}" stroke="#555" stroke-width="1"/>`).join('')}</g>`}
   if(I.kind==='wood')return `<g transform="translate(44 -40)"><rect x="-8" y="-6" width="16" height="96" rx="8" fill="#e9d6a8" opacity=".9"/>${f.h.map((v,i)=>`<circle cx="${i?0:-12}" cy="${i?i*12+6:2}" r="${i?5:4}" fill="${v?(i<4?'#2bb673':'#e0464b'):'#fff'}" stroke="#555" stroke-width="1"/>`).join('')}</g>`;return ''}
 function sgDraw(beat){const W=$('#sgField').clientWidth||900,H=380,SX=150,PX=(W-SX-80)/LEAD,{notes}=GS,now=performance.now();
   const yOf=d=>70+(5-d)*52;let h='';
