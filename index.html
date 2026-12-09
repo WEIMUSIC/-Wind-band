@@ -626,8 +626,15 @@ $('#date').addEventListener('change',e=>{date=e.target.value||today();renderStag
 function setSeat(v){seatMode=v;pick=null;$('#seatBtn').setAttribute('aria-pressed',v);$('#seatBtn').textContent='換座位：'+(v?'開':'關');$('#rollHint').textContent=v?'換座位：拖曳頭像到任何位置；或先點一位、再點另一位，兩人互換座位。':'點座位查看船員；打開點名模式後，點一下座位依序切換：出席 → 遲到 → 請假 → 缺席 → 未點。';renderStage()}
 $('#seatBtn').addEventListener('click',()=>{if(!seatMode&&roll){roll=false;$('#rollBtn').setAttribute('aria-pressed',false);$('#rollBtn').textContent='點名模式：關'}setSeat(!seatMode)});
 $('#rollBtn').addEventListener('click',()=>{if(seatMode)setSeat(false);roll=!roll;$('#rollBtn').setAttribute('aria-pressed',roll);$('#rollBtn').textContent='點名模式：'+(roll?'開':'關')});
+/* 下午的課托、分部課、合奏課：同一天在其中一場標「請假」，其他場也自動標請假 */
+const LINK_SESS=['課托','分部課','合奏課'];
+function linkLeave(b,d,ss,sid,nv,ov){if(!LINK_SESS.includes(ss)||(nv==='E')===(ov==='E'))return;
+  sessionsFor(b,d).filter(x=>x!==ss&&LINK_SESS.includes(x)).forEach(x=>{const k=attKey(b,d,x),m={...((att[k]||{}).s||{})};let ch=false;
+    if(nv==='E'&&!m[sid]){m[sid]='E';ch=true}else if(nv!=='E'&&m[sid]==='E'){delete m[sid];ch=true}
+    if(!ch)return;att[k]={band:b,date:d,session:x,s:m};if(db)wq=wq.then(()=>db.doc('att/'+k).set({band:b,date:d,session:x,s:m})).catch(()=>{})})}
 function saveAtt(map){
-  const ss=curSess(),id=attKey(band,date,ss),b=band,d=date;att[id]={band:b,date:d,session:ss,s:map};renderStage();renderBridge();
+  const ss=curSess(),id=attKey(band,date,ss),b=band,d=date,old=(att[id]||{}).s||{};new Set([...Object.keys(old),...Object.keys(map)]).forEach(k=>{if(old[k]!==map[k])linkLeave(b,d,ss,k,map[k],old[k])});
+  att[id]={band:b,date:d,session:ss,s:map};renderStage();renderBridge();
   if(!db)return;
   wq=wq.then(()=>db.doc('att/'+id).set({band:b,date:d,session:ss,s:map})).catch(()=>toast('點名沒有存到，請再試一次'));
 }
@@ -1387,7 +1394,7 @@ function openRoll(sid){
     $('#toArch').addEventListener('click',()=>{curSid=sid;archBand=s.band;closeDrawer();location.hash='#archive'})});
 }
 let boothDate=today();
-function setAtt(b,d,sid,v,ss){ss=ss||sessionsFor(b,d)[0];const id=attKey(b,d,ss),map={...((att[id]||{}).s||{})};if(v)map[sid]=v;else delete map[sid];att[id]={band:b,date:d,session:ss,s:map};renderBridge();
+function setAtt(b,d,sid,v,ss){ss=ss||sessionsFor(b,d)[0];const id=attKey(b,d,ss),map={...((att[id]||{}).s||{})};linkLeave(b,d,ss,sid,v||undefined,map[sid]);if(v)map[sid]=v;else delete map[sid];att[id]={band:b,date:d,session:ss,s:map};renderBridge();
   if(db)wq=wq.then(()=>db.doc('att/'+id).set({band:b,date:d,session:ss,s:map})).catch(()=>toast('點名沒有存到'))}
 function openBooth(sec){
   const me=ident(),own=me.role!=='sec'||me.section===sec.k;
