@@ -377,6 +377,18 @@ td select,td input{min-height:38px;padding:4px 8px}
 .sgpage .sgcard{background:#fffaf0;color:#2a1d0a;border-color:#d8b56a}.sgpage .sgcard.seg{background:#f3ecff;border-color:#b9a3e8}.sgpage .sgcard .who{color:#6b5a3a}.sgpage .sgcard .st{color:#e0a100}
 .sgorbs{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;padding:30px 0}
 .sgorb{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:var(--ink);cursor:pointer}
+.ck{position:relative;width:100%;max-width:min(1100px,max(560px,calc((100vh - 290px)*1.778)));margin:0 auto;aspect-ratio:1344/756;border-radius:16px;overflow:hidden;container-type:inline-size;background:#050b14;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.ckbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;user-select:none}.ckbg.on{opacity:1}
+.ckp{position:absolute;top:62.6%;height:14.8%;width:19.4%;border:0;border-radius:1.2cqw;background:transparent;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqw;text-shadow:0 0 1cqw rgba(0,0,0,.9),0 2px 4px #000;transition:transform .15s,box-shadow .2s}
+.ckp b{font-size:max(13px,2.6cqw);font-weight:900}.ckp span{font-size:max(10px,1.3cqw);font-weight:700;opacity:.9}.ckl{left:29.8%}.ckr{left:50.7%}
+.ckp:hover{transform:scale(1.03);box-shadow:0 0 2cqw rgba(255,255,255,.35)}.ckl.on{box-shadow:0 0 0 .35cqw #ff6b6b,0 0 3cqw #ff3b3b}.ckr.on{box-shadow:0 0 0 .35cqw #7fd6ff,0 0 3cqw #3bb5ff}
+.ck-idle .ckp{animation:ckpulse 1.8s ease-in-out infinite}@keyframes ckpulse{50%{box-shadow:0 0 2.4cqw rgba(255,255,255,.45)}}
+.ckhint{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:3cqw;font-weight:900;color:#fff;letter-spacing:.4em;text-shadow:0 0 2cqw #59c7ff;opacity:.85;animation:ckpulse2 2s ease-in-out infinite}@keyframes ckpulse2{50%{opacity:.4}}
+.ckbk{position:absolute;top:6%;width:25%;border:0;background:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;animation:ckfloat 3.2s ease-in-out infinite,ckin .7s ease-out both;text-shadow:0 2px 6px #000}
+.ckbk img{width:100%;filter:drop-shadow(0 0 1.6cqw var(--c));transition:transform .2s,filter .2s}.ckbk:hover img{transform:scale(1.06);filter:drop-shadow(0 0 3cqw var(--c)) brightness(1.15)}
+.ckbk b{font-size:max(14px,2.6cqw);font-weight:900;margin-top:-1.5cqw}.ckbk i{font-style:normal;font-size:max(10px,1.3cqw);font-weight:800;color:var(--c)}.ckbk span{font-size:max(10px,1.2cqw);opacity:.85}
+.ckbk0{left:20%}.ckbk1{left:55%;animation-delay:-1.6s,.1s}
+@keyframes ckfloat{50%{transform:translateY(-1.2cqw)}}@keyframes ckin{from{opacity:0;transform:translateY(8cqw) scale(.4)}}
 .sgorb .orb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 35%,rgba(10,20,40,.2) 72%);box-shadow:0 0 40px var(--c),0 0 90px var(--c);animation:sgglow 2.4s ease-in-out infinite}
 .sgorb b{font-size:28px}.sgorb:hover .orb{transform:scale(1.06)}
 @keyframes sgglow{50%{box-shadow:0 0 24px var(--c),0 0 60px var(--c)}}
@@ -1961,14 +1973,20 @@ function sgNotes(e){const I=TR[tr.ins],sc=I.scale?I.scale.split(' ').map(parseN)
   e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d,len])=>{const n=sc[d]||null;out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?midiOf(n)+shift:midiOf(n)+I.tr):0,f:I.f?I.f[d]:null});b+=len})});return{notes:out,beats:b}}
 function sgShow(id){['sgMenu','sgPre','sgGame'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#sgResult').classList.add('hide')}
 /* ---------- menu ---------- */
+let sgCk=false;
 function renderSong(){if(sg.run)return;sgShow('sgMenu');
   if(sg.sing&&!TR[tr.ins].scale)tr.ins='fl';
-  $('#sgModeSel').innerHTML=[[0,'👾 怪獸闖關（吹奏）'],[1,'🎤 唱譜練習']].map(([v,t])=>`<button class="btn ${+sg.sing===v?'pri':''}" data-smode="${v}" style="min-height:48px;font-size:18px">${t}</button>`).join('')+(sg.sing?'<span class="who" style="align-self:center">選自己的樂器，跟著五線譜用唱名唱出來（高低八度都算對）</span>':'');
+  $('#sgModeSel').innerHTML='';
   $('#sgIns').innerHTML=Object.entries(TR).filter(([k,v])=>!sg.sing||v.scale).map(([k,v])=>`<button class="tab ${k===tr.ins?'on':''}" data-sins="${k}" style="min-width:auto;padding:0 12px;font:700 15px 'Noto Sans TC';border-color:${(SK[k]||SEC[8]).c}">${v.n}</button>`).join('');
   const bk=BOOKS.find(x=>x.b===sg.book);
   $('#sgBookBack').classList.toggle('hide',!bk);$('#sgHead').textContent=bk?'📖 '+bk.n+(bk.sub?'・'+bk.sub:''):'🎵 樂曲練功房';
   if(!bk){$('#sgTabs').innerHTML='';
-    $('#sgCards').innerHTML=`<div class="sgorbs">${BOOKS.map(o=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="sgorb" data-sbook="${o.b}" style="--c:${o.c}"><span class="orb"></span><b>${o.n}</b>${o.sub?`<span style="font-weight:700;color:${o.c}">${o.sub}</span>`:''}<span class="who">${n?n+' 首':'還沒有曲目'}</span></button>`}).join('')}</div>`;return}
+    const st=sgCk?(sg.sing?'sing':'battle'):'idle';
+    $('#sgCards').innerHTML=`<div class="ck ck-${st}">${['idle','battle','sing'].map(k=>`<img class="ckbg ${k===st?'on':''}" src="img/ck_${k}.webp" alt="" draggable="false">`).join('')}
+      <button class="ckp ckl ${sgCk&&!sg.sing?'on':''}" data-smode="0"><b>👾 戰鬥模式</b><span>吹奏打怪獸</span></button>
+      <button class="ckp ckr ${sgCk&&sg.sing?'on':''}" data-smode="1"><b>🎤 看譜模式</b><span>看五線譜唱唱名</span></button>
+      ${sgCk?BOOKS.map((o,i)=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="ckbk ckbk${i}" data-sbook="${o.b}" style="--c:${o.c}"><img src="img/book_b${i+1}.webp" alt="${esc(o.n)}" draggable="false"><b>${o.n}</b>${o.sub?`<i>${o.sub}</i>`:''}<span>${n?n+' 首':'還沒有曲目'}</span></button>`}).join(''):`<div class="ckhint">選擇模式</div>`}</div>
+      <p class="who" style="text-align:center;margin:8px 0 0">${sgCk?(sg.sing?'🎤 看譜模式：跟著五線譜用唱名唱出來（高低八度都算對）':'👾 戰鬥模式：吹出正確的音，擊退外星怪獸'):'先在上面選樂器，再點控制台的面板選模式'}</p>`;return}
   $('#sgTabs').innerHTML=[['all','全部'],['song','🎵 整首'],['seg','✂️ 分段挑戰']].map(([k,t])=>`<button class="btn sm ${sg.filter===k?'pri':''}" data-sflt="${k}">${t}</button>`).join('');
   const list=SONGS.filter(x=>x.book===bk.b).sort((a,c)=>a.page-c.page||a.no-c.no);
   if(!list.length){$('#sgCards').innerHTML=`<p class="who">${bk.n}還沒有曲目。把課本那一頁拍照傳給 Claude，就能加進來。</p>`;return}
@@ -2114,7 +2132,7 @@ function sgStaffUpd(beat){const el=$('#sgStaffIn');if(!el)return;el.style.transf
 /* ---------- events ---------- */
 $('#sgBookBack').addEventListener('click',()=>{sg.book=0;renderSong()});
 $('#v-song').addEventListener('click',e=>{const b=e.target.closest('[data-smode],[data-sins],[data-sflt],[data-sent],[data-sline],[data-sbook]');if(!b)return;
-  if(b.dataset.smode!=null){sg.sing=b.dataset.smode==='1';sgSave();renderSong();return}
+  if(b.dataset.smode!=null){sg.sing=b.dataset.smode==='1';sgCk=true;sgSave();renderSong();return}
   if(b.dataset.sins){tr.ins=b.dataset.sins;try{localStorage.setItem('wb-train',JSON.stringify({ins:tr.ins,oct:tr.oct,dir:tr.dir,bpm:tr.bpm,hold:tr.hold,rest:tr.rest,auto:tr.auto}))}catch(_){}renderSong();return}
   if(b.dataset.sflt){sg.filter=b.dataset.sflt;sgSave();renderSong();return}
   if(b.dataset.sbook){sg.book=+b.dataset.sbook;renderSong();return}
