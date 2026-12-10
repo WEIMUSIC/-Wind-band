@@ -347,7 +347,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 <section class="view hide" id="v-train">
   <a class="btn back" href="#bridge" data-totc>← 回訓練中心</a>
   <h2 style="font-size:clamp(28px,3.8vw,40px)">基礎練習艙</h2>
-  <div class="ck trck ck-idle" id="trCk" style="margin:8px auto 14px"><img class="ckbg on" data-trbg="idle" src="img/tr_idle.webp" alt="" draggable="false"><img class="ckbg " data-trbg="long" src="img/tr_long.webp" alt="" draggable="false"><img class="ckbg " data-trbg="tech" src="img/tr_tech.webp" alt="" draggable="false">
+  <div class="ck trck ck-idle" id="trCk" style="margin:8px auto 14px"><img class="ckbg on" data-trbg="idle" src="img/tr_idle.webp?v=2" alt="" draggable="false"><img class="ckbg " data-trbg="long" src="img/tr_long.webp?v=2" alt="" draggable="false"><img class="ckbg " data-trbg="tech" src="img/tr_tech.webp?v=2" alt="" draggable="false">
     <button class="ckp trpl" data-trtab="long"><b>長音練習</b><span>吹穩、吹準</span></button>
     <button class="ckp trpr" data-trtab="tech"><b>技巧練習</b><span>音階・吐音・大跳</span></button>
     <div class="ckhint" id="trHint" style="top:8%">選擇練習</div></div>
@@ -397,8 +397,8 @@ td select,td input{min-height:38px;padding:4px 8px}
 .ckbk b{font-size:max(14px,2.6cqw);font-weight:900;margin-top:-1.5cqw}.ckbk i{font-style:normal;font-size:max(10px,1.3cqw);font-weight:800;color:var(--c)}.ckbk span{font-size:max(10px,1.2cqw);opacity:.85}
 .ckimg{position:relative;display:block;width:100%}.cknum{position:absolute;left:64%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);font:900 7.2cqw/1 'Georgia','Times New Roman',serif;font-style:normal;color:#fff6d0;-webkit-text-stroke:.25cqw #8a5a00;paint-order:stroke;text-shadow:0 0 1cqw #ffd54a,0 0 2.4cqw #ffb300;pointer-events:none}
 .cknum{position:absolute;left:64%;top:45%;width:17%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
-#v-train.trm-long,#v-train.trm-tech{border-radius:18px;padding:14px 18px 24px;background:linear-gradient(rgba(5,12,20,.84),rgba(5,12,20,.93)),var(--trbg) center/cover}#v-train.trm-long{--trbg:url(img/tr_long.webp)}#v-train.trm-tech{--trbg:url(img/tr_tech.webp)}
-.trpl{left:36.4%;top:66%;height:15.6%;width:12.9%}.trpr{left:50.6%;top:66%;height:15.6%;width:12.9%}.trpl.on{box-shadow:0 0 0 .35cqw #6dffa8,0 0 3cqw #3bff8a}.trpr.on{box-shadow:0 0 0 .35cqw #ffb86b,0 0 3cqw #ff8a2b}
+#v-train.trm-long,#v-train.trm-tech{border-radius:18px;padding:14px 18px 24px;background:linear-gradient(rgba(5,12,20,.84),rgba(5,12,20,.93)),var(--trbg) center/cover}#v-train.trm-long{--trbg:url(img/tr_long.webp?v=2)}#v-train.trm-tech{--trbg:url(img/tr_tech.webp?v=2)}
+.trpl{left:29.4%;top:66.2%;height:17.8%;width:19.4%}.trpr{left:51.4%;top:66.2%;height:17.8%;width:19.6%}.trck .ckp b{font-size:max(13px,3.8cqw);white-space:nowrap}.trck .ckp span{font-size:max(9px,1.9cqw);white-space:nowrap}.trpl.on{box-shadow:0 0 0 .35cqw #6dffa8,0 0 3cqw #3bff8a}.trpr.on{box-shadow:0 0 0 .35cqw #ffb86b,0 0 3cqw #ff8a2b}
 .ckbk0{left:20%}.ckbk0 img{filter:drop-shadow(0 0 1.4cqw #5dff9e) drop-shadow(0 0 3cqw rgba(80,255,150,.55))}.ckbk1{left:55%;animation-delay:-1.6s,.1s}
 @keyframes ckfloat{50%{transform:translateY(-1.2cqw)}}@keyframes ckin{from{opacity:0;transform:translateY(8cqw) scale(.4)}}
 .sgorb .orb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 35%,rgba(10,20,40,.2) 72%);box-shadow:0 0 40px var(--c),0 0 90px var(--c);animation:sgglow 2.4s ease-in-out infinite}
