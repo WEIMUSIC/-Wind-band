@@ -396,6 +396,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 .shWrap{overflow-x:auto;background:#fffdf7;color:#111}.shPage{min-width:640px}.shTitle{text-align:center;font-size:18px;line-height:1.6;margin-bottom:8px;font-family:"Noto Serif TC","PMingLiU",serif}
 .shT{width:100%;border-collapse:collapse;table-layout:fixed}.shT th,.shT td{border:1.5px solid #333;padding:4px;text-align:center;vertical-align:middle;color:#111}.shT th{font-weight:600;font-size:14px}.shT th small{font-size:12px;font-weight:400}
 .shT .shCourse{width:70px}.shT .shDate{width:62px}.shCell{height:64px}.shSig{background:none;border:0;padding:0;cursor:pointer;display:block;width:100%}.shSig img{max-width:100%;max-height:54px;display:block;margin:0 auto}.shSig small{display:block;font-size:11px;color:#666}
+.shCell{position:relative}.shX{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.shOffBtn,.shUnoff{position:absolute;right:3px;bottom:3px;border:0;background:none;font-size:14px;opacity:.55;cursor:pointer;padding:2px}.shOffBtn:hover,.shUnoff:hover{opacity:1}
 .shFoot{display:flex;justify-content:space-around;margin-top:14px;font-size:16px}.shT .btn{color:#fff}.shTitle,.shFoot{color:#111}#printArea{color:#000;background:#fff}.shFoot span{min-width:200px}
 @media print{@page{size:A4 landscape;margin:12mm}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}body.printing{background:#fff!important}
   #printArea .shPage{page-break-after:always;break-after:page;min-width:0}#printArea .shPage:last-child{page-break-after:auto}#printArea .shTitle{font-size:20px}#printArea .shCell{height:78px}#printArea .shSig img{max-height:70px}#printArea .shT th,#printArea .shT td{border:1.2px solid #000}}
@@ -2159,15 +2160,21 @@ function shKindTpl(kind){
 function shTemplate(month,kind){const last=[...sheets].filter(s=>(s.kind||'care')===kind).sort((a,b)=>(b.month||'').localeCompare(a.month||'')||(b.ts||0)-(a.ts||0))[0];
   const base=JSON.parse(JSON.stringify(last?{bands:last.bands,name:last.name,tables:last.tables}:shKindTpl(kind)));
   base.kind=kind;base.group=last?last.group:'管樂團';base.foot=last?last.foot:'經辦人：,學務主任：';base.head=shTerm(month);base.month=month;
-  base.tables.forEach(t=>{t.label=t.label||'課程名稱';t.dates=t.free?(last?[]:t.dates||[]):shDates(month,t.wd)});return base}
+  base.tables.forEach(t=>{t.offs=[];t.label=t.label||'課程名稱';t.dates=t.free?(last?[]:t.dates||[]):shDates(month,t.wd)});return base}
 const shSignId=(sid,ti,d,si)=>`${sid}_${ti}_${d}_${si}`;
+const shIsOff=(t,d,si)=>!!(t.slots[si]&&t.slots[si][2])||(t.offs||[]).includes(d+'|'+si);
+const shCells=t=>t.dates.reduce((n,d)=>n+t.slots.filter((_,si)=>!shIsOff(t,d,si)).length,0);
+const SH_SLASH='<svg class="shX" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" y1="100" x2="100" y2="0" stroke="#222" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
+function shStore(sh){return{kind:sh.kind||'care',month:sh.month,head:sh.head,group:sh.group,bands:sh.bands,name:sh.name,foot:sh.foot,by:sh.by||'',ts:sh.ts||Date.now(),
+  tables:sh.tables.map(t=>({wd:t.free?0:t.wd,free:!!t.free,label:t.label||'課程名稱',course:t.course,sec:t.sec||(SEC.find(x=>x.n===t.course)||{}).k||null,offs:t.offs||[],slots:t.slots.filter(s=>s[0]||s[1]).map(([a,b,c])=>({t:a,n:b,off:!!c})),dates:t.dates}))}}
 const shMyEmail=()=>FB?((fbUser&&fbUser.email)||'').toLowerCase():'me';
 const shMySec=()=>{const d=ident();return d.role==='sec'?d.section:null};
 function shTableHTML(sh,ti,print){const t=sh.tables[ti],m=+sh.month.slice(5);
   const head=`<div class="shTitle">${esc(sh.head)}<u>${esc(sh.group)}</u>${sh.bands?` ${esc(sh.bands)} <u>團</u>`:''}${sh.bands?'<br>':' '}${m}<u>月</u>${t.free?'':'週'+WDN[t.wd]}${esc(sh.name||'指導教師簽到表')}</div>`;
   const rows=t.dates.map((d,ri)=>`<tr>${ri===0?`<td rowspan="${t.dates.length}" class="shCourse">${esc(t.course).replace(/或/g,'<br>或<br>')}</td>`:''}<td class="shDate">${+d.slice(5,7)}/${d.slice(8)}${t.free?`<br><small>(${WDN[new Date(d+'T12:00').getDay()]})</small>`:''}</td>${t.slots.map((s,si)=>{
       const g=signs.find(x=>x.id===shSignId(sh.id,ti,d,si));
-      return `<td class="shCell">${g?`<${print?'div':'button'} class="shSig" data-shsig="${esc(g.id)}"><img src="${esc(g.img)}" alt="${esc(g.name||'')}">${print?'':`<small>${esc(g.name||'')}</small>`}</${print?'div':'button'}>`:print?'':`<button class="btn sm" data-shsign="${ti}|${d}|${si}">✍️ 簽名</button>`}</td>`}).join('')}</tr>`).join('');
+      if(shIsOff(t,d,si)&&!g)return `<td class="shCell shOff">${SH_SLASH}${!print&&shCanMake()&&!t.slots[si][2]?`<button class="shUnoff" data-shoff="${ti}|${d}|${si}" title="取消斜線">↺</button>`:''}</td>`;
+      return `<td class="shCell">${g?`<${print?'div':'button'} class="shSig" data-shsig="${esc(g.id)}"><img src="${esc(g.img)}" alt="${esc(g.name||'')}">${print?'':`<small>${esc(g.name||'')}</small>`}</${print?'div':'button'}>`:print?'':`<button class="btn sm" data-shsign="${ti}|${d}|${si}">✍️ 簽名</button>${shCanMake()?`<button class="shOffBtn" data-shoff="${ti}|${d}|${si}" title="這格不上課，畫斜線">⛔</button>`:''}`}</td>`}).join('')}</tr>`).join('');
   const foot=(sh.foot||'').split(',').filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
   return `<div class="shPage">${head}<table class="shT"><thead><tr><th class="shCourse">${esc(t.label||'課程名稱')}</th><th class="shDate">${t.label==='課程名稱'?'時間<br>日期':'日期'}</th>${t.slots.map(s=>`<th>${esc(s[0]).replace(/、/g,'<br>')}${s[1]?`<br><small>${/[（(]/.test(s[1])?esc(s[1]):'('+esc(s[1])+')'}</small>`:''}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${t.slots.length+2}">還沒有日期</td></tr>`}</tbody></table><div class="shFoot">${foot}</div></div>`}
 function renderSign(){const mine=sheets.filter(s=>s.month===shMonth).sort((a,b)=>Object.keys(SH_KINDS).indexOf(a.kind||'care')-Object.keys(SH_KINDS).indexOf(b.kind||'care')||(a.ts||0)-(b.ts||0));
@@ -2177,11 +2184,11 @@ function renderSign(){const mine=sheets.filter(s=>s.month===shMonth).sort((a,b)=
   $('#shTabs').innerHTML=mine.map(s=>`<button class="tab ${s.id===shId?'on':''}" data-shid="${esc(s.id)}">${esc(SH_KINDS[s.kind||'care'])}<small>${s.bands?esc(s.bands)+' 團・':''}${s.tables.length} 張</small></button>`).join('')+(shCanMake()?`<button class="btn sm pri" data-shnew>＋ 生成${m}月簽到表</button>`:'');
   const sh=mine.find(s=>s.id===shId);
   if(!sh){$('#shBody').innerHTML=`<div class="card empty">${m} 月還沒有簽到表。${shCanMake()?'按「＋ 生成簽到表」，選類型後日期會自動排好。':'請指導老師先生成這個月的簽到表。'}</div>`;return}
-  const total=sh.tables.reduce((n,t)=>n+t.dates.length*t.slots.length,0),done=signs.filter(g=>g.sheet===sh.id).length;
+  const total=sh.tables.reduce((n,t)=>n+shCells(t),0),done=signs.filter(g=>g.sheet===sh.id).length;
   const myT=ms?sh.tables.map((t,i)=>t.sec===ms?i:-1).filter(i=>i>=0):[],showIdx=ms&&myT.length&&shMineOnly?myT:sh.tables.map((_,i)=>i);
   $('#shBody').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><span class="chip">已簽 <b class="num">${done}</b>/${total}</span><button class="btn pri" data-shprint>🖨 列印</button>${shCanMake()?'<button class="btn" data-shedit>✏️ 修改表格</button><button class="btn" data-shdel>🗑 刪除這份</button>':''}${myT.length?`<button class="btn" data-shmine>${shMineOnly?'看全部聲部':'只看我的聲部'}</button>`:''}</div>
-    ${shCanMake()&&sh.kind==='sec'?`<div class="card" style="margin-bottom:10px;padding:10px 14px">${sh.tables.map((t,i)=>{const n=signs.filter(g=>g.sheet===sh.id&&g.ti===i).length,all=t.dates.length*t.slots.length;return `<span class="chip" style="${n>=all&&all?'background:#17402c;color:#bff5d8':''}">${esc(t.course)} ${n}/${all}</span>`}).join(' ')}</div>`:''}
-    <p class="who" style="margin:0 0 10px">點「✍️ 簽名」用手指或觸控筆簽名；點自己的簽名可以清除重簽。</p>${showIdx.map(ti=>`<div class="card shWrap">${shTableHTML(sh,ti,false)}</div>`).join('')}`}
+    ${shCanMake()&&sh.kind==='sec'?`<div class="card" style="margin-bottom:10px;padding:10px 14px">${sh.tables.map((t,i)=>{const n=signs.filter(g=>g.sheet===sh.id&&g.ti===i).length,all=shCells(t);return `<span class="chip" style="${n>=all&&all?'background:#17402c;color:#bff5d8':''}">${esc(t.course)} ${n}/${all}</span>`}).join(' ')}</div>`:''}
+    <p class="who" style="margin:0 0 10px">點「✍️ 簽名」用手指或觸控筆簽名；點自己的簽名可以清除重簽。${shCanMake()?'沒上課的格子按 ⛔ 會畫斜線，老師就不能簽；整個時段都不上課，請到「修改表格」把那個時段設成「不上課」。':''}</p>${showIdx.map(ti=>`<div class="card shWrap">${shTableHTML(sh,ti,false)}</div>`).join('')}`}
 function shSignPad(sh,ti,d,si){const t=sh.tables[ti],s=t.slots[si];let last='';try{last=localStorage.getItem('wb-mysig')||''}catch(_){}
   showPanel(`<h2 style="font-size:24px">✍️ 簽名</h2><p class="who" style="margin:4px 0 10px">${esc(t.course)}・${+d.slice(5,7)}/${d.slice(8)}（週${WDN[new Date(d+'T12:00').getDay()]}）${esc(s[0])}${s[1]?'・'+esc(s[1]):''}</p>
     <canvas id="sgPad" width="600" height="240" style="width:100%;aspect-ratio:600/240;background:#fff;border-radius:10px;touch-action:none;display:block"></canvas>
@@ -2208,7 +2215,7 @@ function shEditor(orig){let ed=orig?JSON.parse(JSON.stringify(orig)):shTemplate(
           <label style="flex:0 1 110px">首欄標題 <input data-tl="${ti}" value="${esc(t.label||'課程名稱')}" style="width:100%"></label>
           <label style="flex:1 1 150px">${t.label==='組別'?'組別（聲部）':'課程名稱'} <input data-tc="${ti}" value="${esc(t.course)}" style="width:100%"></label><button type="button" class="btn sm" data-trm="${ti}">刪除這個表</button></div>
         <div class="who" style="margin:8px 0 4px">上課時段（時間｜內容，內容可空白）</div>
-        ${t.slots.map((s,si)=>`<div style="display:flex;gap:6px;margin-bottom:4px"><input data-st="${ti}|${si}" value="${esc(s[0])}" placeholder="12:40～13:30" style="flex:1 1 150px"><input data-sn="${ti}|${si}" value="${esc(s[1])}" placeholder="例如：A團（2節）" style="flex:1 1 140px"><button type="button" class="btn sm" data-srm="${ti}|${si}">✕</button></div>`).join('')}
+        ${t.slots.map((s,si)=>`<div style="display:flex;gap:6px;margin-bottom:4px"><input data-st="${ti}|${si}" value="${esc(s[0])}" placeholder="12:40～13:30" style="flex:1 1 150px"><input data-sn="${ti}|${si}" value="${esc(s[1])}" placeholder="例如：A團（2節）" style="flex:1 1 140px"><button type="button" class="btn sm ${s[2]?'pri':''}" data-soff="${ti}|${si}" title="這個時段整個月都不上課（畫斜線）">${s[2]?'🚫 不上課':'上課'}</button><button type="button" class="btn sm" data-srm="${ti}|${si}">✕</button></div>`).join('')}
         <button type="button" class="btn sm" data-sadd="${ti}">＋ 加一個時段</button>
         ${t.free?`<div class="who" style="margin:8px 0 4px">日期</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${t.dates.map(d=>`<span class="chip">${+d.slice(5,7)}/${d.slice(8)}（${WDN[new Date(d+'T12:00').getDay()]}） <button type="button" class="btn sm" data-dfrm="${ti}|${d}" style="min-height:0;padding:0 6px">✕</button></span>`).join('')}<input type="date" data-dfadd="${ti}" style="min-height:36px"></div>`
           :`<div class="who" style="margin:8px 0 4px">日期（放假的日子取消勾選）</div><div style="display:flex;gap:10px;flex-wrap:wrap">${shDates(ed.month,t.wd).map(d=>`<label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-td="${ti}|${d}" ${t.dates.includes(d)?'checked':''} style="min-height:0;width:20px;height:20px">${+d.slice(5,7)}/${d.slice(8)}</label>`).join('')}</div>`}</fieldset>`).join('')}
@@ -2224,20 +2231,20 @@ function shEditor(orig){let ed=orig?JSON.parse(JSON.stringify(orig)):shTemplate(
         if(b.dataset.kind){ed=shTemplate(ed.month,b.dataset.kind)}
         else if(b.dataset.trm!=null)ed.tables.splice(+b.dataset.trm,1);else if(b.dataset.sadd!=null)ed.tables[+b.dataset.sadd].slots.push(['','']);
         else if(b.dataset.srm){const [a,c]=b.dataset.srm.split('|');ed.tables[a].slots.splice(+c,1)}
+        else if(b.dataset.soff){const [a,c]=b.dataset.soff.split('|'),sl=ed.tables[a].slots[c];sl[2]=!sl[2]}
         else if(b.dataset.dfrm){const [a,d]=b.dataset.dfrm.split('|');ed.tables[a].dates=ed.tables[a].dates.filter(x=>x!==d)}
         else if(b.hasAttribute('data-tadd')){const p=ed.tables[ed.tables.length-1]||{wd:3,label:'課程名稱',course:'',slots:[['','']]};ed.tables.push({...JSON.parse(JSON.stringify(p)),course:'',sec:null,dates:p.free?[]:shDates(ed.month,p.wd)})}draw()});
       f.addEventListener('submit',e=>{e.preventDefault();grab();if(!db){toast('尚未連線');return}if(!ed.tables.length){toast('至少要有一個表');return}
         const id=orig?orig.id:ed.month+'_'+rid(6);
         /* Firestore 不支援陣列裡放陣列：時段存成物件 */
-        const store={kind:ed.kind,month:ed.month,head:ed.head,group:ed.group,bands:ed.bands,name:ed.name,foot:ed.foot,by:heroInfo().name||'',ts:orig?orig.ts:Date.now(),
-          tables:ed.tables.map(t=>({wd:t.free?0:t.wd,free:!!t.free,label:t.label||'課程名稱',course:t.course,sec:t.sec||SEC.find(x=>x.n===t.course)?.k||null,slots:t.slots.filter(s=>s[0]||s[1]).map(([a,b])=>({t:a,n:b})),dates:t.dates}))};
+        const store=shStore({...ed,by:heroInfo().name||'',ts:orig?orig.ts:Date.now()});
         db.doc('sheets/'+id).set(store).then(()=>{shId=id;toast(orig?'已儲存':'簽到表已生成');closeDrawer()},()=>toast('沒有存到（需要指導老師權限）'))})})};
   draw()}
 function shPrint(){const sh=sheets.find(s=>s.id===shId);if(!sh)return;let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
   pa.innerHTML=sh.tables.map((t,ti)=>shTableHTML(sh,ti,true)).join('');document.body.classList.add('printing');
   const done=()=>{document.body.classList.remove('printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
   setTimeout(()=>{try{window.print()}catch(_){toast('這個畫面不能列印，請用 Safari／Chrome 打開網站再印')}setTimeout(done,1500)},300)}
-$('#v-sign').addEventListener('click',e=>{const b=e.target.closest('[data-shm],[data-shid],[data-shnew],[data-shprint],[data-shedit],[data-shdel],[data-shsign],[data-shsig],[data-shmine]');if(!b)return;
+$('#v-sign').addEventListener('click',e=>{const b=e.target.closest('[data-shm],[data-shid],[data-shnew],[data-shprint],[data-shedit],[data-shdel],[data-shsign],[data-shsig],[data-shmine],[data-shoff]');if(!b)return;
   if(b.dataset.shm){const [y,m]=shMonth.split('-').map(Number),d=new Date(y,m-1+(+b.dataset.shm),1);shMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');shId=null;renderSign();return}
   if(b.dataset.shid){shId=b.dataset.shid;renderSign();return}
   if(b.hasAttribute('data-shnew')){shEditor(null);return}
@@ -2247,6 +2254,9 @@ $('#v-sign').addEventListener('click',e=>{const b=e.target.closest('[data-shm],[
   if(b.hasAttribute('data-shedit')){shEditor(sh);return}
   if(b.hasAttribute('data-shdel')){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='確定刪除？簽名也會一起刪掉';return}
     Promise.all([...signs.filter(g=>g.sheet===sh.id).map(g=>db.doc('signs/'+g.id).delete()),db.doc('sheets/'+sh.id).delete()]).then(()=>{shId=null;toast('已刪除')},()=>toast('刪除失敗'));return}
+  if(b.dataset.shoff){if(!shCanMake()||!db)return;const [ti,d,si]=b.dataset.shoff.split('|'),t=sh.tables[+ti],k=d+'|'+si,o=t.offs||[];
+    const nt=sh.tables.map((x,i)=>i===+ti?{...x,offs:o.includes(k)?o.filter(y=>y!==k):[...o,k]}:x);
+    db.doc('sheets/'+sh.id).set(shStore({...sh,tables:nt})).then(()=>toast(o.includes(k)?'已取消斜線':'這格已畫斜線'),()=>toast('沒有存到'));return}
   if(b.dataset.shsign){if(!can('staff')){toast('請先用老師身分登入');return}const [ti,d,si]=b.dataset.shsign.split('|');shSignPad(sh,+ti,d,+si);return}
   if(b.dataset.shsig){const g=signs.find(x=>x.id===b.dataset.shsig);if(!g)return;const mine=g.email===shMyEmail()||shCanMake();
     showPanel(`<h2 style="font-size:22px">${esc(g.name||'')} 的簽名</h2><p class="who">${esc(g.date)}・${new Date(g.ts||0).toLocaleString('zh-TW')}</p><img src="${esc(g.img)}" style="width:100%;background:#fff;border-radius:10px">${mine?'<p><button class="btn" id="sgDel">清除這個簽名</button></p>':''}`,el=>{const x=el.querySelector('#sgDel');if(x)x.addEventListener('click',()=>db.doc('signs/'+g.id).delete().then(()=>{toast('已清除');closeDrawer()},()=>toast('只能清除自己的簽名')))})}});
@@ -2449,7 +2459,7 @@ function startData(){
   on(db.collection('notes'),q=>{notes=q.docs.map(d=>({id:d.id,...d.data()}));render()});
   on(db.collection('lessons'),q=>{lessons=q.docs.map(d=>({id:d.id,...d.data()}));render()});
   on(db.collection('items'),q=>{items=q.docs.map(d=>({id:d.id,...d.data()}));render()});
-  on(db.collection('sheets'),q=>{sheets=q.docs.map(d=>{const v=d.data();return{id:d.id,...v,tables:(v.tables||[]).map(t=>({...t,slots:(t.slots||[]).map(x=>Array.isArray(x)?x:[x.t||'',x.n||''])}))}});render()});
+  on(db.collection('sheets'),q=>{sheets=q.docs.map(d=>{const v=d.data();return{id:d.id,...v,tables:(v.tables||[]).map(t=>({...t,slots:(t.slots||[]).map(x=>Array.isArray(x)?x:[x.t||'',x.n||'',!!x.off])}))}});render()});
   on(db.collection('signs'),q=>{signs=q.docs.map(d=>({id:d.id,...d.data()}));render()});
   if(FB&&isCapFB())on(db.collection('staff'),q=>{staffList=q.docs.map(d=>({id:d.id,...d.data()}));syncStaff();render()});
   route();
