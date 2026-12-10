@@ -358,15 +358,15 @@ td select,td input{min-height:38px;padding:4px 8px}
   <div class="tabs" id="trIns" style="flex-wrap:wrap"></div>
   <div id="trOpt" style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0"></div>
   <div class="tstrip" id="trStrip"></div>
-  <div class="tgrid"><div class="tgrid" id="trMain" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>
+  <div class="trlay"><div class="tgrid" id="trMain" style="grid-template-columns:1fr;align-content:start"></div>
     <div style="display:grid;gap:16px;align-content:start">
-      <div class="card"><h3>節拍器</h3>
+      <div class="card" style="order:2"><h3>節拍器</h3>
         <div style="display:flex;align-items:center;gap:12px"><b class="num" style="font-size:40px" id="trBpm">60</b><span class="who">BPM</span><input type="range" id="trBpmIn" min="40" max="120" step="2" style="flex:1;min-height:0;padding:0" aria-label="速度"></div>
         <div class="form" style="margin-top:6px"><label class="who">每音吹 <select id="trHold"><option>4</option><option>6</option><option>8</option></select> 拍</label><label class="who">換氣 <select id="trRest"><option>2</option><option>4</option></select> 拍</label><label class="who" style="display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="trAuto" style="min-height:0;width:20px;height:20px"> 自動換下一個音</label></div>
         <div style="display:flex;align-items:center;gap:12px;margin-top:12px"><b id="trPhase" style="font-size:20px;min-width:9em">準備</b><span id="trBeats" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
         <button class="btn pri" id="trGo" style="width:100%;margin-top:12px;min-height:52px;font-size:18px">▶ 開始長音練習</button></div>
       <div class="card" style="text-align:center"><h3>音準</h3>
-        <svg viewBox="0 0 300 160" width="100%" style="max-width:340px" aria-hidden="true"><path d="M30 140 A120 120 0 0 1 270 140" fill="none" stroke="#1c3442" stroke-width="18"/><path d="M118 23 A120 120 0 0 1 182 23" fill="none" stroke="#5fe0a0" stroke-width="18" opacity=".5"/>
+        <svg viewBox="0 0 300 160" width="100%" style="max-width:520px" aria-hidden="true"><path d="M30 140 A120 120 0 0 1 270 140" fill="none" stroke="#1c3442" stroke-width="18"/><path d="M118 23 A120 120 0 0 1 182 23" fill="none" stroke="#5fe0a0" stroke-width="18" opacity=".5"/>
           <text x="30" y="158" font-size="12" fill="#8fa9b7" text-anchor="middle">−50</text><text x="150" y="14" font-size="12" fill="#8fa9b7" text-anchor="middle">0</text><text x="270" y="158" font-size="12" fill="#8fa9b7" text-anchor="middle">+50</text>
           <line id="tunNeedle" x1="150" y1="140" x2="150" y2="30" stroke="#56707e" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="140" r="9" fill="#c9a24a"/></svg>
         <div style="display:flex;justify-content:center;align-items:baseline;gap:14px"><b id="tunNote" style="font:900 40px 'Chakra Petch'">—</b><b id="tunCents" class="num" style="font-size:18px">按開始後吹奏</b></div>
@@ -398,6 +398,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 .ckimg{position:relative;display:block;width:100%}.cknum{position:absolute;left:64%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);font:900 7.2cqw/1 'Georgia','Times New Roman',serif;font-style:normal;color:#fff6d0;-webkit-text-stroke:.25cqw #8a5a00;paint-order:stroke;text-shadow:0 0 1cqw #ffd54a,0 0 2.4cqw #ffb300;pointer-events:none}
 .cknum{position:absolute;left:64%;top:45%;width:17%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
 #v-train.trm-long,#v-train.trm-tech{border-radius:18px;padding:14px 18px 24px;background:linear-gradient(rgba(5,12,20,.84),rgba(5,12,20,.93)),var(--trbg) center/cover}#v-train.trm-long{--trbg:url(img/tr_long.webp?v=2)}#v-train.trm-tech{--trbg:url(img/tr_tech.webp?v=2)}
+.trlay{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:16px}@media(max-width:860px){.trlay{grid-template-columns:1fr}}
 .trpl{left:29.4%;top:66.2%;height:17.8%;width:19.4%}.trpr{left:51.4%;top:66.2%;height:17.8%;width:19.6%}.trck .ckp b{font-size:max(13px,3.8cqw);white-space:nowrap}.trck .ckp span{font-size:max(9px,1.9cqw);white-space:nowrap}.trpl.on{box-shadow:0 0 0 .35cqw #6dffa8,0 0 3cqw #3bff8a}.trpr.on{box-shadow:0 0 0 .35cqw #ffb86b,0 0 3cqw #ff8a2b}
 .ckbk0{left:20%}.ckbk0 img{filter:drop-shadow(0 0 1.4cqw #5dff9e) drop-shadow(0 0 3cqw rgba(80,255,150,.55))}.ckbk1{left:55%;animation-delay:-1.6s,.1s}
 @keyframes ckfloat{50%{transform:translateY(-1.2cqw)}}@keyframes ckin{from{opacity:0;transform:translateY(8cqw) scale(.4)}}
