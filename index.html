@@ -2150,7 +2150,7 @@ const shCanMake=()=>can('lsum');
 function shDates(month,wd){const [y,m]=month.split('-').map(Number),out=[];for(let d=1;d<=31;d++){const dt=new Date(y,m-1,d,12);if(dt.getMonth()!==m-1)break;if(dt.getDay()===wd)out.push(month+'-'+String(d).padStart(2,'0'))}return out}
 function shTerm(month){const [y,m]=month.split('-').map(Number);const sy=m>=8?y-1911:y-1912;return `大明國小${sy}學年度第${m>=8||m===1?'一':'二'}學期`}
 function shKindTpl(kind){
-  if(kind==='sec')return{bands:'',name:'指導教師簽到表',tables:SH_SECS.map(k=>({wd:3,label:'組別',course:(SK[k]||{}).n||k,sec:k,slots:[['12:40～13:30',''],['14:00～14:50',''],['15:00～15:50','']]}))};
+  if(kind==='sec')return{bands:'',name:'指導教師簽到表',tables:SH_SECS.map(k=>({wd:3,label:'組別',course:(SK[k]||{}).n||k,sec:k,slots:[['12:50～13:50',''],['13:55～14:55',''],['15:00～16:00','']]}))};
   if(kind==='ens')return{bands:'',name:'指導教師簽到表',tables:[{wd:3,label:'合奏',course:'合奏',slots:[['14:00～15:50','A團（2節）']]},{wd:4,label:'合奏',course:'合奏',slots:[['12:50～13:40、13:55～14:20','C團（1.5節）'],['14:30～15:20、15:35～16:00','B團（1.5節）']]}]};
   if(kind==='other')return{bands:'',name:'指導教師音樂比賽賽前加練簽到表',tables:[{free:true,label:'合奏',course:'合奏',slots:[['13:00～14:50','A團（2節）']],dates:[]}]};
   return{bands:'B C',name:'指導教師簽到表',tables:[
