@@ -2363,7 +2363,7 @@ const slipBuy=(it,s)=>{const sl=it.slip||{},o=(sl.per||{})[s.id]||{},d=(sl.sec||
 const slipStudents=(it,band)=>{const sl=it.slip;let l=students.filter(s=>(band?s.band===band:(it.bands||[]).includes(s.band)));if(sl&&sl.sids)l=l.filter(s=>sl.sids.includes(s.id));if(sl&&sl.type==='buy')l=l.filter(s=>slipBuy(it,s).f>0||slipBuy(it,s).c);
   return l.sort((a,b)=>String(a.cls||'').localeCompare(String(b.cls||''))||String(a.seat||'').localeCompare(String(b.seat||''),undefined,{numeric:true}))};
 function slipEditor(kind,orig){const bands=allowBands();
-  const ed=orig?JSON.parse(JSON.stringify(orig)):{kind:kind==='buy'?'費用':'回條',title:kind==='buy'?'':'課程異動通知',due:'',bands:[itBand],slip:kind==='buy'?{type:'buy',note:'',c:'',f:'',sec:{},per:{},sids:null}:{type:'notice',to:['家長'],body:'',sign:heroInfo().name||'',date:today(),ret:true,sids:null}};
+  const ed=orig?JSON.parse(JSON.stringify(orig)):{kind:kind==='buy'?'費用':'回條',title:kind==='buy'?'':'課程異動通知',due:'',bands:[itBand],slip:kind==='buy'?{type:'buy',note:'',c:'',f:'',sec:{},per:{},sids:null,sign:heroInfo().name||'',date:today(),ret:true}:{type:'notice',to:['家長'],body:'',sign:heroInfo().name||'',date:today(),ret:true,sids:null}};
   const sl=ed.slip;
   const draw=()=>{const pool=students.filter(s=>ed.bands.includes(s.band)).sort((a,b)=>SECI(a.section)-SECI(b.section)||String(a.cls||'').localeCompare(String(b.cls||'')));
     const secs=[...new Set(pool.map(s=>s.section))].sort((a,b)=>SECI(a)-SECI(b)),inc=s=>!sl.sids||sl.sids.includes(s.id);
@@ -2373,7 +2373,9 @@ function slipEditor(kind,orig){const bands=allowBands();
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="who">團別</span>${bands.map(b=>`<label><input type="checkbox" data-slb="${b}" ${ed.bands.includes(b)?'checked':''} style="min-height:0"> ${b} 團</label>`).join('')}
         <label class="who">${sl.type==='buy'?'繳費截止':'回條繳回'} <input name="due" type="date" value="${esc(ed.due||'')}" style="min-height:36px"></label></div>
       ${sl.type==='buy'?`
-      <label>說明（印在通知單上，可空白） <textarea name="note" rows="2" style="width:100%" placeholder="例如：請於截止日前將費用交給分部老師">${esc(sl.note||'')}</textarea></label>
+      <label>通知內容 <textarea name="note" rows="4" style="width:100%" placeholder="例如：為了讓孩子有穩定的練習品質，本學期統一團購竹片，請於截止日前將費用交給分部老師，謝謝！">${esc(sl.note||'')}</textarea></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><label style="flex:1 1 160px">指導老師署名 <input name="sign" value="${esc(sl.sign||'')}" style="width:100%"></label><label style="flex:0 1 160px">日期 <input name="date" type="date" value="${esc(sl.date||today())}" style="width:100%;min-height:36px"></label></div>
+      <label class="who"><input type="checkbox" name="ret" ${sl.ret!==false?'checked':''} style="min-height:0;width:20px;height:20px"> 附回條（家長簽名後剪下，連同費用繳回）</label>
       <fieldset style="border:1px solid var(--line);border-radius:12px;padding:10px"><legend>依樂器設定購買內容與費用</legend>
         ${secs.map(k=>{const d=sl.sec[k]||{};return `<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px"><b style="flex:0 0 80px;color:${(SK[k]||{}).c||'inherit'}">${esc((SK[k]||{}).n||k)}</b><input data-secc="${k}" value="${esc(d.c||'')}" placeholder="購買內容，例如：竹片 1 盒" style="flex:2 1 160px"><input data-secf="${k}" type="number" min="0" value="${esc(d.f||'')}" placeholder="費用" style="flex:0 1 90px"></div>`}).join('')||'<p class="who">先勾選團別</p>'}
         <p class="who" style="margin:4px 0 0">沒有填內容和費用的樂器不會印。個別學生不一樣，可以在下面名單改。</p></fieldset>`:`
@@ -2386,7 +2388,7 @@ function slipEditor(kind,orig){const bands=allowBands();
         <div style="display:grid;gap:4px;max-height:360px;overflow:auto">${pool.map(s=>{const o=(sl.per||{})[s.id]||{};return `<div style="display:flex;gap:6px;align-items:center"><label style="flex:1 1 150px;display:flex;gap:6px;align-items:center"><input type="checkbox" data-sls="${esc(s.id)}" ${inc(s)?'checked':''} style="min-height:0;width:20px;height:20px">${esc(s.cls||'')} ${esc(s.name)} <span class="who" style="font-size:12px">${esc((SK[s.section]||{}).n||'')}</span></label>${sl.type==='buy'?`<input data-perc="${esc(s.id)}" value="${esc(o.c||'')}" placeholder="同樂器" style="flex:1 1 110px;min-height:34px"><input data-perf="${esc(s.id)}" type="number" min="0" value="${esc(o.f??'')}" placeholder="同樂器" style="flex:0 1 80px;min-height:34px">`:''}</div>`}).join('')}</div></fieldset>
       <button class="btn pri">${orig?'儲存':'建立並登記'}</button></form>`;
     showPanel(html,el=>{const f=el.querySelector('#slForm');
-      const grab=()=>{ed.title=f.title.value.trim();ed.due=f.due.value;if(sl.type==='buy'){sl.note=f.note.value;el.querySelectorAll('[data-secc]').forEach(i=>{const k=i.dataset.secc;sl.sec[k]={...(sl.sec[k]||{}),c:i.value.trim()}});el.querySelectorAll('[data-secf]').forEach(i=>{const k=i.dataset.secf;sl.sec[k]={...(sl.sec[k]||{}),f:i.value}});
+      const grab=()=>{ed.title=f.title.value.trim();ed.due=f.due.value;if(sl.type==='buy'){sl.note=f.note.value;sl.sign=f.sign.value.trim();sl.date=f.date.value;sl.ret=f.ret.checked;el.querySelectorAll('[data-secc]').forEach(i=>{const k=i.dataset.secc;sl.sec[k]={...(sl.sec[k]||{}),c:i.value.trim()}});el.querySelectorAll('[data-secf]').forEach(i=>{const k=i.dataset.secf;sl.sec[k]={...(sl.sec[k]||{}),f:i.value}});
           el.querySelectorAll('[data-perc]').forEach(i=>{const k=i.dataset.perc,v=i.value.trim();if(v||(sl.per[k]&&sl.per[k].c))sl.per[k]={...(sl.per[k]||{}),c:v}});el.querySelectorAll('[data-perf]').forEach(i=>{const k=i.dataset.perf;if(i.value!==''||(sl.per[k]&&sl.per[k].f!=null))sl.per[k]={...(sl.per[k]||{}),f:i.value}})}
         else{sl.body=f.body.value;sl.sign=f.sign.value.trim();sl.date=f.date.value;sl.ret=f.ret.checked;sl.to=[...el.querySelectorAll('[data-slto]:checked')].map(x=>x.dataset.slto)}
         const all=[...el.querySelectorAll('[data-sls]')],on=all.filter(x=>x.checked).map(x=>x.dataset.sls);sl.sids=on.length===all.length?null:on};
@@ -2398,15 +2400,16 @@ function slipEditor(kind,orig){const bands=allowBands();
         (orig?db.doc('items/'+id).update(doc):db.doc('items/'+id).set({...doc,done:{}})).then(()=>{toast(orig?'已儲存':'已建立，可以按「🖨 列印」');closeDrawer()},()=>toast('沒有存到（需要指揮或指導老師權限）'))})})};
   draw()}
 function slipHTML(it,s,to){const sl=it.slip,cls=esc(s.cls||''),nm=esc(s.name),ins=esc((SK[s.section]||{}).n||''),due=it.due?`${+it.due.slice(5,7)}/${it.due.slice(8)}`:'';
-  if(sl.type==='buy'){const b=slipBuy(it,s);return `<div class="slip"><div class="slipT">大明國小管樂團　${esc(it.title)}</div>
-    <p>親愛的家長您好：貴子弟參加管樂團，需購買下列物品，${due?`請於 <b>${due}</b> 前`:'請'}將費用交回，謝謝！${sl.note?'<br>'+esc(sl.note).replace(/\n/g,'<br>'):''}</p>
-    <table class="slipTb"><tr><th>班級</th><th>姓名</th><th>樂器別</th><th>購買內容</th><th>費用</th></tr><tr><td>${cls}</td><td>${nm}</td><td>${ins}</td><td>${esc(b.c)}</td><td>${b.f?b.f.toLocaleString()+' 元':''}</td></tr></table>
-    <div class="slipCut">✂ - - - - - - - - - - - 請沿虛線剪下，連同費用交回 - - - - - - - - - - -</div>
-    <div class="slipT" style="font-size:15px">回條・${esc(it.title)}</div>
-    <table class="slipTb"><tr><th>班級</th><th>姓名</th><th>樂器別</th><th>購買內容</th><th>費用</th></tr><tr><td>${cls}</td><td>${nm}</td><td>${ins}</td><td>${esc(b.c)}</td><td>${b.f?b.f.toLocaleString()+' 元':''}</td></tr></table>
-    <p class="slipChk">□ 同意購買，費用已附上　　□ 已自備，不需購買　　　家長簽名：＿＿＿＿＿＿＿＿</p></div>`}
-  const who=to==='導師'?`${cls} 班導師您好：`:to==='家長'?`${nm} 同學家長您好：`:`${nm} 同學你好：`,dt=sl.date?`${+sl.date.slice(0,4)-1911} 年 ${+sl.date.slice(5,7)} 月 ${+sl.date.slice(8)} 日`:'';
-  return `<div class="slip"><div class="slipT">大明國小管樂團　${esc(it.title||'課程異動通知')}</div>
+  const dt=sl.date?`${+sl.date.slice(0,4)-1911} 年 ${+sl.date.slice(5,7)} 月 ${+sl.date.slice(8)} 日`:'';
+  if(sl.type==='buy'){const b=slipBuy(it,s),tb=`<table class="slipTb"><tr><th>班級</th><th>姓名</th><th>樂器別</th><th>購買內容</th><th>費用</th></tr><tr><td>${cls}</td><td>${nm}</td><td>${ins}</td><td>${esc(b.c)}</td><td>${b.f?b.f.toLocaleString()+' 元':''}</td></tr></table>`;
+    return `<div class="slip"><div class="slipT">大明國小管樂團　${esc(it.title)}　通知單</div>
+    <p>${nm} 同學家長您好：</p><p class="slipBody">${sl.note?esc(sl.note).replace(/\n/g,'<br>'):'貴子弟參加管樂團，需購買下列物品，請將費用交回，謝謝！'}${due?`<br>繳費截止：<b>${due}</b>`:''}</p>${tb}
+    <p style="text-align:right;margin:6px 0 0">指導老師：${esc(sl.sign||'')}　${dt}</p>
+    ${sl.ret!==false?`<div class="slipCut">✂ - - - - - - - - - - - 請沿虛線剪下，連同費用${due?`於 ${due} 前`:''}繳回 - - - - - - - - - - -</div>
+    <div class="slipT" style="font-size:15px">回條・${esc(it.title)}</div>${tb}
+    <p class="slipChk">□ 同意購買，費用已附上　　□ 已自備，不需購買　　　家長簽名：＿＿＿＿＿＿＿＿</p>`:''}</div>`}
+  const who=to==='導師'?`${cls} 班導師您好：`:to==='家長'?`${nm} 同學家長您好：`:`${nm} 同學你好：`;
+  return `<div class="slip"><div class="slipT">大明國小管樂團　${esc(it.title||'課程異動通知')}　通知單</div>
     <div class="slipMeta"><span>致：<b>${esc(to)}</b></span><span>班級：${cls}</span><span>姓名：${nm}</span><span>樂器：${ins}</span></div>
     <p>${who}</p><p class="slipBody">${esc(sl.body||'').replace(/\n/g,'<br>')}</p>
     <p style="text-align:right;margin:6px 0 0">指導老師：${esc(sl.sign||'')}　${dt}</p>
