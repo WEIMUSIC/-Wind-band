@@ -387,6 +387,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 .ckbk{position:absolute;top:6%;width:25%;border:0;background:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;animation:ckfloat 3.2s ease-in-out infinite,ckin .7s ease-out both;text-shadow:0 2px 6px #000}
 .ckbk img{width:100%;filter:drop-shadow(0 0 1.6cqw var(--c));transition:transform .2s,filter .2s}.ckbk:hover img{transform:scale(1.06);filter:drop-shadow(0 0 3cqw var(--c)) brightness(1.15)}
 .ckbk b{font-size:max(14px,2.6cqw);font-weight:900;margin-top:-1.5cqw}.ckbk i{font-style:normal;font-size:max(10px,1.3cqw);font-weight:800;color:var(--c)}.ckbk span{font-size:max(10px,1.2cqw);opacity:.85}
+.ckimg{position:relative;display:block;width:100%}.cknum{position:absolute;left:64%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);font:900 7.2cqw/1 'Georgia','Times New Roman',serif;font-style:normal;color:#fff6d0;-webkit-text-stroke:.25cqw #8a5a00;paint-order:stroke;text-shadow:0 0 1cqw #ffd54a,0 0 2.4cqw #ffb300;pointer-events:none}
 .ckbk0{left:20%}.ckbk0 img{filter:drop-shadow(0 0 2cqw #ffc94d) brightness(1.12)}.ckbk1{left:55%;animation-delay:-1.6s,.1s}
 @keyframes ckfloat{50%{transform:translateY(-1.2cqw)}}@keyframes ckin{from{opacity:0;transform:translateY(8cqw) scale(.4)}}
 .sgorb .orb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 35%,rgba(10,20,40,.2) 72%);box-shadow:0 0 40px var(--c),0 0 90px var(--c);animation:sgglow 2.4s ease-in-out infinite}
@@ -1985,7 +1986,7 @@ function renderSong(){if(sg.run)return;sgShow('sgMenu');
     $('#sgCards').innerHTML=`<div class="ck ck-${st}">${['idle','battle','sing'].map(k=>`<img class="ckbg ${k===st?'on':''}" src="img/ck_${k}.webp" alt="" draggable="false">`).join('')}
       <button class="ckp ckl ${sgCk&&!sg.sing?'on':''}" data-smode="0"><b>👾 戰鬥模式</b><span>吹奏打怪獸</span></button>
       <button class="ckp ckr ${sgCk&&sg.sing?'on':''}" data-smode="1"><b>🎤 看譜模式</b><span>看五線譜唱唱名</span></button>
-      ${sgCk?BOOKS.map((o,i)=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="ckbk ckbk${i}" data-sbook="${o.b}" style="--c:${o.c}"><img src="img/book_b${i+1}.webp" alt="${esc(o.n)}" draggable="false"><b>${o.n}</b>${o.sub?`<i>${o.sub}</i>`:''}<span>${n?n+' 首':'還沒有曲目'}</span></button>`}).join(''):`<div class="ckhint">選擇模式</div>`}</div>
+      ${sgCk?BOOKS.map((o,i)=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="ckbk ckbk${i}" data-sbook="${o.b}" style="--c:${o.c}"><span class="ckimg"><img src="img/book_b${i+1}.webp" alt="${esc(o.n)}" draggable="false">${i===0?'<em class="cknum">1</em>':''}</span><b>${o.n}</b>${o.sub?`<i>${o.sub}</i>`:''}<span>${n?n+' 首':'還沒有曲目'}</span></button>`}).join(''):`<div class="ckhint">選擇模式</div>`}</div>
       <p class="who" style="text-align:center;margin:8px 0 0">${sgCk?(sg.sing?'🎤 看譜模式：跟著五線譜用唱名唱出來（高低八度都算對）':'👾 戰鬥模式：吹出正確的音，擊退外星怪獸'):'先在上面選樂器，再點控制台的面板選模式'}</p>`;return}
   $('#sgTabs').innerHTML=[['all','全部'],['song','🎵 整首'],['seg','✂️ 分段挑戰']].map(([k,t])=>`<button class="btn sm ${sg.filter===k?'pri':''}" data-sflt="${k}">${t}</button>`).join('');
   const list=SONGS.filter(x=>x.book===bk.b).sort((a,c)=>a.page-c.page||a.no-c.no);
