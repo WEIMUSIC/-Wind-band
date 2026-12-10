@@ -398,6 +398,10 @@ td select,td input{min-height:38px;padding:4px 8px}
 .shT .shCourse{width:70px}.shT .shDate{width:62px}.shCell{height:64px}.shSig{background:none;border:0;padding:0;cursor:pointer;display:block;width:100%}.shSig img{max-width:100%;max-height:54px;display:block;margin:0 auto}.shSig small{display:block;font-size:11px;color:#666}
 .shCell{position:relative}.shX{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.shOffBtn,.shUnoff{position:absolute;right:3px;bottom:3px;border:0;background:none;font-size:14px;opacity:.55;cursor:pointer;padding:2px}.shOffBtn:hover,.shUnoff:hover{opacity:1}
 .shAltCap{margin:12px 0 4px;font-weight:700;color:#8a5a00}
+.slipWrap{color:#000;font-size:14px}.slip{border:1.2px solid #000;padding:10px 14px;margin-bottom:8mm;page-break-inside:avoid;break-inside:avoid;font-family:"Noto Serif TC","PMingLiU",serif}.slip p{margin:4px 0;line-height:1.6}
+.slipT{text-align:center;font-weight:700;font-size:17px;margin-bottom:4px}.slipMeta{display:flex;flex-wrap:wrap;gap:4px 18px;border-bottom:1px solid #999;padding-bottom:4px;margin-bottom:4px}
+.slipTb{width:100%;border-collapse:collapse;margin:4px 0}.slipTb th,.slipTb td{border:1px solid #000;padding:3px 6px;text-align:center}.slipTb th{font-weight:600;background:#f2f2f2;color:#000}.slipTb td{color:#000}
+.slipCut{text-align:center;font-size:12px;color:#444;margin:8px -14px;white-space:nowrap;overflow:hidden}.slipChk{font-size:14px}.slipBody{min-height:40px}
 .shFoot{display:flex;justify-content:space-around;margin-top:14px;font-size:16px}.shT .btn{color:#fff}.shTitle,.shFoot{color:#111}#printArea{color:#000;background:#fff}.shFoot span{min-width:200px}
 @media print{@page{size:A4 landscape;margin:12mm}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}body.printing{background:#fff!important}
   #printArea .shPage{page-break-after:always;break-after:page;min-width:0}#printArea .shPage:last-child{page-break-after:auto}#printArea .shTitle{font-size:20px}#printArea .shCell{height:78px}#printArea .shSig img{max-height:70px}#printArea .shT th,#printArea .shT td{border:1.2px solid #000}}
@@ -468,7 +472,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 <section class="view hide" id="v-items">
   <a class="btn back" href="#bridge">← 回到戰艦</a>
   <div class="rh"><h2>回條／繳費登記</h2><div class="tabs" id="itBands" role="tablist"></div></div>
-  <form class="card form" id="itForm" style="margin-bottom:14px"><select name="kind" aria-label="類型"><option>回條</option><option>費用</option></select>
+  <form class="card form" id="itForm" style="margin-bottom:14px"><select name="kind" aria-label="類型"><option>回條</option><option>費用</option><option value="buy">🛒 購買物品（印回條）</option><option value="notice">📢 課程異動通知（印通知單）</option></select>
     <input name="title" required placeholder="項目名稱，例如：寒訓報名回條、樂器租借費" style="flex:2 1 240px"><input name="amount" type="number" min="0" placeholder="每人金額" class="hide" style="flex:0 1 120px">
     <label class="who">截止 <input name="due" type="date" style="min-height:36px"></label><span id="itFormBands" style="display:flex;gap:10px;align-items:center"></span><button class="btn pri">新增項目</button></form>
   <label class="who" style="display:inline-flex;align-items:center;gap:6px;margin-bottom:10px"><input type="checkbox" id="itOnly" style="min-height:0;width:20px;height:20px"> 只顯示還沒交的</label>
@@ -2327,14 +2331,14 @@ function renderItems(){const bands=allowBands();if(!bands.includes(itBand))itBan
   const list=students.filter(s=>s.band===itBand).sort((a,b)=>SECI(a.section)-SECI(b.section)||String(a.cls||'').localeCompare(String(b.cls||''))||String(a.seat||'').localeCompare(String(b.seat||'')));
   const mine=items.filter(x=>(x.bands||[]).includes(itBand)).sort((a,b)=>(b.ts||0)-(a.ts||0));
   $('#itOnly').checked=itOnlyMiss;
-  $('#itList').innerHTML=mine.map(it=>{const done=it.done||{},n=list.filter(s=>done[s.id]).length,miss=list.filter(s=>!done[s.id]),pct=list.length?Math.round(n/list.length*100):0,isFee=it.kind==='費用';
-    const rows=(itOnlyMiss?miss:list).map(s=>{const d=done[s.id];return `<label class="itrow ${d?'ok':''}"><input type="checkbox" data-itt="${esc(it.id)}" data-sid="${esc(s.id)}" ${d?'checked':''}><span style="flex:1">${esc(s.cls||'')}${s.seat?'-'+esc(s.seat):''} ${esc(s.name)}</span><span class="who" style="font-size:12px">${esc((SK[s.section]||{}).n||'')}</span>${d&&d.t?`<span class="who" style="font-size:12px">${new Date(d.t).getMonth()+1}/${new Date(d.t).getDate()}</span>`:''}</label>`}).join('')||'<p class="who" style="margin:4px 0">全部交齊了 🎉</p>';
-    return `<div class="card" style="margin-bottom:14px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pill" style="background:${isFee?'#ffd166':'#9fe4ff'};color:#07131b">${esc(it.kind)}</span><h3 style="margin:0;flex:1 1 200px">${esc(it.title)}${isFee&&it.amount?`<span class="who" style="font-size:15px">・每人 ${esc(it.amount)} 元</span>`:''}</h3>
+  const all=list;$('#itList').innerHTML=mine.map(it=>{const list=it.slip?slipStudents(it,itBand):all,sb=it.slip&&it.slip.type==='buy',fee=s=>sb?slipBuy(it,s).f:(+it.amount||0);const done=it.done||{},n=list.filter(s=>done[s.id]).length,miss=list.filter(s=>!done[s.id]),pct=list.length?Math.round(n/list.length*100):0,isFee=it.kind==='費用';
+    const rows=(itOnlyMiss?miss:list).map(s=>{const d=done[s.id];return `<label class="itrow ${d?'ok':''}"><input type="checkbox" data-itt="${esc(it.id)}" data-sid="${esc(s.id)}" ${d?'checked':''}><span style="flex:1">${esc(s.cls||'')}${s.seat?'-'+esc(s.seat):''} ${esc(s.name)}</span><span class="who" style="font-size:12px">${esc((SK[s.section]||{}).n||'')}${sb?'・'+fee(s)+' 元':''}</span>${d&&d.t?`<span class="who" style="font-size:12px">${new Date(d.t).getMonth()+1}/${new Date(d.t).getDate()}</span>`:''}</label>`}).join('')||'<p class="who" style="margin:4px 0">全部交齊了 🎉</p>';
+    return `<div class="card" style="margin-bottom:14px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pill" style="background:${isFee?'#ffd166':'#9fe4ff'};color:#07131b">${it.slip?(sb?'購買物品':it.slip.type==='notice'?'課程異動':esc(it.kind)):esc(it.kind)}</span><h3 style="margin:0;flex:1 1 200px">${esc(it.title)}${isFee&&it.amount?`<span class="who" style="font-size:15px">・每人 ${esc(it.amount)} 元</span>`:''}</h3>
       ${it.due?`<span class="who">截止 ${esc(it.due)}</span>`:''}<b class="num">${n}/${list.length}</b></div>
       <div class="bar" style="margin:8px 0"><i style="width:${pct}%;background:${n===list.length?'#5fe0a0':'#ffc94d'}"></i></div>
-      ${isFee&&it.amount?`<p class="who" style="margin:0 0 6px">已收 ${(n*+it.amount).toLocaleString()} 元・未收 ${(miss.length*+it.amount).toLocaleString()} 元</p>`:''}
+      ${isFee&&(it.amount||sb)?`<p class="who" style="margin:0 0 6px">已收 ${list.filter(s=>done[s.id]).reduce((a,s)=>a+fee(s),0).toLocaleString()} 元・未收 ${miss.reduce((a,s)=>a+fee(s),0).toLocaleString()} 元</p>`:''}${it.slip&&it.slip.type==='notice'?`<p class="who" style="margin:0 0 6px">對象：${esc((it.slip.to||[]).join('、'))}・${esc((it.slip.body||'').slice(0,40))}${(it.slip.body||'').length>40?'…':''}</p>`:''}
       <div class="itgrid">${rows}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${miss.length?`<button class="btn sm" data-itcopy="${esc(it.id)}">複製未交名單</button>`:''}<button class="btn sm" data-itall="${esc(it.id)}">${n===list.length?'全部取消':'全部標記已交'}</button><button class="btn sm" data-itdel="${esc(it.id)}" style="margin-left:auto">刪除這個項目</button></div></div>`}).join('')||`<p class="who">${itBand} 團還沒有登記項目，用上面的表單新增。</p>`}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${it.slip?`<button class="btn sm pri" data-itprint="${esc(it.id)}">🖨 列印${sb?'回條':'通知單'}</button><button class="btn sm" data-itedit="${esc(it.id)}">✏️ 編輯內容</button>`:''}${miss.length?`<button class="btn sm" data-itcopy="${esc(it.id)}">複製未交名單</button>`:''}<button class="btn sm" data-itall="${esc(it.id)}">${n===list.length?'全部取消':'全部標記已交'}</button><button class="btn sm" data-itdel="${esc(it.id)}" style="margin-left:auto">刪除這個項目</button></div></div>`}).join('')||`<p class="who">${itBand} 團還沒有登記項目，用上面的表單新增。</p>`}
 function itSave(it,done){if(!db){toast('尚未連線');return}it.done=done;renderItems();wq=wq.then(()=>db.doc('items/'+it.id).update({done})).catch(()=>toast('沒有存到，請再試一次'))}
 $('#itBands').addEventListener('click',e=>{const b=e.target.closest('[data-itb]');if(b){itBand=b.dataset.itb;renderItems()}});
 $('#itOnly').addEventListener('change',e=>{itOnlyMiss=e.target.checked;renderItems()});
@@ -2345,12 +2349,76 @@ $('#itForm').addEventListener('submit',e=>{e.preventDefault();if(!db||!can('roll
 function itFormBands(){const bs=allowBands();$('#itFormBands').innerHTML=bs.map(b=>`<label><input type="checkbox" name="ib" value="${b}" ${b===itBand||bs.length===1?'checked':''} style="min-height:0"> ${b} 團</label>`).join('')}
 $('#itList').addEventListener('change',e=>{const c=e.target.closest('[data-itt]');if(!c)return;const it=items.find(x=>x.id===c.dataset.itt);if(!it)return;const done={...(it.done||{})};
   if(c.checked)done[c.dataset.sid]={t:Date.now(),by:heroInfo().name||''};else delete done[c.dataset.sid];itSave(it,done)});
-$('#itList').addEventListener('click',e=>{const b=e.target.closest('[data-itcopy],[data-itall],[data-itdel]');if(!b)return;const id=b.dataset.itcopy||b.dataset.itall||b.dataset.itdel,it=items.find(x=>x.id===id);if(!it)return;
-  const list=students.filter(s=>s.band===itBand),done=it.done||{};
+$('#itList').addEventListener('click',e=>{const b=e.target.closest('[data-itcopy],[data-itall],[data-itdel],[data-itprint],[data-itedit]');if(!b)return;const id=b.dataset.itcopy||b.dataset.itall||b.dataset.itdel||b.dataset.itprint||b.dataset.itedit,it=items.find(x=>x.id===id);if(!it)return;
+  if(b.dataset.itprint){slipPrint(it);return}if(b.dataset.itedit){slipEditor(it.slip.type,it);return}
+  const list=it.slip?slipStudents(it,itBand):students.filter(s=>s.band===itBand),done=it.done||{};
   if(b.dataset.itcopy){const miss=list.filter(s=>!done[s.id]).map(s=>`${s.cls||''}${s.seat?'-'+s.seat:''} ${s.name}`);const t=`【${it.title}】${itBand} 團尚未${it.kind==='費用'?'繳費':'交回'}（${miss.length} 人）：\n`+miss.join('\n');navigator.clipboard.writeText(t).then(()=>toast('已複製，可以貼到 LINE'),()=>toast('請手動選取複製'));return}
   if(b.dataset.itall){const all=list.every(s=>done[s.id]),nd={...done};list.forEach(s=>{if(all)delete nd[s.id];else if(!nd[s.id])nd[s.id]={t:Date.now(),by:heroInfo().name||''}});itSave(it,nd);return}
   if(b.dataset.itdel){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='確定刪除？';return}db.doc('items/'+id).delete().then(()=>toast('已刪除'),()=>toast('刪除失敗'))}});
 
+
+/* ---- 回條／通知單：購買物品、課程異動通知（可印出剪下） ---- */
+const SLIP_TO=['導師','家長','學生本人'];
+const slipBuy=(it,s)=>{const sl=it.slip||{},o=(sl.per||{})[s.id]||{},d=(sl.sec||{})[s.section]||{};return{c:o.c!=null&&o.c!==''?o.c:(d.c||sl.c||''),f:o.f!=null&&o.f!==''?+o.f:(+d.f||+sl.f||0)}};
+const slipStudents=(it,band)=>{const sl=it.slip;let l=students.filter(s=>(band?s.band===band:(it.bands||[]).includes(s.band)));if(sl&&sl.sids)l=l.filter(s=>sl.sids.includes(s.id));if(sl&&sl.type==='buy')l=l.filter(s=>slipBuy(it,s).f>0||slipBuy(it,s).c);
+  return l.sort((a,b)=>String(a.cls||'').localeCompare(String(b.cls||''))||String(a.seat||'').localeCompare(String(b.seat||''),undefined,{numeric:true}))};
+function slipEditor(kind,orig){const bands=allowBands();
+  const ed=orig?JSON.parse(JSON.stringify(orig)):{kind:kind==='buy'?'費用':'回條',title:kind==='buy'?'':'課程異動通知',due:'',bands:[itBand],slip:kind==='buy'?{type:'buy',note:'',c:'',f:'',sec:{},per:{},sids:null}:{type:'notice',to:['家長'],body:'',sign:heroInfo().name||'',date:today(),ret:true,sids:null}};
+  const sl=ed.slip;
+  const draw=()=>{const pool=students.filter(s=>ed.bands.includes(s.band)).sort((a,b)=>SECI(a.section)-SECI(b.section)||String(a.cls||'').localeCompare(String(b.cls||'')));
+    const secs=[...new Set(pool.map(s=>s.section))].sort((a,b)=>SECI(a)-SECI(b)),inc=s=>!sl.sids||sl.sids.includes(s.id);
+    const html=`<h2 style="font-size:24px">${sl.type==='buy'?'🛒 購買物品回條':'📢 課程異動通知單'}</h2>
+    <form id="slForm" style="display:grid;gap:10px">
+      <label>標題 <input name="title" required value="${esc(ed.title)}" placeholder="${sl.type==='buy'?'例如：竹片、按鍵油團購':'課程異動通知'}" style="width:100%"></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="who">團別</span>${bands.map(b=>`<label><input type="checkbox" data-slb="${b}" ${ed.bands.includes(b)?'checked':''} style="min-height:0"> ${b} 團</label>`).join('')}
+        <label class="who">${sl.type==='buy'?'繳費截止':'回條繳回'} <input name="due" type="date" value="${esc(ed.due||'')}" style="min-height:36px"></label></div>
+      ${sl.type==='buy'?`
+      <label>說明（印在通知單上，可空白） <textarea name="note" rows="2" style="width:100%" placeholder="例如：請於截止日前將費用交給分部老師">${esc(sl.note||'')}</textarea></label>
+      <fieldset style="border:1px solid var(--line);border-radius:12px;padding:10px"><legend>依樂器設定購買內容與費用</legend>
+        ${secs.map(k=>{const d=sl.sec[k]||{};return `<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px"><b style="flex:0 0 80px;color:${(SK[k]||{}).c||'inherit'}">${esc((SK[k]||{}).n||k)}</b><input data-secc="${k}" value="${esc(d.c||'')}" placeholder="購買內容，例如：竹片 1 盒" style="flex:2 1 160px"><input data-secf="${k}" type="number" min="0" value="${esc(d.f||'')}" placeholder="費用" style="flex:0 1 90px"></div>`}).join('')||'<p class="who">先勾選團別</p>'}
+        <p class="who" style="margin:4px 0 0">沒有填內容和費用的樂器不會印。個別學生不一樣，可以在下面名單改。</p></fieldset>`:`
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="who">通知對象</span>${SLIP_TO.map(t=>`<label><input type="checkbox" data-slto="${t}" ${sl.to.includes(t)?'checked':''} style="min-height:0"> ${t}</label>`).join('')}</div>
+      <label>通知內容 <textarea name="body" rows="5" required style="width:100%" placeholder="例如：因應音樂比賽，12/23（三）下午分部課改為 B、C 團各 1.5 小時……">${esc(sl.body||'')}</textarea></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><label style="flex:1 1 160px">指導老師署名 <input name="sign" value="${esc(sl.sign||'')}" style="width:100%"></label><label style="flex:0 1 160px">日期 <input name="date" type="date" value="${esc(sl.date||today())}" style="width:100%;min-height:36px"></label></div>
+      <label class="who"><input type="checkbox" name="ret" ${sl.ret?'checked':''} style="min-height:0;width:20px;height:20px"> 附回條（請家長／導師簽名後撕下繳回）</label>`}
+      <fieldset style="border:1px solid var(--line);border-radius:12px;padding:10px"><legend>學生（${pool.filter(inc).length}/${pool.length}）</legend>
+        <div style="display:flex;gap:6px;margin-bottom:6px"><button type="button" class="btn sm" data-slall="1">全選</button><button type="button" class="btn sm" data-slall="0">全不選</button></div>
+        <div style="display:grid;gap:4px;max-height:360px;overflow:auto">${pool.map(s=>{const o=(sl.per||{})[s.id]||{};return `<div style="display:flex;gap:6px;align-items:center"><label style="flex:1 1 150px;display:flex;gap:6px;align-items:center"><input type="checkbox" data-sls="${esc(s.id)}" ${inc(s)?'checked':''} style="min-height:0;width:20px;height:20px">${esc(s.cls||'')} ${esc(s.name)} <span class="who" style="font-size:12px">${esc((SK[s.section]||{}).n||'')}</span></label>${sl.type==='buy'?`<input data-perc="${esc(s.id)}" value="${esc(o.c||'')}" placeholder="同樂器" style="flex:1 1 110px;min-height:34px"><input data-perf="${esc(s.id)}" type="number" min="0" value="${esc(o.f??'')}" placeholder="同樂器" style="flex:0 1 80px;min-height:34px">`:''}</div>`}).join('')}</div></fieldset>
+      <button class="btn pri">${orig?'儲存':'建立並登記'}</button></form>`;
+    showPanel(html,el=>{const f=el.querySelector('#slForm');
+      const grab=()=>{ed.title=f.title.value.trim();ed.due=f.due.value;if(sl.type==='buy'){sl.note=f.note.value;el.querySelectorAll('[data-secc]').forEach(i=>{const k=i.dataset.secc;sl.sec[k]={...(sl.sec[k]||{}),c:i.value.trim()}});el.querySelectorAll('[data-secf]').forEach(i=>{const k=i.dataset.secf;sl.sec[k]={...(sl.sec[k]||{}),f:i.value}});
+          el.querySelectorAll('[data-perc]').forEach(i=>{const k=i.dataset.perc,v=i.value.trim();if(v||(sl.per[k]&&sl.per[k].c))sl.per[k]={...(sl.per[k]||{}),c:v}});el.querySelectorAll('[data-perf]').forEach(i=>{const k=i.dataset.perf;if(i.value!==''||(sl.per[k]&&sl.per[k].f!=null))sl.per[k]={...(sl.per[k]||{}),f:i.value}})}
+        else{sl.body=f.body.value;sl.sign=f.sign.value.trim();sl.date=f.date.value;sl.ret=f.ret.checked;sl.to=[...el.querySelectorAll('[data-slto]:checked')].map(x=>x.dataset.slto)}
+        const all=[...el.querySelectorAll('[data-sls]')],on=all.filter(x=>x.checked).map(x=>x.dataset.sls);sl.sids=on.length===all.length?null:on};
+      el.querySelectorAll('[data-slb]').forEach(c=>c.addEventListener('change',()=>{grab();ed.bands=[...el.querySelectorAll('[data-slb]:checked')].map(x=>x.dataset.slb);draw()}));
+      f.addEventListener('click',e=>{const b=e.target.closest('[data-slall]');if(!b)return;el.querySelectorAll('[data-sls]').forEach(x=>x.checked=b.dataset.slall==='1');grab();draw()});
+      f.addEventListener('submit',e=>{e.preventDefault();grab();if(!db||!can('roll'))return;if(!ed.bands.length){toast('請勾選團別');return}if(sl.type==='notice'&&!sl.to.length){toast('請勾選通知對象');return}
+        Object.keys(sl.per||{}).forEach(k=>{const o=sl.per[k];if(!o.c&&(o.f===''||o.f==null))delete sl.per[k]});
+        const id=orig?orig.id:rid(10),doc={kind:ed.kind,title:ed.title,amount:0,due:ed.due||'',bands:ed.bands,slip:sl,by:orig?orig.by:(heroInfo().name||''),ts:orig?orig.ts:Date.now()};
+        (orig?db.doc('items/'+id).update(doc):db.doc('items/'+id).set({...doc,done:{}})).then(()=>{toast(orig?'已儲存':'已建立，可以按「🖨 列印」');closeDrawer()},()=>toast('沒有存到（需要指揮或指導老師權限）'))})})};
+  draw()}
+function slipHTML(it,s,to){const sl=it.slip,cls=esc(s.cls||''),nm=esc(s.name),ins=esc((SK[s.section]||{}).n||''),due=it.due?`${+it.due.slice(5,7)}/${it.due.slice(8)}`:'';
+  if(sl.type==='buy'){const b=slipBuy(it,s);return `<div class="slip"><div class="slipT">大明國小管樂團　${esc(it.title)}</div>
+    <p>親愛的家長您好：貴子弟參加管樂團，需購買下列物品，${due?`請於 <b>${due}</b> 前`:'請'}將費用交回，謝謝！${sl.note?'<br>'+esc(sl.note).replace(/\n/g,'<br>'):''}</p>
+    <table class="slipTb"><tr><th>班級</th><th>姓名</th><th>樂器別</th><th>購買內容</th><th>費用</th></tr><tr><td>${cls}</td><td>${nm}</td><td>${ins}</td><td>${esc(b.c)}</td><td>${b.f?b.f.toLocaleString()+' 元':''}</td></tr></table>
+    <div class="slipCut">✂ - - - - - - - - - - - 請沿虛線剪下，連同費用交回 - - - - - - - - - - -</div>
+    <div class="slipT" style="font-size:15px">回條・${esc(it.title)}</div>
+    <table class="slipTb"><tr><th>班級</th><th>姓名</th><th>樂器別</th><th>購買內容</th><th>費用</th></tr><tr><td>${cls}</td><td>${nm}</td><td>${ins}</td><td>${esc(b.c)}</td><td>${b.f?b.f.toLocaleString()+' 元':''}</td></tr></table>
+    <p class="slipChk">□ 同意購買，費用已附上　　□ 已自備，不需購買　　　家長簽名：＿＿＿＿＿＿＿＿</p></div>`}
+  const who=to==='導師'?`${cls} 班導師您好：`:to==='家長'?`${nm} 同學家長您好：`:`${nm} 同學你好：`,dt=sl.date?`${+sl.date.slice(0,4)-1911} 年 ${+sl.date.slice(5,7)} 月 ${+sl.date.slice(8)} 日`:'';
+  return `<div class="slip"><div class="slipT">大明國小管樂團　${esc(it.title||'課程異動通知')}</div>
+    <div class="slipMeta"><span>致：<b>${esc(to)}</b></span><span>班級：${cls}</span><span>姓名：${nm}</span><span>樂器：${ins}</span></div>
+    <p>${who}</p><p class="slipBody">${esc(sl.body||'').replace(/\n/g,'<br>')}</p>
+    <p style="text-align:right;margin:6px 0 0">指導老師：${esc(sl.sign||'')}　${dt}</p>
+    ${sl.ret&&to!=='學生本人'?`<div class="slipCut">✂ - - - - - - - - - - - 請沿虛線剪下${due?`，${due} 前`:''}繳回 - - - - - - - - - - -</div>
+    <p style="margin:2px 0">回條・${esc(it.title||'課程異動通知')}　　班級：${cls}　姓名：${nm}</p><p class="slipChk">□ 已知悉上述課程異動　　　${esc(to)}簽名：＿＿＿＿＿＿＿＿</p>`:''}</div>`}
+function slipPrint(it){const l=slipStudents(it,null);if(!l.length){toast('沒有要印的學生');return}
+  const slips=it.slip.type==='buy'?l.map(s=>slipHTML(it,s)):l.flatMap(s=>(it.slip.to||['家長']).map(t=>slipHTML(it,s,t)));
+  let pa=$('#printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+  pa.innerHTML=`<div class="slipWrap">${slips.join('')}</div>`;let st=$('#pgPortrait');if(!st){st=document.createElement('style');st.id='pgPortrait';document.head.appendChild(st)}st.textContent='@media print{@page{size:A4 portrait;margin:10mm}}';
+  document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');st.textContent='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+  setTimeout(()=>{try{window.print()}catch(_){toast('這個畫面不能列印，請用 Safari／Chrome 打開網站再印')}setTimeout(done,1500)},300)}
+$('#itForm [name=kind]').addEventListener('change',e=>{const v=e.target.value;if(v==='buy'||v==='notice'){e.target.value='回條';$('#itForm [name=amount]').classList.add('hide');slipEditor(v,null)}});
 
 /* ---- rehearsal room tools: tuner + metronome ---- */
 let tk={a4:440,tp:0,bpm:92,beats:4,run:false,raf:0,tap:[],ref:null};
