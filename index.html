@@ -1987,11 +1987,7 @@ function renderSong(){if(sg.run)return;sgShow('sgMenu');
     $('#sgCards').innerHTML=`<div class="ck ck-${st}">${['idle','battle','sing'].map(k=>`<img class="ckbg ${k===st?'on':''}" src="img/ck_${k}.webp" alt="" draggable="false">`).join('')}
       <button class="ckp ckl ${sgCk&&!sg.sing?'on':''}" data-smode="0"><b>👾 戰鬥模式</b><span>吹奏打怪獸</span></button>
       <button class="ckp ckr ${sgCk&&sg.sing?'on':''}" data-smode="1"><b>🎤 看譜模式</b><span>看五線譜唱唱名</span></button>
-      ${sgCk?BOOKS.map((o,i)=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="ckbk ckbk${i}" data-sbook="${o.b}" style="--c:${o.c}"><span class="ckimg"><img src="img/book_b${i+1}.webp" alt="${esc(o.n)}" draggable="false">${i===0?`<svg class="cknum" viewBox="0 0 100 130" aria-hidden="true"><defs><filter id="ckg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-        <g transform="skewY(-6) skewX(-4)" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-weight="900" font-size="120" text-anchor="middle">
-          <text x="50" y="112" fill="rgba(255,214,120,.85)" stroke="#ffb300" stroke-width="9" stroke-linejoin="round" filter="url(#ckg)">1</text>
-          <text x="50" y="112" fill="rgba(255,236,170,.35)" stroke="#fff8dc" stroke-width="3" stroke-linejoin="round">1</text>
-          <text x="50" y="112" fill="none" stroke="#ffcf4a" stroke-width="1" transform="translate(0 0)">1</text></g></svg>`:''}</span><b>${o.n}</b>${o.sub?`<i>${o.sub}</i>`:''}<span>${n?n+' 首':'還沒有曲目'}</span></button>`}).join(''):`<div class="ckhint">選擇模式</div>`}</div>
+      ${sgCk?BOOKS.map((o,i)=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="ckbk ckbk${i}" data-sbook="${o.b}" style="--c:${o.c}"><span class="ckimg"><img src="img/book_b${i+1}.webp" alt="${esc(o.n)}" draggable="false"></span><b>${o.n}</b>${o.sub?`<i>${o.sub}</i>`:''}<span>${n?n+' 首':'還沒有曲目'}</span></button>`}).join(''):`<div class="ckhint">選擇模式</div>`}</div>
       <p class="who" style="text-align:center;margin:8px 0 0">${sgCk?(sg.sing?'🎤 看譜模式：跟著五線譜用唱名唱出來（高低八度都算對）':'👾 戰鬥模式：吹出正確的音，擊退外星怪獸'):'先在上面選樂器，再點控制台的面板選模式'}</p>`;return}
   $('#sgTabs').innerHTML=[['all','全部'],['song','🎵 整首'],['seg','✂️ 分段挑戰']].map(([k,t])=>`<button class="btn sm ${sg.filter===k?'pri':''}" data-sflt="${k}">${t}</button>`).join('');
   const list=SONGS.filter(x=>x.book===bk.b).sort((a,c)=>a.page-c.page||a.no-c.no);
