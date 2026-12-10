@@ -351,6 +351,7 @@ td select,td input{min-height:38px;padding:4px 8px}
     <button class="ckp trpl" data-trtab="long"><b>長音練習</b><span>吹穩、吹準</span></button>
     <button class="ckp trpr" data-trtab="tech"><b>技巧練習</b><span>音階・吐音・大跳</span></button>
     <div class="ckhint" id="trHint" style="top:8%">選擇練習</div></div>
+  <div id="trBar" class="hide" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px"><button class="btn" id="trBackRoom">← 回練習室</button><b id="trModeName" style="font-size:24px"></b></div>
   <div id="trTech" class="hide"></div>
   <div id="trLong" class="hide">
   <p class="who" style="margin:4px 0 12px">全團一起吹同一個實際音高的降 B 大調：長笛、上低音號、低音號、長號吹降 B 大調，豎笛、小號吹 C 大調，法國號吹 F 大調，薩克斯風吹 G 大調。</p>
@@ -396,6 +397,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 .ckbk b{font-size:max(14px,2.6cqw);font-weight:900;margin-top:-1.5cqw}.ckbk i{font-style:normal;font-size:max(10px,1.3cqw);font-weight:800;color:var(--c)}.ckbk span{font-size:max(10px,1.2cqw);opacity:.85}
 .ckimg{position:relative;display:block;width:100%}.cknum{position:absolute;left:64%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);font:900 7.2cqw/1 'Georgia','Times New Roman',serif;font-style:normal;color:#fff6d0;-webkit-text-stroke:.25cqw #8a5a00;paint-order:stroke;text-shadow:0 0 1cqw #ffd54a,0 0 2.4cqw #ffb300;pointer-events:none}
 .cknum{position:absolute;left:64%;top:45%;width:17%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
+#v-train.trm-long,#v-train.trm-tech{border-radius:18px;padding:14px 18px 24px;background:linear-gradient(rgba(5,12,20,.84),rgba(5,12,20,.93)),var(--trbg) center/cover}#v-train.trm-long{--trbg:url(img/tr_long.webp)}#v-train.trm-tech{--trbg:url(img/tr_tech.webp)}
 .trpl{left:36.4%;top:66%;height:15.6%;width:12.9%}.trpr{left:50.6%;top:66%;height:15.6%;width:12.9%}.trpl.on{box-shadow:0 0 0 .35cqw #6dffa8,0 0 3cqw #3bff8a}.trpr.on{box-shadow:0 0 0 .35cqw #ffb86b,0 0 3cqw #ff8a2b}
 .ckbk0{left:20%}.ckbk0 img{filter:drop-shadow(0 0 1.4cqw #5dff9e) drop-shadow(0 0 3cqw rgba(80,255,150,.55))}.ckbk1{left:55%;animation-delay:-1.6s,.1s}
 @keyframes ckfloat{50%{transform:translateY(-1.2cqw)}}@keyframes ckin{from{opacity:0;transform:translateY(8cqw) scale(.4)}}
@@ -1239,7 +1241,7 @@ function imgFeats(n){
    {t:'調音器・節拍器',c:'#5fe0a0',hit:[330,210,470,380],at:[430,410],lab:[400,202],act:openTools}];
   if(n==='tcenter')return[
    {t:'回艦橋',c:'#5cc6f2',hit:[960,500,1110,710],at:[925,610],lab:[1035,492],act:()=>enter('hub')},
-   {t:'基礎練習艙',c:'#5fe0a0',hit:[240,360,560,615],at:[600,610],lab:[400,352],act:()=>{location.hash='#train'}},
+   {t:'基礎練習艙',c:'#5fe0a0',hit:[240,360,560,615],at:[600,610],lab:[400,352],act:()=>{try{trSetTab(null)}catch(_){}location.hash='#train'}},
    {t:'樂曲練習艙',c:'#ffd166',hit:[735,355,1000,545],at:[820,585],lab:[865,345],act:()=>{location.hash='#song'}},
    {t:'練習排行榜',c:'#9fe4ff',hit:[565,150,715,425],at:[640,470],lab:[640,142],act:()=>toast('練習排行榜會在練習打卡功能完成後開放')}];
   if(n==='archive'){const me=ident(),cab=(b,hit,poly,at,lab)=>{const locked=me.role==='visitor'||(me.role==='parent'&&me.p.band!==b),mine=me.role==='parent'&&me.p.band===b;
@@ -1880,8 +1882,9 @@ function renderTech(){const I=TR[tr.ins];
       return `<div class="card" style="display:grid;gap:6px"><div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;flex:1">${esc(T.n)}</h3><span style="color:#ffd166">${'★'.repeat(T.lv)}<span style="opacity:.25">${'★'.repeat(3-T.lv)}</span></span></div>
         <span class="who">${esc(T.sub)}・♩=${T.bpm}</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-tech="${T.id}" data-tsing="0">戰鬥模式${bb.stars?' '+'⭐'.repeat(bb.stars):''}</button><button class="btn sm" data-tech="${T.id}" data-tsing="1" style="border-color:#7fd6ff">看譜模式${bs.stars?' '+'⭐'.repeat(bs.stars):''}</button></div></div>`}).join('')}</div>`}
-function trSetTab(t){trTab=t;const ck=$('#trCk');ck.classList.toggle('ck-idle',!t);ck.querySelectorAll('[data-trbg]').forEach(i=>i.classList.toggle('on',i.dataset.trbg===(t||'idle')));$('#trHint').classList.toggle('hide',!!t);$('#trLong').classList.toggle('hide',t!=='long');$('#trTech').classList.toggle('hide',t!=='tech');document.querySelectorAll('[data-trtab]').forEach(b=>b.classList.toggle('on',b.dataset.trtab===t));if(t==='tech'){try{refStop()}catch(_){}if(tr.run)$('#trGo').click();renderTech()}}
-document.querySelectorAll('[data-trtab]').forEach(b=>b.addEventListener('click',()=>{trSetTab(b.dataset.trtab);setTimeout(()=>{const el=$(b.dataset.trtab==='long'?'#trLong':'#trTech');try{el.scrollIntoView({behavior:'smooth',block:'start'})}catch(_){}},650)}));
+function trSetTab(t){trTab=t;const ck=$('#trCk');ck.classList.toggle('hide',!!t);$('#trBar').classList.toggle('hide',!t);$('#trModeName').textContent=t==='long'?'🎺 長音練習':t==='tech'?'🎯 技巧練習':'';$('#trModeName').style.color=t==='long'?'#6dffa8':'#ffb86b';const vt=$('#v-train');vt.classList.toggle('trm-long',t==='long');vt.classList.toggle('trm-tech',t==='tech');if(!t){try{refStop()}catch(_){}if(tr.run)$('#trGo').click()}ck.classList.toggle('ck-idle',!t);ck.querySelectorAll('[data-trbg]').forEach(i=>i.classList.toggle('on',i.dataset.trbg===(t||'idle')));$('#trHint').classList.toggle('hide',!!t);$('#trLong').classList.toggle('hide',t!=='long');$('#trTech').classList.toggle('hide',t!=='tech');document.querySelectorAll('[data-trtab]').forEach(b=>b.classList.toggle('on',b.dataset.trtab===t));if(t==='tech'){try{refStop()}catch(_){}if(tr.run)$('#trGo').click();renderTech()}}
+document.querySelectorAll('[data-trtab]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.trtab;b.classList.add('on');$('#trCk').querySelectorAll('[data-trbg]').forEach(i=>i.classList.toggle('on',i.dataset.trbg===t));setTimeout(()=>{trSetTab(t);window.scrollTo({top:0})},550)}));
+$('#trBackRoom').addEventListener('click',()=>{trSetTab(null);window.scrollTo({top:0})});
 $('#trTech').addEventListener('click',e=>{const ib=e.target.closest('[data-ins]');if(ib){tr.ins=ib.dataset.ins;renderTrain();renderTech();return}
   const b=e.target.closest('[data-tech]');if(!b)return;const en=sgEntries().find(x=>x.key===b.dataset.tech);if(!en)return;
   sg.sing=b.dataset.tsing==='1';sgSave();sg.fromTech=true;location.hash='#song';setTimeout(()=>sgPre(en),60)});
