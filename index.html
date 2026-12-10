@@ -135,7 +135,7 @@ input,select,textarea{min-height:44px;font-size:16px;background:#0a1a23;border:1
 .pk:hover{border-color:#5cc6f2}.pk.on{border-color:var(--acc)}.pk span{font-size:12px;color:var(--dim)}
 .back{display:inline-flex;align-items:center;text-decoration:none;margin-bottom:14px}
 a.btn{color:var(--ink)}a.btn.pri{color:#1b0a05}
-@media(max-width:600px){.hint{font-size:12px}.room b{font-size:17px}.room span{display:none}.top{flex-wrap:nowrap;gap:8px;padding:6px 10px}.top .who{display:none}.logo{font-size:0;gap:0}.nav{flex-wrap:nowrap;overflow-x:auto}.nav a{padding:0 10px;white-space:nowrap;font-size:15px}.game{height:calc(100dvh - 57px)}}
+@media(max-width:600px){.hint{font-size:12px}.room b{font-size:17px}.room span{display:none}.top{flex-wrap:nowrap;gap:8px;padding:6px 10px}.top .who{display:none}.logo{font-size:0;gap:0}.nav{flex-wrap:nowrap;overflow-x:auto;flex:1 1 auto;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 85%,transparent)}.nav::-webkit-scrollbar{display:none}.nav a{padding:0 10px;white-space:nowrap;font-size:15px;flex:0 0 auto}.game{height:calc(100dvh - 57px)}}
 </style>
 <section class="view" id="v-bridge">
   <div class="game" id="game"><svg id="gsvg" role="application" aria-label="星際戰艦艦內地圖，點地板移動，點人物或物件互動"></svg><div class="hud" id="hud"></div><div class="hint">點地板走動・點人物或物件互動</div></div>
@@ -2446,6 +2446,7 @@ function route(){
   if((v==='rehearsal'&&!can('roll'))||(v==='lsum'&&!can('lsum'))||(v==='sign'&&!can('staff'))||(v==='crew'&&!can('crew')))v='bridge';
   VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  {const on=document.querySelector('.nav a.on');if(on)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(_){}}
   render(v);scrollTo(0,0);
 }
 function render(v){
