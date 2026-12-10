@@ -1987,7 +1987,7 @@ function renderSong(){if(sg.run)return;sgShow('sgMenu');
     $('#sgCards').innerHTML=`<div class="ck ck-${st}">${['idle','battle','sing'].map(k=>`<img class="ckbg ${k===st?'on':''}" src="img/ck_${k}.webp" alt="" draggable="false">`).join('')}
       <button class="ckp ckl ${sgCk&&!sg.sing?'on':''}" data-smode="0"><b>👾 戰鬥模式</b><span>吹奏打怪獸</span></button>
       <button class="ckp ckr ${sgCk&&sg.sing?'on':''}" data-smode="1"><b>🎤 看譜模式</b><span>看五線譜唱唱名</span></button>
-      ${sgCk?BOOKS.map((o,i)=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="ckbk ckbk${i}" data-sbook="${o.b}" style="--c:${o.c}"><span class="ckimg"><img src="img/book_b${i+1}.webp?v=3" alt="${esc(o.n)}" draggable="false"></span><b>${o.n}</b>${o.sub?`<i>${o.sub}</i>`:''}<span>${n?n+' 首':'還沒有曲目'}</span></button>`}).join(''):`<div class="ckhint">選擇模式</div>`}</div>
+      ${sgCk?BOOKS.map((o,i)=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="ckbk ckbk${i}" data-sbook="${o.b}" style="--c:${o.c}"><span class="ckimg"><img src="img/book_b${i+1}.webp?v=4" alt="${esc(o.n)}" draggable="false"></span><b>${o.n}</b>${o.sub?`<i>${o.sub}</i>`:''}<span>${n?n+' 首':'還沒有曲目'}</span></button>`}).join(''):`<div class="ckhint">選擇模式</div>`}</div>
       <p class="who" style="text-align:center;margin:8px 0 0">${sgCk?(sg.sing?'🎤 看譜模式：跟著五線譜用唱名唱出來（高低八度都算對）':'👾 戰鬥模式：吹出正確的音，擊退外星怪獸'):'先在上面選樂器，再點控制台的面板選模式'}</p>`;return}
   $('#sgTabs').innerHTML=[['all','全部'],['song','🎵 整首'],['seg','✂️ 分段挑戰']].map(([k,t])=>`<button class="btn sm ${sg.filter===k?'pri':''}" data-sflt="${k}">${t}</button>`).join('');
   const list=SONGS.filter(x=>x.book===bk.b).sort((a,c)=>a.page-c.page||a.no-c.no);
