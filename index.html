@@ -345,8 +345,11 @@ td select,td input{min-height:38px;padding:4px 8px}
 @media(max-width:860px){.tgrid{grid-template-columns:1fr}}
 </style>
 <section class="view hide" id="v-train">
-  <a class="btn back" href="#bridge">← 回訓練中心</a>
-  <h2 style="font-size:clamp(28px,3.8vw,40px)">訓練中心・長音訓練</h2>
+  <a class="btn back" href="#bridge" data-totc>← 回訓練中心</a>
+  <h2 style="font-size:clamp(28px,3.8vw,40px)">基礎練習艙</h2>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 12px"><button class="btn pri" data-trtab="long" style="min-height:52px;font-size:19px;min-width:150px">🎺 長音練習</button><button class="btn" data-trtab="tech" style="min-height:52px;font-size:19px;min-width:150px">🎯 技巧練習</button></div>
+  <div id="trTech" class="hide"></div>
+  <div id="trLong">
   <p class="who" style="margin:4px 0 12px">全團一起吹同一個實際音高的降 B 大調：長笛、上低音號、低音號、長號吹降 B 大調，豎笛、小號吹 C 大調，法國號吹 F 大調，薩克斯風吹 G 大調。</p>
   <div class="tabs" id="trIns" style="flex-wrap:wrap"></div>
   <div id="trOpt" style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0"></div>
@@ -365,6 +368,7 @@ td select,td input{min-height:38px;padding:4px 8px}
         <div style="display:flex;justify-content:center;align-items:baseline;gap:14px"><b id="tunNote" style="font:900 40px 'Chakra Petch'">—</b><b id="tunCents" class="num" style="font-size:18px">按開始後吹奏</b></div>
         <div id="tunScore" class="who" style="min-height:1.4em"></div><p id="tunMsg" class="who" style="margin:6px 0 0;color:#ffc94d"></p></div>
     </div></div>
+  </div>
 </section>
 <style>
 #v-song{max-width:1200px}
@@ -435,7 +439,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 </style>
 <section class="view hide" id="v-song">
   <div id="sgMenu">
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn back" href="#bridge">← 回訓練中心</a><button class="btn back hide" id="sgBookBack">📚 回書架</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn back" href="#bridge" data-totc>← 回訓練中心</a><button class="btn back hide" id="sgBookBack">📚 回書架</button></div>
     <h2 style="font-size:clamp(28px,3.8vw,40px)" id="sgHead">🎵 樂曲練功房</h2>
     <p class="who" style="margin:4px 0 10px">外星怪獸要攻擊戰艦了！在怪獸飛到戰艦前吹（唱）出正確的音，就能發射雷射擊退牠。</p>
     <div id="sgModeSel" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div><div class="tabs" id="sgIns" style="flex-wrap:wrap;margin-bottom:10px"></div>
@@ -1231,7 +1235,7 @@ function imgFeats(n){
    {t:'調音器・節拍器',c:'#5fe0a0',hit:[330,210,470,380],at:[430,410],lab:[400,202],act:openTools}];
   if(n==='tcenter')return[
    {t:'回艦橋',c:'#5cc6f2',hit:[960,500,1110,710],at:[925,610],lab:[1035,492],act:()=>enter('hub')},
-   {t:'長音練習艙',c:'#5fe0a0',hit:[240,360,560,615],at:[600,610],lab:[400,352],act:()=>{location.hash='#train'}},
+   {t:'基礎練習艙',c:'#5fe0a0',hit:[240,360,560,615],at:[600,610],lab:[400,352],act:()=>{location.hash='#train'}},
    {t:'樂曲練習艙',c:'#ffd166',hit:[735,355,1000,545],at:[820,585],lab:[865,345],act:()=>{location.hash='#song'}},
    {t:'練習排行榜',c:'#9fe4ff',hit:[565,150,715,425],at:[640,470],lab:[640,142],act:()=>toast('練習排行榜會在練習打卡功能完成後開放')}];
   if(n==='archive'){const me=ident(),cab=(b,hit,poly,at,lab)=>{const locked=me.role==='visitor'||(me.role==='parent'&&me.p.band!==b),mine=me.role==='parent'&&me.p.band===b;
@@ -1316,7 +1320,7 @@ function sceneDef(n){
     feats:[{w:'j',at:Math.max(1,Math.round(re.W*.62)),t:'回艦橋',kind:'door',c:'#5cc6f2',act:()=>enter('hub')},{w:'j',at:Math.max(3,Math.round(re.W*.3)),span:2,t:'切換 A／B／C',kind:'console',c:'#ff6b4a',act:()=>chooseBand(false)}],ents:re.ents}}
   if(n==='archive')return{title:'檔案室',sub:can('staff')?'點檔案櫃：船員航行日誌或全團生活日誌':ident().role==='parent'?`點發亮的 ${ident().p.band} 團檔案櫃，看孩子的日誌`:'請先用「家長登艦」輸入查詢碼，才能打開檔案櫃',W:13,H:10,fl:['#2b3040','#282c3b'],
     feats:[{w:'i',at:2,t:'回艦橋',kind:'door',c:'#5cc6f2',act:()=>enter('hub')},{w:'i',at:5,span:4,t:'榮譽牆',kind:'honor',c:'#ffd166',act:()=>{location.hash='#honor'}}],ents:archiveEnts()};
-  if(n==='tcenter')return{title:'訓練中心',sub:'左邊長音練習艙・右邊樂曲練習艙',W:16,H:10,fl:['#2b3040','#282c3b'],feats:[],ents:[]};
+  if(n==='tcenter')return{title:'訓練中心',sub:'左邊基礎練習艙・右邊樂曲練習艙',W:16,H:10,fl:['#2b3040','#282c3b'],feats:[],ents:[]};
   if(n==='practice')return{title:'聲部艙',sub:'九個聲部分艙，點分艙看該聲部',W:16,H:13,fl:['#1f3b33','#1c362f'],
     feats:[{w:'j',at:1,t:'回艦橋',kind:'door',c:'#5cc6f2',act:()=>enter('hub')}],ents:practiceEnts()};
 }
@@ -1863,6 +1867,20 @@ function fingSVG(I,f){
   return `<svg viewBox="0 0 120 270" width="110" aria-label="指法">${f.h.map((v,i)=>{const y=i===0?20:i<4?40+i*32:60+i*32;const isT=i===0;return `${i===4?`<line x1="20" x2="100" y1="${y-16}" y2="${y-16}" stroke="#56707e" stroke-dasharray="4 4"/>`:''}<circle cx="${isT?34:60}" cy="${y}" r="${isT?10:13}" fill="${v?'#ffd166':'#0a1a23'}" stroke="#c9a24a" stroke-width="2.5"/><text x="${isT?58:86}" y="${y+5}" font-size="12" fill="#8fa9b7">${labels[i]}</text>`}).join('')}</svg>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${f.k.map(k=>`<span class="pill" style="background:#3a2a17;color:#ffe9a8">${esc(k)}</span>`).join('')}</div>`;
 }
+let trTab='long';
+function renderTech(){const I=TR[tr.ins];
+  if(!I.scale){$('#trTech').innerHTML='<div class="card empty">打擊樂器的技巧練習還在準備中，先選其他樂器看看。</div>';return}
+  $('#trTech').innerHTML=`<p class="who" style="margin:0 0 10px">用自己樂器的 ${esc(I.key||'')} 音階練習。每個練習都可以選「戰鬥模式」吹奏打怪獸，或「看譜模式」看五線譜唱唱名。</p>
+    <div class="tabs" style="flex-wrap:wrap;margin-bottom:12px">${Object.entries(TR).filter(([k,v])=>v.scale).map(([k,v])=>`<button class="tab ${k===tr.ins?'on':''}" data-ins="${k}" style="min-width:auto;padding:0 12px;font:700 15px 'Noto Sans TC';border-color:${(SK[k]||SEC[8]).c}">${v.n}</button>`).join('')}</div>
+    <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${TECH.map(T=>{const bb=SGB[tr.ins+'|'+T.id]||{},bs=SGB['唱|'+tr.ins+'|'+T.id]||{};
+      return `<div class="card" style="display:grid;gap:6px"><div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;flex:1">${esc(T.n)}</h3><span style="color:#ffd166">${'★'.repeat(T.lv)}<span style="opacity:.25">${'★'.repeat(3-T.lv)}</span></span></div>
+        <span class="who">${esc(T.sub)}・♩=${T.bpm}</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-tech="${T.id}" data-tsing="0">戰鬥模式${bb.stars?' '+'⭐'.repeat(bb.stars):''}</button><button class="btn sm" data-tech="${T.id}" data-tsing="1" style="border-color:#7fd6ff">看譜模式${bs.stars?' '+'⭐'.repeat(bs.stars):''}</button></div></div>`}).join('')}</div>`}
+function trSetTab(t){trTab=t;$('#trLong').classList.toggle('hide',t!=='long');$('#trTech').classList.toggle('hide',t!=='tech');document.querySelectorAll('[data-trtab]').forEach(b=>b.classList.toggle('pri',b.dataset.trtab===t));if(t==='tech'){try{refStop()}catch(_){}if(tr.run)$('#trGo').click();renderTech()}}
+document.querySelectorAll('[data-trtab]').forEach(b=>b.addEventListener('click',()=>trSetTab(b.dataset.trtab)));
+$('#trTech').addEventListener('click',e=>{const ib=e.target.closest('[data-ins]');if(ib){tr.ins=ib.dataset.ins;renderTrain();renderTech();return}
+  const b=e.target.closest('[data-tech]');if(!b)return;const en=sgEntries().find(x=>x.key===b.dataset.tech);if(!en)return;
+  sg.sing=b.dataset.tsing==='1';sgSave();sg.fromTech=true;location.hash='#song';setTimeout(()=>sgPre(en),60)});
 function renderTrain(){
   const I=TR[tr.ins],seq=trSeq();if(tr.i>=seq.length)tr.i=0;const n=seq[tr.i];
   try{localStorage.setItem('wb-train',JSON.stringify({ins:tr.ins,oct:tr.oct,dir:tr.dir,bpm:tr.bpm,hold:tr.hold,rest:tr.rest,auto:tr.auto}))}catch(_){}
@@ -1952,6 +1970,16 @@ const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳�
      [[1,1],[1,1],[1,1],[1,1]],[[0,1],[0,1],[3,2]],[[0,1],[1,1],[2,1],[3,1]],[[4,4]],
      [[5,1],[5,1],[5,1],[5,1]],[[4,1],[4,1],[4,2]],[[3,1],[3,1],[3,1],[3,1]],[[5,4]],
      [[1,1],[1,1],[1,1],[1,1]],[[0,1],[0,1],[3,2]],[[4,1],[3,1],[4,1],[5,1]],[[3,4]]]}];
+/* 技巧練習（基礎練習艙）：用各樂器長音音階的位置，0 = Do */
+const q=a=>a.map(d=>[d,1]),bar4=a=>{const o=[];for(let i=0;i<a.length;i+=4)o.push(a.slice(i,i+4));return o};
+const TECH=[
+  {id:'t_scale',n:'音階上下行',sub:'一個八度，每個音一拍',lv:1,bpm:72,m:bar4([...q([0,1,2,3,4,5,6,7]),...q([7,6,5,4,3,2,1]),[0,1]])},
+  {id:'t_tongue',n:'吐音練習',sub:'每個音吐四下，舌頭點清楚',lv:1,bpm:80,m:[0,1,2,3,4,3,2,1,0].map(d=>q([d,d,d,d]))},
+  {id:'t_third',n:'三度音程',sub:'Do Mi、Re Fa……一上一下',lv:2,bpm:72,m:bar4([...q([0,2,1,3,2,4,3,5,4,6,5,7]),...q([7,5,6,4,5,3,4,2,3,1,2,0])]).concat([[[0,4]]])},
+  {id:'t_arp',n:'琶音（分解和弦）',sub:'Do Mi Sol 高Do，練大跳',lv:2,bpm:69,m:[q([0,2,4,7]),q([4,2,0,2]),q([4,7,4,2]),[[0,4]]]},
+  {id:'t_slur',n:'大跳音程（銅管唇連音）',sub:'Do Sol 高Do，不換指法也能吹',lv:3,bpm:63,m:[[[0,2],[4,2]],[[7,2],[4,2]],[[0,2],[4,2]],[[7,4]],[[4,2],[0,2]],[[0,4]]]},
+  {id:'t_scale8',n:'音階挑戰（快）',sub:'兩個八度上下行',lv:3,bpm:84,m:bar4([...q([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]),...q([13,12,11,10,9,8,7,6,5,4,3,2,1]),[0,4]])}];
+TECH.forEach(T=>{T.book='tech';T.page=0;T.no=0;T.tech=true});
 const SOLD=['Sol','La','Si','Do','Re','Mi','Fa','Sol'];
 /* 外星怪獸：Do 紅、Re 橙、Mi 黃、Fa 綠、Sol 青、La 藍、Si 紫（來自音樂冒險王國外星版） */
 const ALN=[5,6,7,1,2,3,4,5],ACOL=['','#ef4444','#fb923c','#facc15','#4ade80','#22d3ee','#6366f1','#d946ef'],MCOL=ALN.map(i=>ACOL[i]);
@@ -1962,7 +1990,7 @@ const nSol=n=>n.n?FIXSOL[LIDX[n.n.l]]+(n.n.a<0?'♭':n.n.a>0?'♯':''):SOLD[n.d]
 const nCol=n=>ACOL[nIdx(n)];
 const LINES=['第一行','第二行','第三行','第四行','第五行','第六行'];
 /* every playable entry: whole song + each 4-bar line */
-function sgEntries(){const out=[];SONGS.forEach(S=>{out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'song'});for(let i=0;i*4<S.m.length;i++)out.push({key:S.id+'_'+(i+1),S,from:i*4+1,to:Math.min(S.m.length,i*4+4),n:S.n+'・'+LINES[i],kind:'seg'})});return out}
+function sgEntries(){const out=[];TECH.forEach(S=>out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'tech'}));SONGS.forEach(S=>{out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'song'});for(let i=0;i*4<S.m.length;i++)out.push({key:S.id+'_'+(i+1),S,from:i*4+1,to:Math.min(S.m.length,i*4+4),n:S.n+'・'+LINES[i],kind:'seg'})});return out}
 let sg={sing:false,ssol:true,sfing:true,speed:.8,demo:true,metro:true,fhint:'both',filter:'all',book:0,ent:null,run:false,raf:0};
 try{const v=JSON.parse(localStorage.getItem('wb-song2')||'{}');['sing','ssol','sfing','speed','demo','metro','fhint','filter'].forEach(k=>{if(k in v)sg[k]=v[k]})}catch(_){}
 const sgSave=()=>{try{localStorage.setItem('wb-song2',JSON.stringify({sing:sg.sing,ssol:sg.ssol,sfing:sg.sfing,speed:sg.speed,demo:sg.demo,metro:sg.metro,fhint:sg.fhint,filter:sg.filter}))}catch(_){}};
@@ -1985,10 +2013,10 @@ function renderSong(){if(sg.run)return;sgShow('sgMenu');
   if(!bk){$('#sgTabs').innerHTML='';
     const st=sgCk?(sg.sing?'sing':'battle'):'idle';
     $('#sgCards').innerHTML=`<div class="ck ck-${st}">${['idle','battle','sing'].map(k=>`<img class="ckbg ${k===st?'on':''}" src="img/ck_${k}.webp" alt="" draggable="false">`).join('')}
-      <button class="ckp ckl ${sgCk&&!sg.sing?'on':''}" data-smode="0"><b>👾 戰鬥模式</b><span>吹奏打怪獸</span></button>
-      <button class="ckp ckr ${sgCk&&sg.sing?'on':''}" data-smode="1"><b>🎤 看譜模式</b><span>看五線譜唱唱名</span></button>
+      <button class="ckp ckl ${sgCk&&!sg.sing?'on':''}" data-smode="0"><b>戰鬥模式</b><span>吹奏打怪獸</span></button>
+      <button class="ckp ckr ${sgCk&&sg.sing?'on':''}" data-smode="1"><b>看譜模式</b><span>看五線譜唱唱名</span></button>
       ${sgCk?BOOKS.map((o,i)=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="ckbk ckbk${i}" data-sbook="${o.b}" style="--c:${o.c}"><span class="ckimg"><img src="img/book_b${i+1}.webp?v=6" alt="${esc(o.n)}" draggable="false"></span><b>${o.n}</b>${o.sub?`<i>${o.sub}</i>`:''}<span>${n?n+' 首':'還沒有曲目'}</span></button>`}).join(''):`<div class="ckhint">選擇模式</div>`}</div>
-      <p class="who" style="text-align:center;margin:8px 0 0">${sgCk?(sg.sing?'🎤 看譜模式：跟著五線譜用唱名唱出來（高低八度都算對）':'👾 戰鬥模式：吹出正確的音，擊退外星怪獸'):'先在上面選樂器，再點控制台的面板選模式'}</p>`;return}
+      <p class="who" style="text-align:center;margin:8px 0 0">${sgCk?(sg.sing?'看譜模式：跟著五線譜用唱名唱出來（高低八度都算對）':'戰鬥模式：吹出正確的音，擊退外星怪獸'):'先在上面選樂器，再點控制台的面板選模式'}</p>`;return}
   $('#sgTabs').innerHTML=[['all','全部'],['song','🎵 整首'],['seg','✂️ 分段挑戰']].map(([k,t])=>`<button class="btn sm ${sg.filter===k?'pri':''}" data-sflt="${k}">${t}</button>`).join('');
   const list=SONGS.filter(x=>x.book===bk.b).sort((a,c)=>a.page-c.page||a.no-c.no);
   if(!list.length){$('#sgCards').innerHTML=`<p class="who">${bk.n}還沒有曲目。把課本那一頁拍照傳給 Claude，就能加進來。</p>`;return}
@@ -2148,7 +2176,7 @@ function sgFullOff(){const g=$('#sgGame');g.classList.remove('sgfull');if(docume
 function sgFullBtn(){const on=!!document.fullscreenElement||$('#sgGame').classList.contains('sgfull');$('#sgFull').textContent=on?'⛶ 離開全螢幕':'⛶ 全螢幕'}
 $('#sgFull').addEventListener('click',()=>{(document.fullscreenElement||$('#sgGame').classList.contains('sgfull'))?sgFullOff():sgFullOn()});
 document.addEventListener('fullscreenchange',()=>sgFullBtn());
-$('#spGo').addEventListener('click',()=>{sgStart();sgFullOn()});$('#spBack').addEventListener('click',renderSong);
+$('#spGo').addEventListener('click',()=>{sgStart();sgFullOn()});$('#spBack').addEventListener('click',()=>{if(sg.fromTech){sg.fromTech=false;location.hash='#train';setTimeout(()=>trSetTab('tech'),30);return}renderSong()});
 /* 暫停：把整個聲音時鐘停住（節拍器、示範旋律、怪獸都一起停），繼續前倒數 3 秒 */
 function sgPause(){if(!sg.run||!GS||GS.paused||GS.done)return;GS.paused=true;try{AC&&AC.suspend()}catch(_){}$('#sgCd').textContent='';$('#sgResume').disabled=false;$('#sgPaused').classList.remove('hide');$('#sgPause').textContent='▶ 繼續'}
 function sgResume(){if(!GS||!GS.paused||GS.cd)return;GS.cd=true;$('#sgResume').disabled=true;let n=3;$('#sgCd').textContent=n;
@@ -2162,7 +2190,7 @@ $('#sgPQuit').addEventListener('click',()=>$('#sgQuit').click());
 document.addEventListener('keydown',e=>{if(location.hash!=='#song'||!sg.run)return;if(e.key===' '||e.key==='p'||e.key==='P'){e.preventDefault();GS&&GS.paused?sgResume():sgPause()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sgPause()});
 $('#sgQuit').addEventListener('click',()=>{sgKillAudio();$('#sgPaused').classList.add('hide');$('#sgPause').textContent='⏸ 暫停';sgFullOff();sg.run=false;cancelAnimationFrame(sg.raf);if(GS)GS.done=true;sgPre(sg.ent)});
-$('#sgResult').addEventListener('click',e=>{if(e.target.id==='sgAgain'){sgFullOff();sgPre(sg.ent)}if(e.target.id==='sgBack2'){sgFullOff();renderSong()}});
+$('#sgResult').addEventListener('click',e=>{if(e.target.id==='sgAgain'){sgFullOff();sgPre(sg.ent)}if(e.target.id==='sgBack2'){sgFullOff();if(sg.fromTech){sg.fromTech=false;location.hash='#train';setTimeout(()=>trSetTab('tech'),30);return}renderSong()}});
 addEventListener('hashchange',()=>{if(location.hash!=='#song'&&sg.run){sg.run=false;cancelAnimationFrame(sg.raf);if(GS)GS.done=true}});
 
 /* ---- 回條／繳費登記（指揮、指導老師） ---- */
@@ -2567,6 +2595,7 @@ function render(v){
   if(v==='rehearsal')renderStage();if(v==='archive')renderArchive();if(v==='crew')renderCrew();if(v==='board')renderBoard();if(v==='honor')renderHonor();if(v==='journal')renderJournal();if(v==='holo')renderHolo();if(v==='train'&&!$('#trIns').innerHTML)renderTrain();if(v==='song')renderSong();if(v==='lsum')renderLsum();if(v==='sign')renderSign();if(v==='items'){if(!$('#itFormBands').innerHTML)itFormBands();renderItems()}
   if(v==='bridge')camTo(true);
 }
+document.querySelectorAll('[data-totc]').forEach(a=>a.addEventListener('click',()=>{if(G.sc!=='tcenter')enter('tcenter')}));
 addEventListener('hashchange',route);
 route();
 
