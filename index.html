@@ -1058,7 +1058,7 @@ $('#tForm').addEventListener('submit',e=>{
   if(role==='dir'&&!fd.getAll('b').length){toast('請勾選這位指導老師負責哪一團');return}
   const t={name:String(fd.get('name')).trim(),role,section:role==='sec'?fd.get('section'):null,bands:fd.getAll('b')};
   const id=rid(10),pw=String(fd.get('pw'));
-  db.doc('teachers/'+id).set(t).then(()=>setPin(id,pw)).then(()=>{toast(FB?'已新增 '+t.name+'，請這位老師用 Gmail 登入':'已新增 '+t.name+'，請把密碼告訴這位老師');f.reset();syncRole()},()=>toast('新增失敗'));
+  db.doc('teachers/'+id).set(t).then(()=>pw.trim()?setPin(id,pw):null).then(()=>{toast(FB?(pw.trim()?'已新增 '+t.name+'，請這位老師用 Gmail 登入':'已新增 '+t.name+'，之後在老師卡片按「設定 Gmail」補上信箱'):'已新增 '+t.name+'，請把密碼告訴這位老師');f.reset();syncRole()},()=>toast('新增失敗'));
 });
 $('#tList').addEventListener('click',e=>{const lk=e.target.closest('[data-look]');if(lk){openLook(lk.dataset.look);return}const te=e.target.closest('[data-tedit]');if(te){openTEdit(te.dataset.tedit);return}const pw=e.target.closest('[data-pw]');if(pw){const f=$(`[data-pwf="${CSS.escape(pw.dataset.pw)}"]`);f.classList.toggle('hide');f.querySelector('input').focus();return}
   const b=e.target.closest('[data-tid]');if(!b||!db)return;
@@ -2599,7 +2599,7 @@ async function fbInit(){
   const B='https://www.gstatic.com/firebasejs/10.12.2/',load=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
   try{await load(B+'firebase-app-compat.js');await load(B+'firebase-auth-compat.js');await load(B+'firebase-firestore-compat.js')}catch(_){$('#who').textContent='無法連線到資料庫，請檢查網路';route();return}
   firebase.initializeApp(FBCFG);db=firebase.firestore();
-  const pf=$('#tForm [name=pw]');if(pf){pf.type='email';pf.removeAttribute('minlength');pf.placeholder='老師的 Gmail';pf.autocomplete='off'}
+  const pf=$('#tForm [name=pw]');if(pf){pf.type='email';pf.removeAttribute('minlength');pf.removeAttribute('required');pf.placeholder='老師的 Gmail（可以之後再補）';pf.autocomplete='off'}
   const AU=firebase.auth();AU.languageCode='zh-TW';
   if(AU.isSignInWithEmailLink(location.href)){let em=null;try{em=localStorage.getItem('wb-elink')}catch(_){}
     if(!em)em=(prompt('請再輸入一次剛剛填的 Gmail，完成登入')||'').trim().toLowerCase();
