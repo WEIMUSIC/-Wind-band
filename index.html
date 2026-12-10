@@ -399,6 +399,8 @@ td select,td input{min-height:38px;padding:4px 8px}
 .ckimg{position:relative;display:block;width:100%}.cknum{position:absolute;left:64%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);font:900 7.2cqw/1 'Georgia','Times New Roman',serif;font-style:normal;color:#fff6d0;-webkit-text-stroke:.25cqw #8a5a00;paint-order:stroke;text-shadow:0 0 1cqw #ffd54a,0 0 2.4cqw #ffb300;pointer-events:none}
 .cknum{position:absolute;left:64%;top:45%;width:17%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
 #v-train.trm-long,#v-train.trm-tech{border-radius:18px;padding:14px 18px 24px;background:linear-gradient(rgba(5,12,20,.84),rgba(5,12,20,.93)),var(--trbg) center/cover}#v-train.trm-long{--trbg:url(img/tr_long.webp?v=2)}#v-train.trm-tech{--trbg:url(img/tr_tech.webp?v=2)}
+#prBadge{position:fixed;right:14px;bottom:14px;z-index:60;background:rgba(10,24,34,.92);border:2px solid #6dffa8;color:#e4edf2;border-radius:999px;padding:8px 16px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:default;max-width:calc(100vw - 28px)}#prBadge[data-login]{border-color:#ffd166;cursor:pointer}
+.prov{position:fixed;inset:0;z-index:9999;background:rgba(3,8,14,.78);display:grid;place-items:center;padding:16px}.prbox{background:#0f2230;border:3px solid #6dffa8;border-radius:22px;padding:22px 26px;max-width:460px;text-align:center;color:#e4edf2;animation:ckin .5s ease-out both}.prbox h2{margin:6px 0}
 .trlay{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:16px}@media(max-width:860px){.trlay{grid-template-columns:1fr}}
 .trpl{left:29.4%;top:66.2%;height:17.8%;width:19.4%}.trpr{left:51.4%;top:66.2%;height:17.8%;width:19.6%}.trck .ckp b{font-size:max(13px,3.8cqw);white-space:nowrap}.trck .ckp span{font-size:max(9px,1.9cqw);white-space:nowrap}.trpl.on{box-shadow:0 0 0 .35cqw #6dffa8,0 0 3cqw #3bff8a}.trpr.on{box-shadow:0 0 0 .35cqw #ffb86b,0 0 3cqw #ff8a2b}
 .ckbk0{left:20%}.ckbk0 img{filter:drop-shadow(0 0 1.4cqw #5dff9e) drop-shadow(0 0 3cqw rgba(80,255,150,.55))}.ckbk1{left:55%;animation-delay:-1.6s,.1s}
@@ -504,6 +506,7 @@ td select,td input{min-height:38px;padding:4px 8px}
   <label class="who" style="display:inline-flex;align-items:center;gap:6px;margin-bottom:10px"><input type="checkbox" id="itOnly" style="min-height:0;width:20px;height:20px"> 只顯示還沒交的</label>
   <div id="itList"></div>
 </section>
+<div id="prBadge" class="hide" role="status"></div>
 <section class="view hide" id="v-holo">
   <a class="btn back" href="#bridge">← 回到戰艦</a>
   <h2 style="font-size:clamp(28px,3.8vw,40px)">戰艦全息圖</h2>
@@ -1585,7 +1588,7 @@ $('#picks').addEventListener('click',e=>{if(e.target.closest('[data-setpw]')){co
 $('#picks').addEventListener('click',e=>{if(!e.target.closest('[data-par]'))return;$('#pwBox').classList.add('hide');const bx=$('#parBox');bx.classList.remove('hide');$('#parIn').value=parentInfo?parentInfo.code:'';$('#parMsg').textContent='';setTimeout(()=>$('#parIn').focus(),30);bx.scrollIntoView({block:'nearest'})});
 $('#parForm').addEventListener('submit',async e=>{e.preventDefault();const code=$('#parIn').value.trim().toUpperCase();if(code.length<8){$('#parMsg').textContent='查詢碼是 8 碼';return}
   $('#parMsg').textContent='確認中…';const r=await findByCode(code);if(!r){$('#parMsg').textContent='找不到這組查詢碼，請向老師確認';return}
-  parentInfo=r;parentShown=null;try{localStorage.setItem('wb-parent',JSON.stringify(r))}catch(_){}jBand=r.band;archBand=r.band;$('#parBox').classList.add('hide');choose('parent')});
+  parentInfo=r;parentShown=null;try{localStorage.setItem('wb-parent',JSON.stringify(r))}catch(_){}jBand=r.band;archBand=r.band;$('#parBox').classList.add('hide');choose('parent');pracSub()});
 $('#parCancel').addEventListener('click',()=>$('#parBox').classList.add('hide'));
 $('#picks').addEventListener('click',async e=>{const b=e.target.closest('[data-h]');if(!b)return;$('#parBox').classList.add('hide');const id=b.dataset.h;
   if(VISITORS.some(v=>v.id===id)){choose(id);return}
@@ -1771,12 +1774,74 @@ function fuelOf(b){
     const ad={};aq.docs.forEach(d=>ad[d.id]=d.data());const st=tq.docs.map(d=>({id:d.id,...d.data()}));
     voyCache[b]={n:sq.docs.reduce((n,d)=>n+stampStats({id:d.id,...d.data()},ad,st).earned,0)}}catch(_){voyCache[b]={n:0}}renderHolo()})()}
   return null}
+/* ---- 美食星系：學生登入練習，每天練滿 20 分鐘＝採集 1 份原料（每人每週最多 3 次），以團為單位 ---- */
+const GALAXIES={
+  milktea:{n:'珍奶星系',e:'🧋',food:'珍珠奶茶星球',reward:'全團每人一杯珍珠奶茶',c:'#d9a066',ing:[['🍬','糖'],['🍵','茶'],['🥛','牛奶'],['⚫','珍珠']]},
+  douhua:{n:'豆花星系',e:'🍮',food:'豆花星球',reward:'全團每人一碗豆花',c:'#f3d9a4',ing:[['🫘','黃豆'],['🍯','糖水'],['🥜','花生'],['🔴','紅豆']]},
+  redbean:{n:'紅豆餅星系',e:'🥮',food:'紅豆餅星球',reward:'全團每人一個紅豆餅',c:'#c98a52',ing:[['🌾','麵粉'],['🥚','雞蛋'],['🥛','牛奶'],['🔴','紅豆']]},
+  pizza:{n:'披薩星系',e:'🍕',food:'披薩星球',reward:'全團披薩派對',c:'#ff8a5c',ing:[['🍞','麵團'],['🍅','番茄醬'],['🧀','起司'],['🫑','配料']]}};
+const PR_KIND=['長音練習','技巧練習','樂曲・戰鬥模式','樂曲・看譜模式'],PR_GOAL=1200,PR_WEEK=3;
+let galaxy={},practice=[],pracUnsub=null,galBand=null,galEdit=false;
+const wkOf=d=>{const t=new Date(d+'T12:00');const k=(t.getDay()+6)%7;t.setDate(t.getDate()-k);return t.toISOString().slice(0,10)};
+function galOf(b){const g=galaxy[b];if(g&&GALAXIES[g.gal])return g;const n=students.filter(s=>s.band===b).length||20;return{gal:'milktea',start:today(),need:[0,1,2,3].map(()=>Math.ceil(n*1.5)),hist:[],_default:true}}
+function galGot(b){const g=galOf(b),got=[0,0,0,0],per={},wk={};
+  practice.filter(p=>p.band===b&&p.done&&p.date>=g.start).sort((a,c)=>a.date.localeCompare(c.date)).forEach(p=>{const k=p.sid+'|'+wkOf(p.date);wk[k]=(wk[k]||0)+1;if(wk[k]>PR_WEEK)return;got[p.ing||0]++;per[p.sid]=(per[p.sid]||0)+1});
+  return{got,per}}
+function pracSub(){if(pracUnsub){try{pracUnsub()}catch(_){}pracUnsub=null}if(!db)return;
+  const q=canEdit?db.collection('practice'):(heroId==='parent'&&parentInfo)?db.collection('practice').where('band','==',parentInfo.band):null;if(!q)return;
+  try{pracUnsub=q.onSnapshot(sn=>{practice=sn.docs.map(d=>({id:d.id,...d.data()}));prLoadMine();render()},()=>{})}catch(_){}}
+/* 練習計時 */
+let PR={sid:null,date:null,sec:0,mix:[0,0,0,0],done:false,ing:0,dirty:0,shown:false};
+function prMe(){return heroId==='parent'&&parentInfo?parentInfo:null}
+function prLoadMine(){const me=prMe();if(!me)return;const d=today();if(PR.sid===me.sid&&PR.date===d)return;const doc=practice.find(p=>p.id===me.sid+'_'+d);
+  PR={sid:me.sid,date:d,sec:doc?doc.sec||0:0,mix:doc&&doc.mix?doc.mix.slice():[0,0,0,0],done:!!(doc&&doc.done),ing:doc?doc.ing||0:0,dirty:0,shown:!!(doc&&doc.done)}}
+const prWeekNow=()=>{const me=prMe();if(!me)return 0;return prWeekCount()+(PR.done&&!practice.some(p=>p.id===me.sid+'_'+PR.date&&p.done)?1:0)};
+const prWeekCount=()=>{const me=prMe();if(!me)return 0;const w=wkOf(today());return practice.filter(p=>p.sid===me.sid&&p.done&&wkOf(p.date)===w).length};
+function prSave(){const me=prMe();if(!me||!db)return;PR.dirty=0;db.doc('practice/'+me.sid+'_'+PR.date).set({sid:me.sid,band:me.band,name:me.name||'',date:PR.date,sec:PR.sec,mix:PR.mix,done:PR.done,ing:PR.ing,ts:Date.now()}).catch(()=>{})}
+function prKind(){if(document.hidden)return -1;if(sg.run&&GS&&!GS.paused&&!GS.done)return sg.ent&&sg.ent.kind==='tech'?1:(sg.sing?3:2);if(location.hash==='#train'&&tr.run)return 0;return -1}
+setInterval(()=>{const v=location.hash,show=v==='#train'||v==='#song';const bd=$('#prBadge');
+  if(!show){bd.classList.add('hide');return}bd.classList.remove('hide');const me=prMe();
+  if(!me){bd.innerHTML='⏱ 用<b>家長登艦（查詢碼）</b>登入，練習才會累積時間、幫全團採集原料';bd.dataset.login=1;return}delete bd.dataset.login;
+  prLoadMine();const k=prKind();if(k>=0){PR.sec++;PR.mix[k]++;PR.dirty++;
+    if(!PR.done&&PR.sec>=PR_GOAL){PR.done=true;PR.ing=PR.mix.indexOf(Math.max(...PR.mix));prSave();prCongrats()}else if(PR.dirty>=30)prSave()}
+  const m=Math.floor(Math.min(PR.sec,PR_GOAL)/60),s=Math.min(PR.sec,PR_GOAL)%60,wk=prWeekNow();
+  bd.innerHTML=`${k>=0?'🟢':'⏸'} ${esc(me.name||'')} 今天 <b class="num">${PR.done?'20:00 ✓':m+':'+String(s).padStart(2,'0')}</b> / 20:00・本週 <b class="num">${Math.min(wk,PR_WEEK)}/${PR_WEEK}</b> 次`},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&PR.dirty)prSave()});
+function prCongrats(){const me=prMe(),b=me?me.band:'',g=GALAXIES[galOf(b).gal],ig=g.ing[PR.ing],wk=Math.min(prWeekNow(),PR_WEEK);
+  const ov=document.createElement('div');ov.className='prov';ov.innerHTML=`<div class="prbox"><div style="font-size:64px">${ig[0]}</div><h2>今天練滿 20 分鐘了！</h2>
+    <p>你幫 <b>${esc(b)} 團</b>在${g.n}採集到 <b>${ig[0]} ${ig[1]} ×1</b>（因為今天最常練：${PR_KIND[PR.ing]}）</p><p class="who">本週已完成 ${wk}/${PR_WEEK} 次。休息一下，讓嘴唇和身體放鬆吧！</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn pri" data-prend>結束練習</button><button class="btn" data-prmore>再練一下</button></div></div>`;
+  (document.fullscreenElement||document.body).appendChild(ov);
+  ov.addEventListener('click',e=>{if(e.target.closest('[data-prmore]')){ov.remove();return}if(e.target.closest('[data-prend]')){ov.remove();try{if(sg.run)$('#sgQuit').click();if(tr.run)$('#trGo').click();sgFullOff()}catch(_){}location.hash='#holo';holoTab='food';render()}})}
+$('#prBadge').addEventListener('click',()=>{if($('#prBadge').dataset.login)openPick()});
+/* 星系畫面 */
+function galaxyHTML(bands){if(!bands.includes(galBand))galBand=bands[0]||'C';const b=galBand,g=galOf(b),G=GALAXIES[g.gal],{got,per}=galGot(b),done=got.every((x,i)=>x>=g.need[i]),lead=can('lsum')||ident().role==='cond';
+  const W=640,H=420,cx=320,cy=210,R=150,ang=[-135,-45,45,135];
+  const pl=G.ing.map((ig,i)=>{const a=ang[i]*Math.PI/180,x=cx+R*1.35*Math.cos(a),y=cy+R*.95*Math.sin(a),p=Math.min(1,got[i]/(g.need[i]||1)),C=2*Math.PI*42;
+    return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${p>=1?G.c:'#2a4b5b'}" stroke-width="3" stroke-dasharray="${p>=1?'0':'4 8'}"/><g transform="translate(${x} ${y})"><circle r="48" fill="#0d1b26"/><circle r="42" fill="none" stroke="#1c3442" stroke-width="8"/><circle r="42" fill="none" stroke="${G.c}" stroke-width="8" stroke-dasharray="${C*p} ${C}" transform="rotate(-90)" stroke-linecap="round"/><text y="12" text-anchor="middle" font-size="36">${ig[0]}</text><text y="72" text-anchor="middle" font-size="16" font-weight="800" fill="#e4edf2">${ig[1]}</text><text y="92" text-anchor="middle" font-size="14" fill="#8fa9b7">${Math.min(got[i],g.need[i])}/${g.need[i]}</text></g>`}).join('');
+  const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(G.n)}">${pl}<g transform="translate(${cx} ${cy})"><circle r="${done?78:70}" fill="${G.c}" opacity="${done?.35:.12}"/><circle r="62" fill="#0d1b26" stroke="${G.c}" stroke-width="${done?6:3}"/><text y="20" text-anchor="middle" font-size="58" opacity="${done?1:.55}">${G.e}</text><text y="92" text-anchor="middle" font-size="17" font-weight="900" fill="${G.c}">${esc(G.food)}</text></g></svg>`;
+  const top=Object.entries(per).sort((a,c)=>c[1]-a[1]).slice(0,5).map(([sid,n])=>{const s=students.find(x=>x.id===sid);const nm=s?s.name:(practice.find(p=>p.sid===sid)||{}).name||'';return nm?`<span class="chip">${esc(nm)} ${n}</span>`:''}).join(' ');
+  return `${bands.length>1?`<div class="tabs" style="margin-bottom:10px">${bands.map(x=>`<button class="tab ${x===b?'on':''}" data-gb="${x}">${x} 團</button>`).join('')}</div>`:''}
+  <div class="card" style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div style="flex:1 1 260px"><b style="font-size:26px">${G.e} ${esc(b)} 團・${esc(G.n)}</b><div class="who">集滿四種原料，抵達${esc(G.food)}：<b style="color:${G.c}">${esc(G.reward)}</b></div></div>
+    ${done?`<span class="chip" style="background:#17402c;color:#bff5d8;font-size:18px">🎉 已抵達！</span>`:''}${lead?`<button class="btn sm" data-gedit>⚙ 設定星系</button>`:''}${lead&&done?`<button class="btn sm pri" data-gnext>獎勵已兌換，前往下一個星系</button>`:''}</div>
+  <div class="vmap" style="padding:6px">${svg}</div>
+  <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">怎麼採集原料？</h3><p class="who" style="margin:0 0 6px">用「家長登艦（查詢碼）」登入後，到訓練中心練習。<b>每天練滿 20 分鐘＝採集 1 份</b>，每人每週最多算 ${PR_WEEK} 次。採到哪一種，看當天最常練哪一項：</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">${G.ing.map((ig,i)=>`<span class="chip">${ig[0]} ${ig[1]} ← ${PR_KIND[i]}</span>`).join('')}</div>
+    ${top?`<p style="margin:10px 0 0">🏅 採集最多的同學：${top}</p>`:''}${g._default&&lead?'<p class="who" style="margin:8px 0 0">（還沒設定，先用預設的珍奶星系；按「設定星系」可以更改）</p>':''}</div>
+  ${galEdit&&lead?`<form class="card" id="galForm" style="margin-top:12px;display:grid;gap:10px"><h3 style="margin:0">⚙ ${esc(b)} 團星系設定</h3>
+    <label>星系 <select name="gal">${Object.entries(GALAXIES).map(([k,v])=>`<option value="${k}" ${k===g.gal?'selected':''}>${v.e} ${v.n}（${v.ing.map(x=>x[1]).join('、')}）</option>`).join('')}</select></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${[0,1,2,3].map(i=>`<label style="flex:1 1 120px">${G.ing[i][0]} 第${i+1}種原料需要 <input name="n${i}" type="number" min="1" value="${g.need[i]}" style="width:100%"></label>`).join('')}</div>
+    <label>從哪一天開始算 <input name="start" type="date" value="${esc(g.start)}"></label>
+    <p class="who" style="margin:0">建議每種原料需要的份數 ≈ 團員人數 × 1.5（全團大家都練，約兩週可以集滿）。</p>
+    <div style="display:flex;gap:8px"><button class="btn pri">儲存</button><button type="button" class="btn" data-gcancel>取消</button></div></form>`:''}`}
+
 function renderHolo(){
   const staff=can('staff'),bands=STAMP_BANDS.filter(b=>ident().role!=='parent'||ident().p.band===b);
   if(!holoBand||!bands.includes(holoBand))holoBand=bands[0]||'C';
   if(!staff&&holoTab==='today')holoTab='map';
-  $('#holoTabs').innerHTML=`<button class="tab ${holoTab==='map'?'on':''}" data-ht="map" style="min-width:140px;font:700 16px 'Noto Sans TC'">艦隊航行地圖</button>`+(staff?`<button class="tab ${holoTab==='today'?'on':''}" data-ht="today" style="min-width:120px;font:700 16px 'Noto Sans TC'">今日艦況</button>`:'');
-  $('#holoBody').innerHTML=holoTab==='map'?voyageHTML(holoBand,bands):todayHTML();
+  $('#holoTabs').innerHTML=`<button class="tab ${holoTab==='map'?'on':''}" data-ht="map" style="min-width:140px;font:700 16px 'Noto Sans TC'">艦隊航行地圖</button>`+`<button class="tab ${holoTab==='food'?'on':''}" data-ht="food" style="min-width:120px;font:700 16px 'Noto Sans TC'">美食星系</button>`+(staff?`<button class="tab ${holoTab==='today'?'on':''}" data-ht="today" style="min-width:120px;font:700 16px 'Noto Sans TC'">今日艦況</button>`:'');
+  const gb=ident().role==='parent'?[ident().p.band]:(allowBands().length?allowBands():['A','B','C']);
+  $('#holoBody').innerHTML=holoTab==='food'?galaxyHTML(gb):holoTab==='map'?voyageHTML(holoBand,bands):todayHTML();
 }
 function voyageHTML(b,bands){
   const fuel=fuelOf(b),ps=planetsOf(b),max=ps.length?ps[ps.length-1].at:100;
@@ -1815,10 +1880,16 @@ function todayHTML(){
 $('#holoTabs').addEventListener('click',e=>{const t=e.target.closest('[data-ht]');if(t){holoTab=t.dataset.ht;planetEdit=false;renderHolo()}});
 $('#holoBody').addEventListener('click',e=>{
   const hb=e.target.closest('[data-hb]');if(hb){holoBand=hb.dataset.hb;renderHolo();return}
+  const gb=e.target.closest('[data-gb]');if(gb){galBand=gb.dataset.gb;galEdit=false;renderHolo();return}
+  if(e.target.closest('[data-gedit]')){galEdit=!galEdit;renderHolo();return}if(e.target.closest('[data-gcancel]')){galEdit=false;renderHolo();return}
+  const gn=e.target.closest('[data-gnext]');if(gn&&db){if(!gn.dataset.ok){gn.dataset.ok=1;gn.textContent='確定？原料會重新開始採集';return}const g=galOf(galBand),keys=Object.keys(GALAXIES),nx=keys[(keys.indexOf(g.gal)+1)%keys.length];
+    db.doc('galaxy/'+galBand).set({gal:nx,start:today(),need:g.need,hist:[...(g.hist||[]),{gal:g.gal,start:g.start,end:today()}]}).then(()=>{toast('出發前往'+GALAXIES[nx].n+'！')},()=>toast('沒有存到'));return}
   const pe=e.target.closest('[data-pe]');if(pe){planetEdit=!planetEdit;renderHolo();return}
   const go=e.target.closest('[data-go]');if(go){band=go.dataset.go;location.hash='#bridge';setTimeout(()=>enter('rehearsal'),50)}
 });
-$('#holoBody').addEventListener('submit',e=>{if(e.target.id!=='peForm')return;e.preventDefault();if(!db)return;const f=new FormData(e.target),ps=planetsOf(holoBand);
+$('#holoBody').addEventListener('submit',e=>{if(e.target.id==='galForm'){e.preventDefault();if(!db)return;const f=e.target,g=galOf(galBand);
+    db.doc('galaxy/'+galBand).set({gal:f.gal.value,start:f.start.value||today(),need:[0,1,2,3].map(i=>Math.max(1,+f['n'+i].value||1)),hist:g.hist||[]}).then(()=>{galEdit=false;toast('已儲存')},()=>toast('沒有存到（需要指導老師權限）'));return}
+  if(e.target.id!=='peForm')return;e.preventDefault();if(!db)return;const f=new FormData(e.target),ps=planetsOf(holoBand);
   const out=ps.map((p,i)=>({name:String(f.get('n'+i)||p.name).trim()||p.name,at:Math.max(1,+f.get('a'+i)||p.at),reward:String(f.get('r'+i)||'').trim()}));
   db.doc('config/voyage_'+holoBand).set({planets:out}).then(()=>{planetEdit=false;toast('星球已更新');renderHolo()},()=>toast('儲存失敗'))});
 
@@ -2621,6 +2692,8 @@ function startData(){
     on(db.collection('journals'),q=>{journals=q.docs.map(d=>({id:d.id,...d.data()}));render()});
     on(db.collection('honors'),q=>{honors=q.docs.map(d=>({id:d.id,...d.data()}));render()});
     on(db.collection('posts'),q=>{posts=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+    on(db.collection('galaxy'),q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());galaxy=o;render()});
+    pracSub();
   }
   setTimeout(askPick,2500);
   if(!db||!canEdit){route();return}
