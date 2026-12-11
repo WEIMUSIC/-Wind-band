@@ -2051,18 +2051,29 @@ const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳�
      [[5,1],[5,1],[5,1],[5,1]],[[4,1],[4,1],[4,2]],[[3,1],[3,1],[3,1],[3,1]],[[5,4]],
      [[1,1],[1,1],[1,1],[1,1]],[[0,1],[0,1],[3,2]],[[4,1],[3,1],[4,1],[5,1]],[[3,4]]]},
   /* 第 17 頁（依低音號譜，音階位置 0＝Do＝降B；[位置, 拍數, 臨時記號]，位置 null＝休止符）*/
-  {id:'bbscale',book:1,page:17,no:3,n:'降 B 大調音階與和弦',sub:'音階・分解和弦',bpm:80,ts:[4,4],
+  {id:'bbscale',ti:[[6,0,7,0]],book:1,page:17,no:3,n:'降 B 大調音階與和弦',sub:'音階・分解和弦',bpm:80,ts:[4,4],
    m:[[[0,1],[1,1],[2,1],[3,1]],[[4,1],[5,1],[6,1],[7,1]],[[6,1],[5,1],[4,1],[3,1]],[[2,1],[1,1],[0,2]],[[0,2],[2,2]],[[4,2],[4,2]],[[0,4]],[[0,4]]]},
-  {id:'polly',kf:-1,lines:[[1,5],[6,11],[12,16]],book:1,page:17,no:4,n:'Polly Wolly Doodle',sub:'美國民謠・降E大調',bpm:100,ts:[4,4],pick:1,
+  {id:'polly',kf:-1,sl:[[0,0,0,1],[1,4,1,5],[4,1,4,2],[5,4,5,5],[8,1,8,2],[9,1,9,2],[10,1,10,2],[12,1,12,2],[13,4,13,5]],dyn:[[0,0,'mf'],[8,1,'f'],[9,1,'p'],[10,1,'f'],[12,1,'mf']],lines:[[1,5],[6,11],[12,16]],book:1,page:17,no:4,n:'Polly Wolly Doodle',sub:'美國民謠・降E大調',bpm:100,ts:[4,4],pick:1,
    m:[[[3,.5],[4,.5]],
       [[5,1],[5,1],[3,.5],[null,.5],[3,.5],[4,.5]],[[5,1],[5,1],[3,.5],[null,.5],[3,1]],[[5,.5],[5,.5],[5,.5],[5,.5],[6,.5,-1],[6,.5,-1],[5,.5],[5,.5]],[[4,3],[2,.5],[3,.5]],
       [[4,1],[4,1],[2,.5],[null,.5],[2,.5],[3,.5]],[[4,1],[4,1],[2,.5],[null,.5],[4,1]],[[7,.5],[7,.5],[7,.5],[7,.5],[6,.5,-1],[6,.5,-1],[4,.5],[4,.5]],[[3,3],[3,.5],[4,.5]],
       [[5,3],[3,.5],[4,.5]],[[5,3],[3,.5],[4,.5]],[[5,1],[5,1],[6,1,-1],[5,1]],[[4,3],[2,.5],[3,.5]],
       [[4,1],[4,1],[2,.5],[null,.5],[2,.5],[3,.5]],[[4,1],[4,1],[2,.5],[null,.5],[4,1]],[[7,.5],[7,.5],[7,.5],[7,.5],[6,.5,-1],[6,.5,-1],[4,.5],[4,.5]],[[3,3]]]},
-  {id:'evening',lines:[[1,6],[7,12],[13,18]],lnames:['第一部','第二部','第三部'],book:1,page:17,no:5,n:'Lovely Evening',sub:'傳統輪唱曲・三部輪奏',bpm:84,ts:[3,4],
+  {id:'evening',sl:[[0,0,1,1],[2,0,2,1],[4,0,4,1],[6,0,7,1],[8,0,8,1],[10,0,10,1]],dyn:[[0,0,'mf']],lines:[[1,6],[7,12],[13,18]],lnames:['第一部','第二部','第三部'],book:1,page:17,no:5,n:'Lovely Evening',sub:'傳統輪唱曲・三部輪奏',bpm:84,ts:[3,4],
    m:[[[0,2],[1,1]],[[2,2],[0,1]],[[3,2],[2,1]],[[2,.5],[null,.5],[1,.5],[null,.5],[0,.5],[null,.5]],[[3,2],[2,1]],[[2,.5],[null,.5],[1,.5],[null,.5],[0,.5],[null,.5]],
       [[2,2],[3,1]],[[4,2],[2,1]],[[5,2],[4,1]],[[4,.5],[null,.5],[3,.5],[null,.5],[2,.5],[null,.5]],[[5,2],[4,1]],[[4,.5],[null,.5],[3,.5],[null,.5],[2,.5],[null,.5]],
-      [[0,3]],[[4,3]],[[0,3]],[[4,3]],[[0,3]],[[0,3]]]}];
+      [[0,3]],[[4,3]],[[0,3]],[[4,3]],[[0,3]],[[0,3]]]},
+  {id:'gscale',kf:1,ti:[[6,0,7,0]],book:1,page:18,no:3,n:'G 大調音階與和弦',sub:'小號記譜・音階・分解和弦',bpm:80,ts:[4,4],
+   m:[[[4,1],[5,1],[6,1],[7,1]],[[1,1],[2,1],[3,1,1],[4,1]],[[3,1,1],[2,1],[1,1],[7,1]],[[6,1],[5,1],[4,2]],[[1,2],[2,2]],[[1,2],[0,2]],[[1,4]],[[1,4]]]},
+  {id:'night',kf:1,book:1,page:18,no:4,n:'All Through the Night',sub:'威爾斯民謠・旋律聲部',bpm:76,ts:[4,4],
+   sl:[[0,2,0,3],[1,2,1,3],[4,2,4,3],[5,2,5,3]],dyn:[[0,0,'mf']],
+   m:[[[4,1.5],[3,.5,1],[2,1],[4,1]],[[5,1.5],[4,.5],[3,1,1],[1,1]],[[2,2],[3,1.5,1],[3,.5,1]],[[4,4]],
+      [[4,1.5],[3,.5,1],[2,1],[4,1]],[[5,1.5],[4,.5],[3,1,1],[1,1]],[[2,2],[3,1.5,1],[3,.5,1]],[[4,4]]]},
+  {id:'faithful',kf:-1,pick:1,lines:[[1,9],[10,15],[16,21]],book:1,page:18,no:6,n:'O Come All Ye Faithful',sub:'聖誕頌歌・F大調',bpm:96,ts:[4,4],
+   sl:[[3,0,3,1],[4,0,4,1],[6,0,6,1],[11,0,11,1],[12,0,12,2],[13,0,14,1],[15,0,16,1]],dyn:[[0,0,'mf'],[9,0,'f'],[12,3,'p'],[14,2,'mf'],[16,2,'f']],
+   m:[[[3,1]],[[3,2],[0,1],[3,1]],[[4,2],[0,2]],[[5,1],[4,1],[5,1],[6,1,-1]],[[5,2],[4,1],[3,1]],[[3,2],[2,1],[1,1]],[[2,1],[3,1],[4,1],[5,1]],[[2,2],[1,1.5],[0,.5]],[[0,3]],
+      [[7,2],[6,1,-1],[5,1]],[[6,2,-1],[5,2]],[[4,1],[5,1],[3,1],[4,1]],[[2,1.5],[1,.5],[0,1],[3,1]],[[3,1],[2,1],[3,1],[4,1]],[[3,2],[0,1],[3,1]],
+      [[5,1],[4,1],[5,1],[6,1,-1]],[[5,2],[4,1],[5,1]],[[6,1,-1],[5,1],[4,1],[3,1]],[[2,2],[3,1],[6,1,-1]],[[5,2],[4,1.5],[3,.5]],[[3,3]]]}];
 /* 技巧練習（基礎練習艙）：用各樂器長音音階的位置，0 = Do */
 const q=a=>a.map(d=>[d,1]),bar4=a=>{const o=[];for(let i=0;i<a.length;i+=4)o.push(a.slice(i,i+4));return o};
 const TECH=[
@@ -2236,7 +2247,13 @@ function sgKeySig(I,S){const kf=(KEYF[I.key]||0)+(S.kf||0),acc={};if(kf<0)for(le
 function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:118;SG_H=S?420:160;const ks=sgKeySig(I,Sg),nks=Math.abs(ks.kf),ksW=nks*SG_LS*.62;
   SG_L=(S?180:140)+ksW+(nks?SG_LS*.6:0);SG_CUR=(S?400:330)+ksW+(nks?SG_LS*.6:0);const PXB=S?160:110;GS.SPX=PXB;const clef=I.clef||'g',ref=clef==='f'?18:30,st=SG_LS/2,bot=SG_BOT,w=GS.beats*PXB+600,ink='#1a1630';let h='',beam='';
   const yOf=d=>bot-(d-ref)*st,X=b=>b*PXB+30;
-  const lowY=Math.max(bot,...GS.notes.filter(n=>n.n).map(n=>yOf(n.n.o*7+LIDX[n.n.l])+(n.len<4?0:0))),fy=S?Math.max(300,lowY+34):0;if(S)SG_H=Math.max(420,fy+120);else SG_H=Math.max(160,lowY+30);
+  /* 圓滑線、連結線、強弱記號：資料用 [小節索引, 小節內第幾個(含休止符)] 指到音符 */
+  const posMap={};{let b=0;Sg.m.forEach((bar,mi)=>{if(mi+1<GS.e.from||mi+1>GS.e.to)return;bar.forEach(([d,len],ni)=>{posMap[mi+'_'+ni]=b;b+=len})})}
+  const nAt=(bi,ni)=>{const p=posMap[bi+'_'+ni];return p==null?-1:GS.notes.findIndex(n=>n.n&&Math.abs(n.start-p)<.01)},pd=i=>GS.notes[i].n.o*7+LIDX[GS.notes[i].n.l];
+  const arcs=[];[['sl',Sg.sl],['ti',Sg.ti]].forEach(([k,L])=>(L||[]).forEach(([b1,n1,b2,n2])=>{const a=nAt(b1,n1),z=nAt(b2,n2);if(a<0||z<0)return;const da=pd(a),dz=pd(z);arcs.push({a,z,k,below:da<ref+4&&dz<ref+4,ya:yOf(da),yz:yOf(dz)})}));
+  const dyns=(Sg.dyn||[]).map(([bi,ni,t])=>{const i=nAt(bi,ni);return i<0?null:{i,t,y:Math.max(bot+SG_LS*1.9,yOf(pd(i))+st*4.4)}}).filter(Boolean);
+  const arcLow=Math.max(0,...arcs.filter(a=>a.below).map(a=>Math.max(a.ya,a.yz)+st*3.7)),dynLow=Math.max(0,...dyns.map(d=>d.y));
+  const lowY=Math.max(bot,...GS.notes.filter(n=>n.n).map(n=>yOf(n.n.o*7+LIDX[n.n.l])+(n.len<4?0:0))),fy=S?Math.max(300,lowY+34,arcLow+20,dynLow+24):0;if(S)SG_H=Math.max(420,fy+120);else SG_H=Math.max(160,lowY+30,arcLow+10,dynLow+12);
   /* 小節線、小節號、休止符（依原始譜面計算拍點） */
   {let b=0;const bpb=(Sg.ts||[4,4])[0];Sg.m.forEach((bar,mi)=>{if(mi+1<GS.e.from||mi+1>GS.e.to)return;const x0=X(b);
     if(mi+1>GS.e.from)h+=`<line x1="${x0-24}" x2="${x0-24}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/>`;h+=`<text x="${x0-18}" y="${bot-4*SG_LS-8}" font-size="12" fill="#8a6a3a">${mi+1}</text>`;
@@ -2273,6 +2290,9 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
       if(L<1&&!inBeam[i]){const fl=(k)=>`<path d="M${sx} ${ye+(up?k:-k)} q${st*1.6} ${up?st*1.2:-st*1.2} ${st*.8} ${up?st*3.6:-st*3.6}" fill="none" stroke="${ink}" stroke-width="2.4"/>`;g+=fl(0);if(L<=.25)g+=fl(st*1.4)}}
     if(S){g+=`<text class="sgsol" x="${x}" y="62" text-anchor="middle" font-size="30" font-weight="900" fill="${nCol(n)}" stroke="#fbf3e0" stroke-width="4" paint-order="stroke">${nSol(n)}</text>`;const fg=sgFingStaff(n,x,fy);if(fg)g+=`<g class="sgfg">${fg}</g>`}
     h+=`<g id="sgn${i}">${g}</g>`});
+  arcs.forEach(({a,z,k,below,ya,yz})=>{const s=below?1:-1,off=st*1.3,t=k==='ti'?st*1.1:0,x1=X(GS.notes[a].start)+t,x2=X(GS.notes[z].start)-t,y1=ya+s*off,y2=yz+s*off,bul=Math.min(st*2.4,(x2-x1)*.12+st*.5),mx=(x1+x2)/2,my=(below?Math.max(y1,y2):Math.min(y1,y2))+s*bul;
+    h+=`<path d="M${x1} ${y1} Q${mx} ${my+s*st*.55} ${x2} ${y2} Q${mx} ${my} ${x1} ${y1}Z" fill="${ink}" stroke="${ink}" stroke-width="1"/>`});
+  dyns.forEach(({i,t,y})=>{h+=`<text x="${X(GS.notes[i].start)-st*.4}" y="${y}" text-anchor="middle" font-family="'Times New Roman',Georgia,serif" font-style="italic" font-weight="900" font-size="${SG_LS*1.4}" fill="${ink}">${t}</text>`});
   h+=beam+`<line x1="${GS.beats*PXB+6}" x2="${GS.beats*PXB+6}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/><line x1="${GS.beats*PXB+12}" x2="${GS.beats*PXB+12}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="5"/>`;
   /* fixed layer: five lines across the whole width, clef, key signature, time signature */
   const k=SG_LS/14,o=bot-92*k;
