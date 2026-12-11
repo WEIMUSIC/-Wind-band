@@ -2479,7 +2479,7 @@ function edOpen(S){const ins=S?S.D.ref:(TR[tr.ins].scale?tr.ins:'tp'),D=S?JSON.p
 function edShow(){sgShow('sgEdit');const D=ED.D,I=TR[D.ref];
   $('#edTitle').textContent=ED.doc?'✏️ 編輯樂譜':'🎼 新增樂譜';
   edInsUI();$('#edBook').value=String(D.book||0);$('#edPage').value=D.page||'';$('#edNo').value=D.no||'';document.querySelectorAll('#sgEdit .edplace').forEach(x=>x.classList.toggle('hide',!(+D.book)));$('#edN').value=D.n;$('#edSub').value=D.sub;$('#edBpm').value=D.bpm;$('#edTs').value=D.ts[0];$('#edPick').value=D.pick||0;
-  $('#edRef').innerHTML=Object.entries(TR).filter(([k,v])=>v.scale).map(([k,v])=>`<option value="${k}" ${k===D.ref?'selected':''}>${v.n}（${v.key} 記譜${v.clef==='f'?'・低音譜號':''}）</option>`).join('');
+  $('#edRef').innerHTML=Object.entries(TR).filter(([k,v])=>v.scale).map(([k,v])=>`<option value="${k}" ${k===D.ref?'selected':''}>${v.n}（${({0:'實音',[-2]:'降 B 調樂器',[-7]:'F 調樂器',[-9]:'降 E 調樂器'})[v.tr]||'實音'}・${v.clef==='f'?'低音譜號':'高音譜號'}）</option>`).join('');
   const w=D.kf+(KEYF[I.key]||0);$('#edKey').innerHTML=ED_KEYS.concat(ED_KEYS.some(x=>x[0]===w)?[]:[[w,w+' 個']]).map(([v,t])=>`<option value="${v}" ${v===w?'selected':''}>${t}</option>`).join('');
   edRender()}
 function edInsUI(){const D=ED.D,all=!(D.only&&D.only.length);
