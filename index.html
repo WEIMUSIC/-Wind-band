@@ -447,6 +447,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 .sgst{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:10px;margin:12px auto;max-width:520px}.sgst b{display:block;font-size:30px}
 .sgres .best{color:#ffd166;font-size:24px;font-weight:900}
 @media(max-width:760px){.sgmain{grid-template-columns:1fr}.sgleft{display:none}.sggrid{grid-template-columns:1fr}}
+#sgCount{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;text-align:center;font:900 150px/1 'Noto Sans TC',sans-serif;color:#ffd166;text-shadow:0 0 0 #000,0 6px 30px #000c;-webkit-text-stroke:4px #1a1630}#sgCount small{display:block;font-size:26px;-webkit-text-stroke:0;color:#fff;margin-bottom:6px;letter-spacing:4px}#sgCount.pop{animation:sgcnt .5s ease-out}@keyframes sgcnt{from{transform:translate(-50%,-50%) scale(1.5);opacity:.4}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .edmeta{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:8px;margin:12px 0}.edmeta label{display:flex;flex-direction:column;gap:4px;font-size:14px}.edmeta .wide{grid-column:span 2}.edmeta input,.edmeta select{min-height:40px;font-size:16px}
 .edfull{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;font-size:14px}.edins{display:flex;flex-wrap:wrap;gap:6px}.edins label{display:inline-flex;flex-direction:row;align-items:center;gap:4px;padding:6px 10px;border:2px solid #33464f;border-radius:999px;cursor:pointer;font-size:15px}.edins label.on{border-color:#ffd166;background:#ffd16622}.edins input{margin:0}
 .edtool{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.edtool .btn.sm{min-height:40px;font-size:15px}.edlab{font-weight:900;color:#ffd166;margin-right:4px}.edtool.dim{opacity:.55}
@@ -503,7 +504,7 @@ td select,td input{min-height:38px;padding:4px 8px}
       <span class="who" id="sgMode" style="flex-basis:100%;color:#ffc94d"></span></div>
     <div style="height:4px;background:#0a1a23"><i id="sgProg" style="display:block;height:100%;width:0;background:#5fe0a0"></i></div>
     <div class="sgmain"><div class="sgleft"><div class="who" id="sgNowLab">現在吹</div><div id="sgNowName" style="font:900 46px/1 'Chakra Petch';margin-top:4px">♩</div><div id="sgNowSol" style="font-weight:900;font-size:22px"></div><div id="sgNowF" style="margin-top:6px"></div><div id="sgNext" style="border-top:2px dashed #2a4b5b;margin-top:8px;padding-top:6px"></div></div>
-      <div id="sgField" style="min-height:380px"></div></div>
+      <div id="sgField" style="min-height:380px"></div><div id="sgCount" class="hide"></div></div>
     <div id="sgStaff"></div>
     <div id="sgResult" class="hide"></div>
     <div id="sgPaused" class="hide"><div><h2 style="font-size:48px;margin:0 0 16px">⏸ 暫停中</h2><b id="sgCd" style="font-size:90px;color:#ffd166;display:block;min-height:1.1em"></b>
@@ -2238,7 +2239,7 @@ function sgNotes(e){const I=TR[tr.ins],sc=I.scale?I.scale.split(' ').map(parseN)
       d=pk.dd;acc=pk.aa;chs=all.filter(x=>x!==pk).map(x=>{const q=scAt(sc,x.dd);return q?{...q,a:q.a+x.aa}:null}).filter(Boolean)}
     const n0=scAt(sc,d),n=n0?(acc?{...n0,a:n0.a+acc}:n0):null,prev=out[out.length-1],tie=!!(tiEnd.has(mi+'_'+ni)&&prev&&prev.n&&n&&midiOf(prev.n)===midiOf(n)&&Math.abs(prev.start+prev.len-b)<.01);
     out.push({bar:mi+1,occ:k,bs,d,len,start:b,n,chs,tie,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?midiOf(n)+shift:midiOf(n)+I.tr):0,f:fingAt(I,sc,d,acc)});b+=len})});return{notes:out,beats:b}}
-function sgShow(id){['sgMenu','sgPre','sgGame','sgEdit'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#sgResult').classList.add('hide')}
+function sgShow(id){['sgMenu','sgPre','sgGame','sgEdit'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#sgCount').classList.add('hide');$('#sgResult').classList.add('hide')}
 /* ---------- menu ---------- */
 let sgCk=false;
 function renderSong(){if(sg.run)return;if(sg.fromEdit&&ED){sg.fromEdit=false;edShow();return}sgShow('sgMenu');
@@ -2291,7 +2292,7 @@ function sgPreLoop(){cancelAnimationFrame(sg.raf);const loop=()=>{if($('#sgPre')
 const LEAD=4;let GS=null;
 function sgStart(){const e=sg.ent;if(!e)return;const I=TR[tr.ins],{notes,beats}=sgNotes(e);if(!notes.length)return;
   const c=ac();c.resume&&c.resume();const spb=60/(e.S.bpm*sg.speed),bpb0=(e.S.ts||[4,4])[0],pk0=e.from===1?(e.S.pick||0):0,lb0=bpb0<3?bpb0*2:bpb0,lead=lb0+(pk0?bpb0-pk0:0);/* 預備拍：數一整小節；有弱起拍時再數到弱起拍前 */
-  GS={e,I,notes,beats,spb,t0:c.currentTime+.3+lead*spb,hearts:10,score:0,combo:0,maxc:0,fever:false,np:0,ng:0,nm:0,ltot:notes.filter(n=>n.len>=2&&!n.tie).length,lok:0,fx:[],streak:0,lastF:0,art:true,peak:0,prevR:0,scoring:!!an,done:false};
+  GS={e,I,notes,beats,spb,lead,bpb0,t0:c.currentTime+.3+lead*spb,hearts:10,score:0,combo:0,maxc:0,fever:false,np:0,ng:0,nm:0,ltot:notes.filter(n=>n.len>=2&&!n.tie).length,lok:0,fx:[],streak:0,lastF:0,art:true,peak:0,prevR:0,scoring:!!an,done:false};
   notes.forEach(n=>{n.res=n.tie?'tie':null;n.mt=0;n.hold=0;n.htot=0});
   for(let i=0;i<lead;i++)click(c.currentTime+.3+i*spb,i%bpb0===0);
   {const bpb=(e.S.ts||[4,4])[0],pk=e.from===1?(e.S.pick||0):0;if(sg.metro)for(let b=0;b<beats;b++)click(GS.t0+b*spb,((b-pk)%bpb+bpb)%bpb===0,sg.demo)}
@@ -2309,6 +2310,9 @@ function sgHit(n,dt){const p=Math.abs(dt)<=.3;n.res='hit';n.mt=performance.now()
 function sgMiss(n){n.res='miss';n.mt=performance.now();GS.combo=0;GS.nm++;if(GS.fever){GS.fever=false;sgFx('FEVER 結束',0,0,'#aab4ff',30)}
   if(GS.scoring){GS.hearts--;GS.shake=performance.now();if(GS.hearts<=0)sgFinish(false)}}
 function sgTick(){const c=ac(),now=c.currentTime,beat=(now-GS.t0)/GS.spb,{notes,I}=GS;
+  /* 預備拍視覺提示：畫面中央大數字 1 2 3 4，每小節第 1 拍是橘色 */
+  {const el=$('#sgCount');if(beat<0&&GS.lead){const i=Math.floor(beat+GS.lead+1e-6);if(i>=0&&el.dataset.v!==String(i)){const lab=(i%GS.bpb0)+1;el.dataset.v=String(i);el.innerHTML=`<small>預備拍</small>${lab}`;el.style.color=lab===1?'#ff8a5c':'#ffd166';el.classList.remove('hide','pop');void el.offsetWidth;el.classList.add('pop')}}
+    else if(!el.classList.contains('hide')){el.classList.add('hide');el.dataset.v=''}}
   /* audio analysis */
   let f=-1,r=0;if(an&&!nearClick()){an.getFloatTimeDomainData(buf);for(const v of buf)r+=v*v;r=Math.sqrt(r/buf.length);
     if(I.scale)f=detect(buf,c.sampleRate);
@@ -2371,7 +2375,6 @@ function sgDraw(beat){const W=$('#sgField').clientWidth||900,H=Math.max(380,$('#
       for(let i=0;i<8;i++){const a=i*Math.PI/4,r=20+age*90;h+=`<circle cx="${SX+40+Math.cos(a)*r}" cy="${y+Math.sin(a)*r}" r="${7*(1-age)}" fill="${nCol(n)}"/>`}}
     if(n.fxt||n.res==='miss')h+=`<text x="${SX+90}" y="${y-24-age*30}" font-size="30" font-weight="900" fill="${n.res==='miss'?'#ff8a8a':'#ffe14d'}" stroke="#1a1630" stroke-width="5" paint-order="stroke" opacity="${1-age}">${n.res==='miss'?'漏掉了':esc(n.fxt)}</text>`});
   GS.fx=GS.fx.filter(f=>now-f.at<1400);GS.fx.forEach(f=>{const a=(now-f.at)/1400;h+=`<text x="${W/2}" y="${H/2-a*40}" text-anchor="middle" font-size="${f.sz}" font-weight="900" fill="${f.col}" stroke="#1a1630" stroke-width="6" paint-order="stroke" opacity="${1-a}">${esc(f.t)}</text>`});
-  if(beat<0)h+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="80" font-weight="900" fill="#ffd166" stroke="#1a1630" stroke-width="8" paint-order="stroke">${Math.ceil(-beat)}</text>`;
   $('#sgField').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">${h}</svg>`;
   /* HUD */
   $('#sgHearts').textContent=GS.scoring?'❤️'.repeat(Math.max(0,GS.hearts))+'🖤'.repeat(10-Math.max(0,GS.hearts)):'練習模式';
@@ -2396,7 +2399,10 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
   /* 圓滑線、連結線、強弱記號：資料用 [小節索引, 小節內第幾個(含休止符)] 指到音符 */
   const SEQ=barSeq(Sg,GS.e.from,GS.e.to),posMap={};{let b=0;SEQ.forEach(mi=>{Sg.m[mi].forEach(([d,len],ni)=>{(posMap[mi+'_'+ni]=posMap[mi+'_'+ni]||[]).push(b);b+=len})})}
   const nAll=(bi,ni)=>(posMap[bi+'_'+ni]||[]).map(p=>GS.notes.findIndex(n=>n.n&&Math.abs(n.start-p)<.01)).filter(i=>i>=0),nAt=(bi,ni)=>{const a=nAll(bi,ni);return a.length?a[0]:-1},pd=i=>GS.notes[i].n.o*7+LIDX[GS.notes[i].n.l];
-  const arcs=[];[['sl',Sg.sl],['ti',Sg.ti]].forEach(([k,L])=>(L||[]).forEach(([b1,n1,b2,n2])=>{const zs=nAll(b2,n2);nAll(b1,n1).forEach(a=>{const z=zs.find(x=>x>a);if(z==null)return;const da=pd(a),dz=pd(z);arcs.push({a,z,k,below:da<ref+4&&dz<ref+4,ya:yOf(da),yz:yOf(dz)})})}));
+  const arcs=[];[['sl',Sg.sl],['ti',Sg.ti]].forEach(([k,L])=>(L||[]).forEach(([b1,n1,b2,n2])=>{const zs=nAll(b2,n2);nAll(b1,n1).forEach(a=>{const z=zs.find(x=>x>a);if(z==null)return;const da=pd(a),dz=pd(z);
+    const NA=GS.notes[a],NZ=GS.notes[z],PA=[NA.n,...(NA.chs||[])].map(q=>q.o*7+LIDX[q.l]),PZ=[NZ.n,...(NZ.chs||[])].map(q=>q.o*7+LIDX[q.l]),com=PA.filter(q=>PZ.includes(q)).sort((x,y)=>y-x);
+    if(k==='ti'&&com.length>1){com.forEach((q,j)=>arcs.push({a,z,k,below:j>0,ya:yOf(q),yz:yOf(q)}));return}
+    arcs.push({a,z,k,below:da<ref+4&&dz<ref+4,ya:yOf(da),yz:yOf(dz)})})}));
   const artI=new Set((Sg.art||[]).flatMap(([bi,ni])=>nAll(bi,ni)));const dyns=(Sg.dyn||[]).flatMap(([bi,ni,t])=>nAll(bi,ni).map(i=>({i,t}))).map(({i,t})=>{return{i,t,y:Math.max(bot+SG_LS*1.9,yOf(pd(i))+st*(pd(i)>=ref+4?9.6:artI.has(i)?6.2:4.4))}}).filter(Boolean);
   const hps=[];(Sg.hp||[]).forEach(([b1,n1,b2,n2,t])=>{const zs=nAll(b2,n2);nAll(b1,n1).forEach(a=>{const z=zs.find(x=>x>=a);if(z==null)return;let ly=0;for(let q=a;q<=z;q++)if(GS.notes[q].n){const d=pd(q);ly=Math.max(ly,yOf(d)+st*(d>=ref+4?8.6:3.4))}hps.push({a,z,t,y:Math.max(bot+SG_LS*1.6,ly)})})});
   dyns.forEach(d=>{hps.forEach(hp=>{if(d.i>=hp.a&&d.i<=hp.z+1)hp.y=Math.max(hp.y,d.y-st*1.2)})});
@@ -2547,7 +2553,7 @@ function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef
         const key=wn.l+wn.o,has=key in barAcc?barAcc[key]:(ks.acc[wn.l]||0);if(wn.a!==has){barAcc[key]=wn.a;g+=`<text x="${nx-22}" y="${y+6}" font-size="20" fill="${col}">${wn.a<0?'♭':wn.a>0?'♯':'♮'}</text>`}
         g+=`<ellipse cx="${nx}" cy="${y}" rx="${st*1.25}" ry="${st*.9}" transform="rotate(-20 ${nx} ${y})" fill="${hollow?'none':col}" stroke="${col}" stroke-width="2.2"/>`;
         if(dot)g+=`<circle cx="${nx+st*2}" cy="${(p-ref)%2===0?y-st*.8:y}" r="${st*.32}" fill="${col}"/>`;
-        const ys=[y];(x.c||[]).forEach(([cd,ca])=>{const w2=edWritten({d:cd,a:ca},sc),p2=w2.p,y2=yOf(p2);ys.push(y2);
+        const ys=[y],pp=[[p,y]];(x.c||[]).forEach(([cd,ca])=>{const w2=edWritten({d:cd,a:ca},sc),p2=w2.p,y2=yOf(p2);ys.push(y2);pp.push([p2,y2]);
           for(let q=bot+LS;q<=y2+1;q+=LS)g+=`<line x1="${nx-13}" x2="${nx+13}" y1="${q}" y2="${q}" stroke="#2a1d0a" stroke-width="1.4"/>`;
           for(let q=bot-5*LS;q>=y2-1;q-=LS)g+=`<line x1="${nx-13}" x2="${nx+13}" y1="${q}" y2="${q}" stroke="#2a1d0a" stroke-width="1.4"/>`;
           const k2=w2.l+w2.o,h2=k2 in barAcc?barAcc[k2]:(ks.acc[w2.l]||0);if(w2.a!==h2){barAcc[k2]=w2.a;g+=`<text x="${nx-22}" y="${y2+6}" font-size="20" fill="${col}">${w2.a<0?'♭':w2.a>0?'♯':'♮'}</text>`}
@@ -2557,11 +2563,14 @@ function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef
         if(L<4){const sx=up?nx+st*1.15:nx-st*1.15,ye=up?yHi-7*st:yLo+7*st;g+=`<line x1="${sx}" y1="${up?yLo:yHi}" x2="${sx}" y2="${ye}" stroke="${col}" stroke-width="2"/>`;
           const fl=kk=>`<path d="M${sx} ${ye+(up?kk:-kk)} q${st*1.6} ${up?st*1.2:-st*1.2} ${st*.8} ${up?st*3.6:-st*3.6}" fill="none" stroke="${col}" stroke-width="2"/>`;if(L<1){g+=fl(0);if(L<=.25)g+=fl(st*1.4)}}
         if(x.dy)g+=`<text x="${nx}" y="${Math.max(bot+LS*2.2,y+st*4.6)}" text-anchor="middle" font-family="'Times New Roman',Georgia,serif" font-style="italic" font-weight="900" font-size="${LS*1.3}" fill="${col}">${x.dy}</text>`;
-        notePos[x.k]={x:nx,y,li,up};h+=g});
+        notePos[x.k]={x:nx,y,li,up,pp};h+=g});
       h+=`<line x1="${x1}" x2="${x1}" y1="${bot-4*LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="${bi===bars.length-1?4:1.4}"/>`});
     /* 輸入游標：新的音會放在這裡 */
   }
-  (D.sl||[]).forEach(([a,z])=>{const A=notePos[a],Z=notePos[z];if(!A||!Z)return;const below=A.up&&Z.up,s=below?1:-1,seg=(x1,y1,x2,y2)=>{const bul=Math.min(st*2.4,(x2-x1)*.12+st*.6),mx=(x1+x2)/2,my=(below?Math.max(y1,y2):Math.min(y1,y2))+s*bul;return`<path d="M${x1} ${y1} Q${mx} ${my+s*st*.5} ${x2} ${y2} Q${mx} ${my} ${x1} ${y1}Z" fill="${ink}" stroke="${ink}" stroke-width="1"/>`};
+  const kIdx={};D.ev.forEach((q,i)=>kIdx[q.k]=i);
+  (D.sl||[]).forEach(([a,z])=>{const A=notePos[a],Z=notePos[z];if(!A||!Z)return;const ea=D.ev[kIdx[a]],ez=D.ev[kIdx[z]],isTie=kIdx[z]===kIdx[a]+1&&ea.d===ez.d&&(ea.a||0)===(ez.a||0),com=isTie&&A.pp&&Z.pp?A.pp.filter(q=>Z.pp.some(r=>r[0]===q[0])).sort((u,v)=>v[0]-u[0]):[];
+    if(com.length>1&&A.li===Z.li){com.forEach(([q,qy],j)=>{const sg2=j>0?1:-1,y1=qy+sg2*8*1.3,bul=Math.min(8*2.4,(Z.x-A.x)*.12+8*.6),mx=(A.x+Z.x)/2,my=y1+sg2*bul;h+=`<path d="M${A.x+9} ${y1} Q${mx} ${my+sg2*4} ${Z.x-9} ${y1} Q${mx} ${my} ${A.x+9} ${y1}Z" fill="${ink}" stroke="${ink}" stroke-width="1"/>`});return}
+    const below=A.up&&Z.up,s=below?1:-1,seg=(x1,y1,x2,y2)=>{const bul=Math.min(st*2.4,(x2-x1)*.12+st*.6),mx=(x1+x2)/2,my=(below?Math.max(y1,y2):Math.min(y1,y2))+s*bul;return`<path d="M${x1} ${y1} Q${mx} ${my+s*st*.5} ${x2} ${y2} Q${mx} ${my} ${x1} ${y1}Z" fill="${ink}" stroke="${ink}" stroke-width="1"/>`};
     if(A.li===Z.li)h+=seg(A.x,A.y+s*st*1.3,Z.x,Z.y+s*st*1.3);else{h+=seg(A.x,A.y+s*st*1.3,W-6,A.y+s*st*2);h+=seg(110,Z.y+s*st*2,Z.x,Z.y+s*st*1.3)}});
   {const after=ED.hit.find(o=>o.i===ED.cur-1),L=ED.lines[after?after.li:0],cx=after?after.x+22:150;if(ED.sel<0&&L)h+=`<line class="edcur" x1="${cx}" x2="${cx}" y1="${L.bot-4*LS-14}" y2="${L.bot+14}" stroke="#e08a00" stroke-width="3" stroke-dasharray="5 4"/>`}
   $('#edStaff').innerHTML=`<svg id="edSvg" viewBox="0 0 ${W} ${nl*LH+10}" width="100%" style="display:block;cursor:crosshair">${h}</svg>`;
@@ -2610,7 +2619,7 @@ function edAct(a,v){const D=ED.D,s=ED.sel,x=s>=0?D.ev[s]:null;
     edRender();return}
   if(a==='chord'){ED.chord=!ED.chord;toast(ED.chord?'和弦模式：先點一個音，再點譜上的位置加和弦音（再點一次可移除）':'和弦模式關閉');edRender();return}
   if(a==='tie'){if(!x||x.d==null){toast('先點要連結的第一個音');return}edSnap();let y=D.ev[s+1];
-    if(!(y&&y.d===x.d&&(y.a||0)===(x.a||0))){y={k:ED.nk++,d:x.d,l:ED.dur};if(x.a)y.a=x.a;D.ev.splice(s+1,0,y)}
+    if(!(y&&y.d===x.d&&(y.a||0)===(x.a||0))){y={k:ED.nk++,d:x.d,l:ED.dur};if(x.a)y.a=x.a;if(x.c)y.c=JSON.parse(JSON.stringify(x.c));D.ev.splice(s+1,0,y)}
     D.sl=(D.sl||[]).filter(q=>!(q[0]===x.k&&q[1]===y.k));D.sl.push([x.k,y.k]);ED.sel=s+1;ED.cur=s+2;edRender();return}
   if(a==='save'){edSave();return}
   if(a==='close'){if(ED.dirty&&!confirm('還沒儲存，確定要離開嗎？'))return;ED=null;sg.fromEdit=false;renderSong();return}}
