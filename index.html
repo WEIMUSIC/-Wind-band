@@ -2426,16 +2426,20 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
       b+=len})})}
   /* 符桿方向與八分音符連桿分組 */
   const info=GS.notes.map(n=>n.n?n.n.o*7+LIDX[n.n.l]:ref+4),grp=[];let cur=null;
-  const BG=((Sg.ts||[4,4])[0]===4)?2:1;GS.notes.forEach((n,i)=>{const e8=n.n&&n.len<1&&n.len>=.25,half=Math.floor((n.start-(n.bs||0)+((n.bar===1&&Sg.pick)?((Sg.ts||[4,4])[0]-Sg.pick):0))/BG+1e-6);
+  const is44=(Sg.ts||[4,4])[0]===4;GS.notes.forEach((n,i)=>{const e8=n.n&&n.len<1&&n.len>=.25,half=Math.floor((n.start-(n.bs||0)+((n.bar===1&&Sg.pick)?((Sg.ts||[4,4])[0]-Sg.pick):0))+1e-6);
     if(e8&&cur&&cur.half===half&&cur.occ===n.occ&&Math.abs(GS.notes[cur.idx[cur.idx.length-1]].start+GS.notes[cur.idx[cur.idx.length-1]].len-n.start)<.01)cur.idx.push(i);
     else{cur=e8?{half,occ:n.occ,idx:[i]}:null;if(cur)grp.push(cur)}});
+  /* 4/4：只有八分音符的相鄰兩拍併成一組；有十六分音符的拍子自己一組 */
+  if(is44)for(let j=grp.length-1;j>0;j--){const A=grp[j-1],B=grp[j],la=GS.notes[A.idx[A.idx.length-1]],e8only=g=>g.idx.every(i=>GS.notes[i].len>=.5);
+    if(A.occ===B.occ&&Math.floor(A.half/2)===Math.floor(B.half/2)&&A.half!==B.half&&Math.abs(la.start+la.len-GS.notes[B.idx[0]].start)<.01&&e8only(A)&&e8only(B)){A.idx=A.idx.concat(B.idx);grp.splice(j,1)}}
   const inBeam={},dirOf={},stemEnd={};
   grp.filter(g=>g.idx.length>1).forEach(g=>{const ds=g.idx.map(i=>info[i]),avg=ds.reduce((a,c)=>a+c,0)/ds.length,up=avg<ref+4;
     const ends=g.idx.map(i=>yOf(info[i])+(up?-7*st:7*st)),y0=up?Math.min(...ends):Math.max(...ends);
     g.idx.forEach(i=>{inBeam[i]=true;dirOf[i]=up;stemEnd[i]=y0});
     const a=X(GS.notes[g.idx[0]].start)+(up?st*1.15:-st*1.15),z=X(GS.notes[g.idx[g.idx.length-1]].start)+(up?st*1.15:-st*1.15);
     beam+=`<line x1="${a-1}" x2="${z+1}" y1="${y0}" y2="${y0}" stroke="${ink}" stroke-width="${st*.9}"/>`;
-    if(g.idx.every(i=>GS.notes[i].len<=.25))beam+=`<line x1="${a-1}" x2="${z+1}" y1="${y0+(up?1:-1)*st*1.6}" y2="${y0+(up?1:-1)*st*1.6}" stroke="${ink}" stroke-width="${st*.9}"/>`});
+    {const yy=y0+(up?1:-1)*st*1.6,sx=i=>X(GS.notes[i].start)+(up?st*1.15:-st*1.15),G=g.idx;let j=0;while(j<G.length){if(GS.notes[G[j]].len>.25){j++;continue}let k=j;while(k+1<G.length&&GS.notes[G[k+1]].len<=.25)k++;
+      const xa=sx(G[j]),xb=k>j?sx(G[k]):(j+1<G.length?xa+st*1.5:xa-st*1.5);beam+=`<line x1="${Math.min(xa,xb)-1}" x2="${Math.max(xa,xb)+1}" y1="${yy}" y2="${yy}" stroke="${ink}" stroke-width="${st*.9}"/>`;j=k+1}}});
   /* 音符（調號內的升降不重複標，同小節內記得已標過的臨時記號） */
   let barAcc={},lastBar=-1;
   GS.notes.forEach((n,i)=>{const x=X(n.start);if(n.occ!==lastBar){lastBar=n.occ;barAcc={}}
@@ -2546,8 +2550,9 @@ function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef
       h+=`<text x="${x0+3}" y="${bot-4*LS-8}" font-size="11" fill="#8a6a3a">${bi+1}</text>`;
       /* 八分、十六分音符連桿分組：2/4、3/4 每拍一組，4/4 每兩拍一組 */
       const grpOf={},bgs=[];{let rb=0,cg=null;const BGe=D.ts[0]===4?2:1,offP=(bi===0&&D.pick)?D.ts[0]-D.pick:0;
-        B.ev.forEach((i,j)=>{const q=D.ev[i],e8=q.d!=null&&q.l<1&&q.l>=.25,g=Math.floor((rb+offP)/BGe+1e-6);
-          if(e8&&cg&&cg.g===g&&cg.last===j-1){cg.m.push(i);cg.last=j}else{cg=e8?{g,m:[i],last:j,pos:[]}:null;if(cg)bgs.push(cg)}rb+=q.l});
+        B.ev.forEach((i,j)=>{const q=D.ev[i],e8=q.d!=null&&q.l<1&&q.l>=.25,g=Math.floor((rb+offP)+1e-6);
+          if(e8&&cg&&cg.g===g&&cg.last===j-1){cg.m.push(i);cg.last=j}else{cg=e8?{g,m:[i],last:j,first:j,pos:[]}:null;if(cg)bgs.push(cg)}rb+=q.l});
+        if(BGe===2)for(let j=bgs.length-1;j>0;j--){const A=bgs[j-1],Bg=bgs[j],e8only=G=>G.m.every(i=>D.ev[i].l>=.5);if(A.last===Bg.first-1&&Math.floor(A.g/2)===Math.floor(Bg.g/2)&&A.g!==Bg.g&&e8only(A)&&e8only(Bg)){A.m=A.m.concat(Bg.m);A.last=Bg.last;bgs.splice(j,1)}}
         bgs.forEach(G=>{if(G.m.length<2)return;const ps=G.m.map(i=>edWritten(D.ev[i],sc).p);G.up=ps.reduce((a,c)=>a+c,0)/ps.length<ref+4;G.m.forEach(i=>grpOf[i]=G)})}
       B.ev.forEach(i=>{const x=D.ev[i],nx=B.ev.length===1&&x.l>=B.cap?x0+off/2+bw/2:x0+18+off+(beat/span)*(bw-30-off),sel=i===ED.sel,col=sel?'#e08a00':ink;beat+=uL(x.l);
         ED.hit.push({i,x:nx,li});let g='';if(ED.rng&&i>=ED.rng[0]&&i<=ED.rng[1])g+=`<rect x="${nx-16}" y="${bot-4*LS-26}" width="32" height="${4*LS+60}" rx="6" fill="#5cc6f2" opacity=".3"/>`;if(sel)g+=`<rect x="${nx-14}" y="${bot-4*LS-26}" width="28" height="${4*LS+60}" rx="6" fill="#ffd166" opacity=".35"/>`;
