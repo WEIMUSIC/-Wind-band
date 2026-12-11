@@ -2100,6 +2100,17 @@ const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳�
   {id:'jingle',lines:[[1,8],[9,16]],book:1,page:19,no:2,n:'Jingle Bells',sub:'美國民謠・C大調',bpm:120,ts:[4,4],dyn:[[0,0,'f']],
    m:[[[2,1],[2,1],[2,2]],[[2,1],[2,1],[2,2]],[[2,1],[4,1],[0,1.5],[1,.5]],[[2,4]],[[3,1],[3,1],[3,1.5],[3,.5]],[[3,1],[2,1],[2,1],[2,.5],[2,.5]],[[2,1],[1,1],[1,1],[2,1]],[[1,2],[4,2]],
       [[2,1],[2,1],[2,2]],[[2,1],[2,1],[2,2]],[[2,1],[4,1],[0,1.5],[1,.5]],[[2,4]],[[3,1],[3,1],[3,1.5],[3,.5]],[[3,1],[2,1],[2,1],[2,.5],[2,.5]],[[4,1],[4,1],[3,1],[1,1]],[[0,4]]]},
+  {id:'camptown',lines:[[1,8],[9,16]],book:1,page:14,no:3,n:'Camptown Races',sub:'佛斯特（1850）・C大調',bpm:120,ts:[4,4],dyn:[[0,0,'f']],art:[[0,0,'.'],[0,1,'.'],[0,2,'.'],[0,3,'.'],[1,0,'.'],[1,1,'.'],[2,0,'.'],[3,0,'.'],[4,0,'.'],[4,1,'.'],[4,2,'.'],[4,3,'.'],[5,0,'.'],[5,1,'.'],[6,1,'.'],[6,2,'.'],[12,0,'.'],[12,1,'.'],[12,2,'.'],[12,3,'.'],[13,0,'.'],[13,1,'.'],[14,1,'.'],[14,2,'.'],[2,1,'>'],[3,1,'>']],
+   m:[[[3,1],[3,1],[1,1],[3,1]],[[4,1],[3,1],[1,2]],[[1,1],[0,3]],[[1,1],[0,3]],[[3,1],[3,1],[1,1],[3,1]],[[4,1],[3,1],[1,2]],[[0,2],[1,1],[0,1]],[[-1,4,-1]],
+      [[-1,2,-1],[1,1],[3,1]],[[6,4,-1]],[[4,2],[6,1,-1],[4,1]],[[3,3],[1,1]],[[3,1],[3,1],[1,1],[3,1]],[[4,1],[3,1],[1,2]],[[0,2],[1,1],[0,1]],[[-1,4,-1]]]},
+  {id:'bucket',kf:-1,pick:1,book:1,page:14,no:4,n:"There's a Hole in the Bucket",sub:'傳統民謠・旋律聲部',bpm:96,ts:[3,4],sl:[[1,0,1,1],[5,0,5,1]],dyn:[[0,0,'p'],[4,3,'f']],
+   art:[[1,1,'.'],[2,3,'.'],[3,3,'.'],[5,1,'.'],[6,3,'.'],[7,3,'.']],
+   m:[[[3,.5],[4,.5]],[[5,1],[3,1],[0,1]],[[1,.5],[3,.5],[null,1],[0,1]],[[1,.5],[3,.5],[null,1],[0,1]],[[1,.5],[3,.5],[null,1],[3,.5],[4,.5]],
+      [[5,1],[3,1],[0,1]],[[1,.5],[3,.5],[null,1],[0,1]],[[1,.5],[3,.5],[null,1],[4,1]],[[3,2]]]},
+  {id:'trapeze',kf:-1,pick:1,lines:[[1,9],[10,17]],book:1,page:14,no:6,n:'The Man on the Flying Trapeze',sub:'英國歌曲（1867）・F大調',bpm:110,ts:[3,4],
+   sl:[[1,0,1,1],[5,0,5,1],[7,0,7,1],[9,0,9,1],[13,0,13,1],[14,0,14,1]],ti:[[15,0,16,0]],dyn:[[0,0,'f']],
+   m:[[[0,1]],[[0,1],[3,1],[4,1]],[[5,1],[5,1],[5,1]],[[6,1,-1],[1,1],[1,1]],[[4,2],[0,1]],[[0,1],[2,1],[3,1]],[[4,1],[5,1],[4,1]],[[4,1],[3,1],[1,1]],[[0,2],[0,1]],
+      [[0,1],[3,1],[4,1]],[[5,1],[5,1],[5,1]],[[6,1,-1],[1,1],[1,1]],[[4,2],[1,1]],[[0,1],[2,1],[3,1]],[[4,1],[5,1],[4,1]],[[3,3]],[[3,2]]]},
   {id:'erie',kf:-1,pick:1,lines:[[1,5],[6,9]],book:1,page:15,no:4,n:'Erie Canal',sub:'美國民謠（1905）・F大調',bpm:100,ts:[4,4],sl:[[4,0,4,1]],dyn:[[0,0,'f']],
    m:[[[5,1]],[[1,1],[1,1],[3,1],[3,.5],[3,.5]],[[4,1],[4,1],[5,2]],[[5,1],[5,1],[5,1],[1,.5],[2,.5]],[[3,.5],[1,.5],[2,1],[1,1],[5,.5],[5,.5]],
       [[1,1],[1,1],[3,.5],[3,.5],[3,.5],[3,.5]],[[4,1],[4,1],[5,2]],[[5,1],[5,1],[5,1],[1,.5],[2,.5]],[[3,.5],[1,.5],[2,1],[1,1]]]}];
@@ -2130,11 +2141,19 @@ try{const v=JSON.parse(localStorage.getItem('wb-song2')||'{}');['sing','ssol','s
 const sgSave=()=>{try{localStorage.setItem('wb-song2',JSON.stringify({sing:sg.sing,ssol:sg.ssol,sfing:sg.sfing,speed:sg.speed,demo:sg.demo,metro:sg.metro,fhint:sg.fhint,filter:sg.filter}))}catch(_){}};
 let SGB={};try{SGB=JSON.parse(localStorage.getItem('wb-songbest')||'{}')}catch(_){}
 const bestKey=e=>(sg.sing?'唱|':'')+tr.ins+'|'+e.key;
+/* 音域外的音：用高／低八度推算；銅管指法依實際音高計算（升降記號也對） */
+const scAt=(sc,d)=>sc[d]?sc[d]:d<0&&sc[d+7]?{...sc[d+7],o:sc[d+7].o-1}:d>=sc.length&&sc[d-7]?{...sc[d-7],o:sc[d-7].o+1}:null;
+const VSEMI=[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[0,1,1],[1,0,1],[1,1,1]];
+function fingAt(I,sc,d,acc){if(!I.f)return null;const n=scAt(sc,d);if(!n)return null;const m=midiOf(n)+(acc||0);
+  if(I.kind==='valve'||I.kind==='slide'){let best=null;for(const c of [d,d+1,d+2,d-1]){const f=I.f[c],nc=sc[c];if(f==null||!nc)continue;const diff=midiOf(nc)-m;if(diff<0)continue;
+      const s0=I.kind==='slide'?f:f[0]*2+f[1]+f[2]*3,s=s0+diff;if(I.kind==='slide'?s<=7:s<=6){if(!best||diff<best.diff)best={diff,f:I.kind==='slide'?s:(diff?VSEMI[s]:f)}}}
+    return best?best.f:null}
+  return acc?null:(I.f[d]||null)}
 function sgNotes(e){const I=TR[tr.ins],sc=I.scale?I.scale.split(' ').map(parseN):[];let b=0;const out=[];
   /* 唱譜：整首一起移八度到好唱的音域，旋律線條不會中途跳八度 */
-  let shift=0;if(sg.sing){const ms=[];e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d])=>{if(d!=null&&sc[d])ms.push(midiOf(sc[d]))})});
+  let shift=0;if(sg.sing){const ms=[];e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d])=>{if(d!=null&&scAt(sc,d))ms.push(midiOf(scAt(sc,d)))})});
     if(ms.length){const lo=Math.min(...ms),hi=Math.max(...ms);shift=12*Math.round((66-(lo+hi)/2)/12)}}
-  e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d,len,acc])=>{if(d==null){b+=len;return}const n=sc[d]?(acc?{...sc[d],a:sc[d].a+acc}:sc[d]):null;out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?midiOf(n)+shift:midiOf(n)+I.tr):0,f:I.f?I.f[d]:null});b+=len})});return{notes:out,beats:b}}
+  e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d,len,acc])=>{if(d==null){b+=len;return}const n0=scAt(sc,d),n=n0?(acc?{...n0,a:n0.a+acc}:n0):null;out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?midiOf(n)+shift:midiOf(n)+I.tr):0,f:fingAt(I,sc,d,acc)});b+=len})});return{notes:out,beats:b}}
 function sgShow(id){['sgMenu','sgPre','sgGame','sgEdit'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#sgResult').classList.add('hide')}
 /* ---------- menu ---------- */
 let sgCk=false;
@@ -2282,7 +2301,7 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
   const posMap={};{let b=0;Sg.m.forEach((bar,mi)=>{if(mi+1<GS.e.from||mi+1>GS.e.to)return;bar.forEach(([d,len],ni)=>{posMap[mi+'_'+ni]=b;b+=len})})}
   const nAt=(bi,ni)=>{const p=posMap[bi+'_'+ni];return p==null?-1:GS.notes.findIndex(n=>n.n&&Math.abs(n.start-p)<.01)},pd=i=>GS.notes[i].n.o*7+LIDX[GS.notes[i].n.l];
   const arcs=[];[['sl',Sg.sl],['ti',Sg.ti]].forEach(([k,L])=>(L||[]).forEach(([b1,n1,b2,n2])=>{const a=nAt(b1,n1),z=nAt(b2,n2);if(a<0||z<0)return;const da=pd(a),dz=pd(z);arcs.push({a,z,k,below:da<ref+4&&dz<ref+4,ya:yOf(da),yz:yOf(dz)})}));
-  const dyns=(Sg.dyn||[]).map(([bi,ni,t])=>{const i=nAt(bi,ni);return i<0?null:{i,t,y:Math.max(bot+SG_LS*1.9,yOf(pd(i))+st*4.4)}}).filter(Boolean);
+  const artI=new Set((Sg.art||[]).map(([bi,ni])=>nAt(bi,ni)));const dyns=(Sg.dyn||[]).map(([bi,ni,t])=>{const i=nAt(bi,ni);return i<0?null:{i,t,y:Math.max(bot+SG_LS*1.9,yOf(pd(i))+st*(artI.has(i)?6.2:4.4))}}).filter(Boolean);
   const arcLow=Math.max(0,...arcs.filter(a=>a.below).map(a=>Math.max(a.ya,a.yz)+st*3.7)),dynLow=Math.max(0,...dyns.map(d=>d.y));
   const lowY=Math.max(bot,...GS.notes.filter(n=>n.n).map(n=>yOf(n.n.o*7+LIDX[n.n.l])+(n.len<4?0:0))),fy=S?Math.max(300,lowY+34,arcLow+20,dynLow+24):0;if(S)SG_H=Math.max(420,fy+120);else SG_H=Math.max(160,lowY+30,arcLow+10,dynLow+12);
   /* 小節線、小節號、休止符（依原始譜面計算拍點） */
@@ -2323,6 +2342,9 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
     h+=`<g id="sgn${i}">${g}</g>`});
   arcs.forEach(({a,z,k,below,ya,yz})=>{const s=below?1:-1,off=st*1.3,t=k==='ti'?st*1.1:0,x1=X(GS.notes[a].start)+t,x2=X(GS.notes[z].start)-t,y1=ya+s*off,y2=yz+s*off,bul=Math.min(st*2.4,(x2-x1)*.12+st*.5),mx=(x1+x2)/2,my=(below?Math.max(y1,y2):Math.min(y1,y2))+s*bul;
     h+=`<path d="M${x1} ${y1} Q${mx} ${my+s*st*.55} ${x2} ${y2} Q${mx} ${my} ${x1} ${y1}Z" fill="${ink}" stroke="${ink}" stroke-width="1"/>`});
+  (Sg.art||[]).forEach(([bi,ni,t])=>{const i=nAt(bi,ni);if(i<0)return;const d=pd(i),y=yOf(d),up=i in dirOf?dirOf[i]:d<ref+4,s=up?1:-1,x=X(GS.notes[i].start);
+    if(t.includes('.'))h+=`<circle cx="${x}" cy="${y+s*st*1.9}" r="${st*.3}" fill="${ink}"/>`;
+    if(t.includes('>')){const ay=y+s*st*(t.includes('.')?3.3:2.3);h+=`<path d="M${x-st*.9} ${ay-st*.45} L${x+st*.9} ${ay} L${x-st*.9} ${ay+st*.45}" fill="none" stroke="${ink}" stroke-width="2"/>`}});
   dyns.forEach(({i,t,y})=>{h+=`<text x="${X(GS.notes[i].start)-st*.4}" y="${y}" text-anchor="middle" font-family="'Times New Roman',Georgia,serif" font-style="italic" font-weight="900" font-size="${SG_LS*1.4}" fill="${ink}">${t}</text>`});
   h+=beam+`<line x1="${GS.beats*PXB+6}" x2="${GS.beats*PXB+6}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/><line x1="${GS.beats*PXB+12}" x2="${GS.beats*PXB+12}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="5"/>`;
   /* fixed layer: five lines across the whole width, clef, key signature, time signature */
