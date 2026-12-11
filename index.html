@@ -484,7 +484,8 @@ td select,td input{min-height:38px;padding:4px 8px}
       <label class="wide"><b>用哪個樂器的譜輸入</b><select id="edRef"></select></label><label class="wide"><b>調號（這個樂器譜上看到的）</b><select id="edKey"></select></label></div>
     <div class="edtool"><span class="edlab">音符長短</span><button class="btn sm" data-edur="4">𝅝 全音符<small style="opacity:.75;margin-left:4px">4拍</small></button><button class="btn sm" data-edur="3">𝅗𝅥. 附點二分<small style="opacity:.75;margin-left:4px">3拍</small></button><button class="btn sm" data-edur="2">𝅗𝅥 二分<small style="opacity:.75;margin-left:4px">2拍</small></button><button class="btn sm" data-edur="1.5">♩. 附點四分<small style="opacity:.75;margin-left:4px">1½拍</small></button><button class="btn sm" data-edur="1">♩ 四分<small style="opacity:.75;margin-left:4px">1拍</small></button><button class="btn sm" data-edur="0.5">♪ 八分<small style="opacity:.75;margin-left:4px">½拍</small></button><button class="btn sm" data-edur="0.25">𝅘𝅥𝅯 十六分<small style="opacity:.75;margin-left:4px">¼拍</small></button></div>
     <div class="edtool"><span class="edlab">臨時記號</span><button class="btn sm" data-eacc="b">♭ 降</button><button class="btn sm" data-eacc="n">♮ 還原</button><button class="btn sm" data-eacc="#">♯ 升</button>
-      <button class="btn sm" data-ed="rest">𝄽 休止符</button><button class="btn sm" data-ed="del">⌫ 刪除</button><button class="btn sm" data-ed="undo">↶ 復原</button></div>
+      </div>
+    <div class="edtool"><span class="edlab">休止符</span><button class="btn sm" data-erest="4">𝄻 全休止符<small style="opacity:.75;margin-left:4px">4拍／整小節</small></button><button class="btn sm" data-erest="2">𝄼 二分休止符<small style="opacity:.75;margin-left:4px">2拍</small></button><button class="btn sm" data-erest="1">𝄽 四分休止符<small style="opacity:.75;margin-left:4px">1拍</small></button><button class="btn sm" data-erest=".5">𝄾 八分休止符<small style="opacity:.75;margin-left:4px">½拍</small></button><button class="btn sm" data-ed="del">⌫ 刪除</button><button class="btn sm" data-ed="undo">↶ 復原</button></div>
     <p class="who edhelp">先選音符長短，再點五線譜上的位置放音。橘色虛線是下一個音會放的位置；點已經放好的音可以選取修改。</p>
     <div id="edStaff"></div><p class="who" id="edInfo" style="margin:6px 0"></p>
     <div class="edtool" id="edSelBox"><b id="edSelMsg" style="margin-right:6px"></b><button class="btn sm" data-ed="up">▲ 升高</button><button class="btn sm" data-ed="down">▼ 降低</button><button class="btn sm" data-ed="left">◀ 前一個</button><button class="btn sm" data-ed="right">下一個 ▶</button>
@@ -2113,23 +2114,23 @@ const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳�
    m:[[[4,1],[4,.5],[5,.5],[4,1],[2,1]],[[0,1],[2,1],[4,2]],[[5,1],[5,1],[4,1],[2,1]],[[1,1],[4,1],[4,2]],[[4,1],[4,.5],[5,.5],[4,1],[2,.5],[1,.5]],
       [[0,1],[2,1],[4,2]],[[5,1],[5,.5],[5,.5],[4,.5],[4,.5],[2,1]],[[1,1],[4,1],[0,2]],[[3,1],[3,1],[5,2]],[[4,1],[4,.5],[4,.5],[2,2]],[[1,1],[3,1],[5,2]],
       [[2,1],[4,.5],[4,.5],[0,1],[2,1]],[[4,1],[4,.5],[5,.5],[4,1],[2,1]],[[3,1],[4,1],[5,2]],[[4,1],[4,.5],[5,.5],[4,.5],[4,.5],[2,1]],[[1,1],[4,1],[0,2]]]},
-  {id:'frere',lines:[[1,4],[5,8],[9,12],[13,16]],lnames:['第一部','第二部','第三部','第四部'],book:1,page:10,no:5,n:'Frère Jacques',sub:'法國輪唱曲・四部輪奏',bpm:112,ts:[2,4],
+  {id:'frere',rep:{e:[15]},lines:[[1,4],[5,8],[9,12],[13,16]],lnames:['第一部','第二部','第三部','第四部'],book:1,page:10,no:5,n:'Frère Jacques',sub:'法國輪唱曲・四部輪奏',bpm:112,ts:[2,4],
    m:[[[0,1],[1,1]],[[2,1],[0,1]],[[0,1],[1,1]],[[2,1],[0,1]],[[2,1],[3,1]],[[4,2]],[[2,1],[3,1]],[[4,2]],
       [[4,.5],[5,.5],[4,.5],[3,.5]],[[2,1],[0,1]],[[4,.5],[5,.5],[4,.5],[3,.5]],[[2,1],[0,1]],[[0,1],[4,1]],[[0,2]],[[0,1],[4,1]],[[0,2]]]},
   {id:'yankee',kf:-1,book:1,page:11,no:3,n:'Yankee Doodle',sub:'美國民謠・F大調',bpm:110,ts:[2,4],sl:[[3,0,3,1],[6,0,6,1]],
    m:[[[3,.5],[3,.5],[4,.5],[5,.5]],[[3,.5],[5,.5],[4,.5],[0,.5]],[[3,.5],[3,.5],[4,.5],[5,.5]],[[3,1],[2,1]],[[3,.5],[3,.5],[4,.5],[5,.5]],[[6,.5,-1],[5,.5],[4,.5],[3,.5]],[[2,.5],[0,.5],[1,.5],[2,.5]],[[3,1],[3,1]]]},
   {id:'goodnight',kf:-1,book:1,page:11,no:5,n:'Good Night, Ladies',sub:'美國民謠（1847）・旋律聲部',bpm:84,ts:[4,4],sl:[[5,0,5,2]],
    m:[[[5,2],[3,2]],[[0,1],[3,2],[null,1]],[[5,2],[3,2]],[[4,1],[4,2],[null,1]],[[5,2],[3,2]],[[6,1,-1],[6,2,-1],[6,1,-1]],[[5,1],[5,1],[4,1],[4,1]],[[3,4]]]},
-  {id:'oldman',book:1,page:11,no:7,n:'This Old Man',sub:'英國兒歌・C大調',bpm:112,ts:[4,4],sl:[[2,0,2,1],[3,3,3,4],[5,0,5,4],[7,0,7,2]],
+  {id:'oldman',rep:{e:[7]},book:1,page:11,no:7,n:'This Old Man',sub:'英國兒歌・C大調',bpm:112,ts:[4,4],sl:[[2,0,2,1],[3,3,3,4],[5,0,5,4],[7,0,7,2]],
    m:[[[4,1],[2,1],[4,2]],[[4,1],[2,1],[4,2]],[[5,1],[4,1],[3,1],[2,1]],[[1,1],[2,1],[3,1],[2,.5],[3,.5]],
       [[4,1],[0,1],[0,.5],[0,.5],[0,1]],[[0,.5],[1,.5],[2,.5],[3,.5],[4,2]],[[4,1],[1,1],[1,1],[3,1]],[[2,1],[1,1],[0,1],[null,1]]]},
   {id:'skiplou',lines:[[1,5],[6,11],[12,16]],book:1,page:12,no:3,n:'Skip to My Lou',sub:'美國民謠・C大調',bpm:120,ts:[4,4],sl:[[6,1,6,3],[14,1,14,3]],
    m:[[[2,1],[2,.5],[2,.5],[0,.5],[0,.5],[0,1]],[[2,1],[2,1],[4,2]],[[1,1],[1,.5],[1,.5],[-1,.5],[-1,.5],[-1,1]],[[1,1],[1,1],[3,2]],[[2,1],[2,.5],[2,.5],[0,.5],[0,.5],[0,1]],
       [[2,1],[2,1],[4,2]],[[1,1],[2,.5],[3,.5],[2,1],[1,1]],[[0,2],[0,2]],[[2,2],[0,2]],[[2,1],[2,.5],[2,.5],[4,2]],[[1,2],[-1,2]],
       [[1,1],[1,.5],[1,.5],[3,2]],[[2,2],[0,2]],[[2,1],[2,.5],[2,.5],[4,2]],[[1,1],[2,.5],[3,.5],[2,1],[1,1]],[[0,2],[0,2]]]},
-  {id:'musicair',kf:-1,pick:1,lines:[[1,5],[6,9]],book:1,page:12,no:4,n:'Music in the Air',sub:'魯特（1857）・F大調',bpm:84,ts:[4,4],sl:[[2,0,2,1],[6,0,6,1]],
+  {id:'musicair',rep:{e:[8]},kf:-1,pick:1,lines:[[1,5],[6,9]],book:1,page:12,no:4,n:'Music in the Air',sub:'魯特（1857）・F大調',bpm:84,ts:[4,4],sl:[[2,0,2,1],[6,0,6,1]],
    m:[[[0,1]],[[5,1],[5,1],[5,1],[5,1]],[[6,2,-1],[5,2]],[[4,.5],[4,.5],[4,.5],[4,.5],[5,1],[4,1]],[[3,3],[0,1]],[[5,1],[5,1],[5,1],[5,1]],[[6,2,-1],[5,2]],[[4,.5],[4,.5],[4,.5],[4,.5],[5,1],[4,1]],[[3,3]]]},
-  {id:'tomdooley',kf:-1,book:1,page:12,no:5,n:'Tom Dooley',sub:'美國民謠・F大調',bpm:120,ts:[4,4],
+  {id:'tomdooley',rep:{e:[7]},kf:-1,book:1,page:12,no:5,n:'Tom Dooley',sub:'美國民謠・F大調',bpm:120,ts:[4,4],
    m:[[[0,1],[0,.5],[0,.5],[1,1],[3,1]],[[5,1],[5,3]],[[0,1],[0,.5],[0,.5],[1,1],[3,1]],[[4,4]],[[0,1],[0,.5],[0,.5],[1,1],[3,1]],[[4,1],[4,3]],[[4,1],[4,.5],[4,.5],[3,1],[1,1]],[[3,3],[null,1]]]},
   {id:'faith',kf:-1,lines:[[1,8],[9,16],[17,24]],book:1,page:13,no:2,n:'Faith of Our Fathers',sub:'聖詩（1864）・F大調',bpm:80,ts:[3,4],
    sl:[[1,0,1,1],[2,0,2,1],[6,0,6,1],[9,0,9,1],[10,0,10,1],[14,0,14,1]],dyn:[[0,0,'f'],[4,0,'p'],[8,0,'f'],[12,0,'p'],[16,0,'f']],
@@ -2143,7 +2144,7 @@ const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳�
   {id:'camptown',lines:[[1,8],[9,16]],book:1,page:14,no:3,n:'Camptown Races',sub:'佛斯特（1850）・C大調',bpm:120,ts:[4,4],dyn:[[0,0,'f']],art:[[0,0,'.'],[0,1,'.'],[0,2,'.'],[0,3,'.'],[1,0,'.'],[1,1,'.'],[2,0,'.'],[3,0,'.'],[4,0,'.'],[4,1,'.'],[4,2,'.'],[4,3,'.'],[5,0,'.'],[5,1,'.'],[6,1,'.'],[6,2,'.'],[12,0,'.'],[12,1,'.'],[12,2,'.'],[12,3,'.'],[13,0,'.'],[13,1,'.'],[14,1,'.'],[14,2,'.'],[2,1,'>'],[3,1,'>']],
    m:[[[3,1],[3,1],[1,1],[3,1]],[[4,1],[3,1],[1,2]],[[1,1],[0,3]],[[1,1],[0,3]],[[3,1],[3,1],[1,1],[3,1]],[[4,1],[3,1],[1,2]],[[0,2],[1,1],[0,1]],[[-1,4,-1]],
       [[-1,2,-1],[1,1],[3,1]],[[6,4,-1]],[[4,2],[6,1,-1],[4,1]],[[3,3],[1,1]],[[3,1],[3,1],[1,1],[3,1]],[[4,1],[3,1],[1,2]],[[0,2],[1,1],[0,1]],[[-1,4,-1]]]},
-  {id:'bucket',kf:-1,pick:1,lines:[[1,5],[6,9]],book:1,page:14,no:4,n:"There's a Hole in the Bucket",sub:'傳統民謠・旋律聲部',bpm:96,ts:[3,4],sl:[[1,0,1,1],[5,0,5,1]],dyn:[[0,0,'p'],[4,3,'f']],
+  {id:'bucket',rep:{e:[8]},kf:-1,pick:1,lines:[[1,5],[6,9]],book:1,page:14,no:4,n:"There's a Hole in the Bucket",sub:'傳統民謠・旋律聲部',bpm:96,ts:[3,4],sl:[[1,0,1,1],[5,0,5,1]],dyn:[[0,0,'p'],[4,3,'f']],
    art:[[1,1,'.'],[2,3,'.'],[3,3,'.'],[5,1,'.'],[6,3,'.'],[7,3,'.']],
    m:[[[3,.5],[4,.5]],[[5,1],[3,1],[0,1]],[[1,.5],[3,.5],[null,1],[0,1]],[[1,.5],[3,.5],[null,1],[0,1]],[[1,.5],[3,.5],[null,1],[3,.5],[4,.5]],
       [[5,1],[3,1],[0,1]],[[1,.5],[3,.5],[null,1],[0,1]],[[1,.5],[3,.5],[null,1],[4,1]],[[3,2]]]},
@@ -2457,7 +2458,7 @@ function edPitch(p,wa,sc){const i=sc.findIndex(n=>n.o*7+LIDX[n.l]===p);if(i<0)re
 function edKeyAcc(l){return sgKeySig(TR[ED.D.ref],{kf:ED.D.kf}).acc[l]||0}
 function edPlay(x){if(!x||x.d==null)return;const I=TR[ED.D.ref],sc=edSc(),n=sc[x.d];try{const c=ac();c.resume&&c.resume();sgTone(c.currentTime+.03,hz(midiOf({...n,a:n.a+(x.a||0)})+I.tr),.4)}catch(_){}}
 function edRestSvg(x,bot,LS,len,cap,ink){const st=LS/2,mid=bot-2*LS;
-  if(len>=4||len>=cap&&len>=3)return`<rect x="${x-st}" y="${bot-3*LS}" width="${st*2}" height="${st*.9}" fill="${ink}"/>`;
+  if(len>=4||len>=cap)return`<rect x="${x-st}" y="${bot-3*LS}" width="${st*2}" height="${st*.9}" fill="${ink}"/>`;
   if(len>=2)return`<rect x="${x-st}" y="${mid-st*.9}" width="${st*2}" height="${st*.9}" fill="${ink}"/>`+(len===3?`<circle cx="${x+st*1.8}" cy="${mid-st}" r="${st*.3}" fill="${ink}"/>`:'');
   if(len>=1)return`<path d="M${x-st*.3} ${mid-3*st} l${st*.9} ${st*1.3} l${-st*.8} ${st*.9} l${st*.9} ${st*1.2} c${-st*1.2} ${-st*.5} ${-st*1.3} ${st*.6} ${-st*.4} ${st*1.4}" fill="none" stroke="${ink}" stroke-width="${st*.42}" stroke-linejoin="round" stroke-linecap="round"/>`;
   return`<circle cx="${x-st*.35}" cy="${mid-st*.9}" r="${st*.42}" fill="${ink}"/><path d="M${x-st*.35} ${mid-st*.6} Q${x+st*.3} ${mid-st*.4} ${x+st*.7} ${mid-st*1.2} L${x-st*.1} ${mid+st*1.6}" fill="none" stroke="${ink}" stroke-width="${st*.28}" stroke-linecap="round"/>`+(len<.5?`<path d="M${x+st*.1} ${mid+st*.2} Q${x+st*.5} ${mid+st*.3} ${x+st*.8} ${mid-st*.2}" fill="none" stroke="${ink}" stroke-width="${st*.28}"/>`:'')}
@@ -2483,7 +2484,7 @@ function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef
       B.ev.forEach(i=>{const x=D.ev[i],nx=x0+18+off+(beat/span)*(bw-30-off),sel=i===ED.sel,col=sel?'#e08a00':ink;beat+=x.l;
         ED.hit.push({i,x:nx,li});let g='';if(sel)g+=`<rect x="${nx-14}" y="${bot-4*LS-26}" width="28" height="${4*LS+60}" rx="6" fill="#ffd166" opacity=".35"/>`;
         if(ED.slA!=null&&x.k===ED.slA)g+=`<text x="${nx}" y="${bot-4*LS-30}" text-anchor="middle" font-size="12" font-weight="900" fill="#c06000">⌒起點</text>`;
-        if(x.d==null){g+=edRestSvg(nx,bot,LS,x.l,B.cap,col);notePos[x.k]={x:nx,y:bot-2*LS,li,up:true};h+=g;return}
+        if(x.d==null){g+=edRestSvg(nx,bot,LS,x.l,B.ev.length===1?B.cap:99,col);notePos[x.k]={x:nx,y:bot-2*LS,li,up:true};h+=g;return}
         const wn=edWritten(x,sc),p=wn.p,y=yOf(p),L=x.l,up=p<ref+4,hollow=L>=2,dot=[3,1.5,.75].includes(L);
         for(let q=bot+LS;q<=y+1;q+=LS)g+=`<line x1="${nx-13}" x2="${nx+13}" y1="${q}" y2="${q}" stroke="#2a1d0a" stroke-width="1.4"/>`;
         for(let q=bot-5*LS;q>=y-1;q-=LS)g+=`<line x1="${nx-13}" x2="${nx+13}" y1="${q}" y2="${q}" stroke="#2a1d0a" stroke-width="1.4"/>`;
@@ -2522,6 +2523,8 @@ function edSetPitch(i,dp){const x=ED.D.ev[i];if(!x||x.d==null)return;const sc=ed
 function edAct(a,v){const D=ED.D,s=ED.sel,x=s>=0?D.ev[s]:null;
   if(a==='dur'){ED.dur=+v;if(x){edSnap();x.l=+v}edRender();return}
   if(a==='acc'){ED.acc=ED.acc===v?'':v;if(x&&x.d!=null){const sc=edSc(),w=edWritten(x,sc),wa=ED.acc==='b'?-1:ED.acc==='#'?1:ED.acc==='n'?0:edKeyAcc(w.l),r=edPitch(w.p,wa,sc);if(r){edSnap();x.d=r.d;if(r.a)x.a=r.a;else delete x.a;edPlay(x)}}edRender();return}
+  if(a==='restn'){let L=+v;const bars=edBars(D);if(L===4&&!x){const B=bars[bars.length-1],cap=B&&B.sum<B.cap-1e-6?B.cap-B.sum:(D.ev.length?D.ts[0]:(D.pick||D.ts[0]));if(ED.cur===D.ev.length)L=Math.min(4,cap)}
+    edSnap();if(x){x.d=null;x.l=L;delete x.a;delete x.dy}else{D.ev.splice(ED.cur,0,{k:ED.nk++,d:null,l:L});ED.cur++}edRender();return}
   if(a==='rest'){edSnap();if(x){x.d=null;delete x.a;delete x.dy}else{D.ev.splice(ED.cur,0,{k:ED.nk++,d:null,l:ED.dur});ED.cur++}edRender();return}
   if(a==='up'||a==='down'){if(x)edSetPitch(s,a==='up'?1:-1);else toast('先點一個音');return}
   if(a==='left'){if(s>=0){ED.sel=Math.max(0,s-1);ED.cur=ED.sel+1}else ED.cur=Math.max(0,ED.cur-1);edRender();return}
@@ -2549,8 +2552,8 @@ async function edSave(){const D=ED.D;D.n=$('#edN').value.trim();D.sub=$('#edSub'
   const doc={data:JSON.stringify(D),by:ED.doc?ED.by:myKey(),byName:ED.doc?ED.byName:(heroInfo().name||''),t0:ED.t0||Date.now(),upd:Date.now()};
   try{await db.doc('songs/'+id).set(doc);ED.doc=id;ED.by=doc.by;ED.byName=doc.byName;ED.t0=doc.t0;ED.dirty=false;toast(+D.book?`已儲存！放在${BOOKS.find(o=>o.b===+D.book).n}第 ${D.page} 頁第 ${D.no} 首`:'已儲存！全部團的樂曲練習都看得到')}catch(e){toast('沒有存到（需要老師權限）')}}
 async function edDelete(S){if(!confirm(`確定要刪除「${S.n}」嗎？刪除後無法復原。`))return;try{await db.doc('songs/'+S.doc).delete();toast('已刪除')}catch(_){toast('沒有刪除成功')}}
-$('#sgEdit').addEventListener('click',e=>{if(!ED)return;const b=e.target.closest('[data-ed],[data-edur],[data-eacc]');
-  if(b){if(b.dataset.edur)edAct('dur',b.dataset.edur);else if(b.dataset.eacc)edAct('acc',b.dataset.eacc);else edAct(b.dataset.ed);return}edClick(e)});
+$('#sgEdit').addEventListener('click',e=>{if(!ED)return;const b=e.target.closest('[data-ed],[data-edur],[data-eacc],[data-erest]');
+  if(b){if(b.dataset.erest)edAct('restn',b.dataset.erest);else if(b.dataset.edur)edAct('dur',b.dataset.edur);else if(b.dataset.eacc)edAct('acc',b.dataset.eacc);else edAct(b.dataset.ed);return}edClick(e)});
 $('#edDyn').addEventListener('change',e=>edAct('dyn',e.target.value));
 $('#edBook').addEventListener('change',e=>{ED.D.book=+e.target.value;ED.dirty=true;document.querySelectorAll('#sgEdit .edplace').forEach(x=>x.classList.toggle('hide',!ED.D.book))});
 $('#edPage').addEventListener('input',e=>{ED.D.page=+e.target.value||0;ED.dirty=true});$('#edNo').addEventListener('input',e=>{ED.D.no=+e.target.value||0;ED.dirty=true});
