@@ -2099,7 +2099,10 @@ const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳�
       [[5,1],[4,1],[5,1],[6,1,-1]],[[5,2],[4,1],[5,1]],[[6,1,-1],[5,1],[4,1],[3,1]],[[2,2],[3,1],[6,1,-1]],[[5,2],[4,1.5],[3,.5]],[[3,3]]]},
   {id:'jingle',lines:[[1,8],[9,16]],book:1,page:19,no:2,n:'Jingle Bells',sub:'美國民謠・C大調',bpm:120,ts:[4,4],dyn:[[0,0,'f']],
    m:[[[2,1],[2,1],[2,2]],[[2,1],[2,1],[2,2]],[[2,1],[4,1],[0,1.5],[1,.5]],[[2,4]],[[3,1],[3,1],[3,1.5],[3,.5]],[[3,1],[2,1],[2,1],[2,.5],[2,.5]],[[2,1],[1,1],[1,1],[2,1]],[[1,2],[4,2]],
-      [[2,1],[2,1],[2,2]],[[2,1],[2,1],[2,2]],[[2,1],[4,1],[0,1.5],[1,.5]],[[2,4]],[[3,1],[3,1],[3,1.5],[3,.5]],[[3,1],[2,1],[2,1],[2,.5],[2,.5]],[[4,1],[4,1],[3,1],[1,1]],[[0,4]]]}];
+      [[2,1],[2,1],[2,2]],[[2,1],[2,1],[2,2]],[[2,1],[4,1],[0,1.5],[1,.5]],[[2,4]],[[3,1],[3,1],[3,1.5],[3,.5]],[[3,1],[2,1],[2,1],[2,.5],[2,.5]],[[4,1],[4,1],[3,1],[1,1]],[[0,4]]]},
+  {id:'erie',kf:-1,pick:1,lines:[[1,5],[6,9]],book:1,page:15,no:4,n:'Erie Canal',sub:'美國民謠（1905）・F大調',bpm:100,ts:[4,4],sl:[[4,0,4,1]],dyn:[[0,0,'f']],
+   m:[[[5,1]],[[1,1],[1,1],[3,1],[3,.5],[3,.5]],[[4,1],[4,1],[5,2]],[[5,1],[5,1],[5,1],[1,.5],[2,.5]],[[3,.5],[1,.5],[2,1],[1,1],[5,.5],[5,.5]],
+      [[1,1],[1,1],[3,.5],[3,.5],[3,.5],[3,.5]],[[4,1],[4,1],[5,2]],[[5,1],[5,1],[5,1],[1,.5],[2,.5]],[[3,.5],[1,.5],[2,1],[1,1]]]}];
 /* 技巧練習（基礎練習艙）：用各樂器長音音階的位置，0 = Do */
 const q=a=>a.map(d=>[d,1]),bar4=a=>{const o=[];for(let i=0;i<a.length;i+=4)o.push(a.slice(i,i+4));return o};
 const TECH=[
@@ -2327,9 +2330,9 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
   const clefT=clef==='f'?`<g transform="translate(14 ${o-14*k}) scale(${k})"><path d="M30 64 C28 46 64 44 63 66 C62 86 44 98 26 106" fill="none" stroke="${ink}" stroke-width="3.4" stroke-linecap="round"/><circle cx="31" cy="64" r="5" fill="${ink}"/><circle cx="72" cy="57" r="3.2" fill="${ink}"/><circle cx="72" cy="71" r="3.2" fill="${ink}"/></g>`
     :`<g transform="translate(10 ${o}) scale(${k})"><path d="M50 100 L40 22 C38 8 56 10 53 28 C51 42 25 52 25 72 C25 90 58 93 59 76 C60 61 38 58 37 71 C37 79 44 82 49 78" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 100 C52 112 38 114 38 106" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/><circle cx="41" cy="106" r="4.5" fill="${ink}"/></g>`;
   let lines='';for(let i=0;i<5;i++)lines+=`<line x1="0" x2="4000" y1="${bot-i*SG_LS}" y2="${bot-i*SG_LS}" stroke="#2a1d0a" stroke-width="1.6"/>`;
-  const kx0=(clef==='f'?112:90)*SG_LS/18,pos=KS_POS[clef==='f'?'f':'g'][ks.kf<0?'f':'s'];let ksT='';
+  const kx0=(clef==='f'?112:98)*SG_LS/18,pos=KS_POS[clef==='f'?'f':'g'][ks.kf<0?'f':'s'];let ksT='';
   for(let i=0;i<nks;i++){const y=yOf(pos[i]);ksT+=`<text x="${kx0+i*SG_LS*.62}" y="${y+(ks.kf<0?SG_LS*.28:SG_LS*.45)}" font-size="${SG_LS*1.5}" fill="${ink}" text-anchor="middle">${ks.kf<0?'♭':'♯'}</text>`}
-  const tx=(clef==='f'?130:104)*SG_LS/18+ksW+(nks?SG_LS*.6:0);const ts=`<text x="${tx}" y="${bot-2*SG_LS-4}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${(Sg.ts||[4,4])[0]}</text><text x="${tx}" y="${bot-2}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${(Sg.ts||[4,4])[1]}</text>`;
+  const tx=(clef==='f'?130:112)*SG_LS/18+ksW+(nks?SG_LS*.6:0);const ts=`<text x="${tx}" y="${bot-2*SG_LS-4}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${(Sg.ts||[4,4])[0]}</text><text x="${tx}" y="${bot-2}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${(Sg.ts||[4,4])[1]}</text>`;
   $('#sgStaff').innerHTML=`<svg class="sgfix" width="100%" height="${SG_H}">${lines}<line x1="2" x2="2" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="2"/>${clefT}${ksT}${ts}</svg>
     <div class="sgstw" style="left:${SG_L}px"><svg id="sgStaffIn" viewBox="0 0 ${w} ${SG_H}" width="${w}" height="${SG_H}">${h}</svg></div><div class="sgcur" style="left:${SG_CUR}px"></div>`;$('#sgStaff').style.height=SG_H+'px';GS.nst={}}
 function sgStaffUpd(beat){const el=$('#sgStaffIn');if(!el)return;el.style.transform=`translateX(${SG_CUR-SG_L-30-beat*GS.SPX}px)`;
@@ -2377,7 +2380,7 @@ function edRestSvg(x,bot,LS,len,cap,ink){const st=LS/2,mid=bot-2*LS;
   return`<circle cx="${x-st*.35}" cy="${mid-st*.9}" r="${st*.42}" fill="${ink}"/><path d="M${x-st*.35} ${mid-st*.6} Q${x+st*.3} ${mid-st*.4} ${x+st*.7} ${mid-st*1.2} L${x-st*.1} ${mid+st*1.6}" fill="none" stroke="${ink}" stroke-width="${st*.28}" stroke-linecap="round"/>`+(len<.5?`<path d="M${x+st*.1} ${mid+st*.2} Q${x+st*.5} ${mid+st*.3} ${x+st*.8} ${mid-st*.2}" fill="none" stroke="${ink}" stroke-width="${st*.28}"/>`:'')}
 function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef==='f'?18:30,ks=sgKeySig(I,{kf:D.kf}),nks=Math.abs(ks.kf),bars=edBars(D);
   const W=1000,LH=190,LS=16,st=8,ink='#1a1630',BPL=4,nl=Math.max(1,Math.ceil(bars.length/BPL));let h='';ED.hit=[];ED.lines=[];
-  const kx0=(clef==='f'?112:90)*LS/18,ksW=nks*LS*.62,pos=KS_POS[clef==='f'?'f':'g'][ks.kf<0?'f':'s'];
+  const kx0=(clef==='f'?112:98)*LS/18,ksW=nks*LS*.62,pos=KS_POS[clef==='f'?'f':'g'][ks.kf<0?'f':'s'];
   const notePos={};
   for(let li=0;li<nl;li++){const bot=li*LH+112,yOf=p=>bot-(p-ref)*st,k=LS/14,o=bot-92*k;ED.lines.push({top:li*LH,bot,ref});
     for(let i=0;i<5;i++)h+=`<line x1="0" x2="${W}" y1="${bot-i*LS}" y2="${bot-i*LS}" stroke="#2a1d0a" stroke-width="1.4"/>`;
@@ -2386,7 +2389,7 @@ function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef
       :`<g transform="translate(10 ${o}) scale(${k})"><path d="M50 100 L40 22 C38 8 56 10 53 28 C51 42 25 52 25 72 C25 90 58 93 59 76 C60 61 38 58 37 71 C37 79 44 82 49 78" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 100 C52 112 38 114 38 106" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/><circle cx="41" cy="106" r="4.5" fill="${ink}"/></g>`;
     for(let i=0;i<nks;i++)h+=`<text x="${kx0+i*LS*.62}" y="${yOf(pos[i])+(ks.kf<0?LS*.28:LS*.45)}" font-size="${LS*1.5}" fill="${ink}" text-anchor="middle">${ks.kf<0?'♭':'♯'}</text>`;
     let hx=kx0+ksW+LS*1.2;
-    if(li===0){const tx=(clef==='f'?130:104)*LS/18+ksW+(nks?LS*.6:0);h+=`<text x="${tx}" y="${bot-2*LS-3}" font-size="${LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${D.ts[0]}</text><text x="${tx}" y="${bot-2}" font-size="${LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${D.ts[1]}</text>`;hx=tx+LS*1.6}
+    if(li===0){const tx=(clef==='f'?130:112)*LS/18+ksW+(nks?LS*.6:0);h+=`<text x="${tx}" y="${bot-2*LS-3}" font-size="${LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${D.ts[0]}</text><text x="${tx}" y="${bot-2}" font-size="${LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${D.ts[1]}</text>`;hx=tx+LS*1.6}
     const lb=bars.slice(li*BPL,li*BPL+BPL),bw=(W-hx-8)/BPL;
     lb.forEach((B,bj)=>{const bi=li*BPL+bj,x0=hx+bj*bw,x1=x0+bw,span=Math.max(B.cap,B.sum);let beat=0,barAcc={};
       if(B.over)h+=`<rect x="${x0}" y="${bot-4*LS-6}" width="${bw}" height="${4*LS+12}" fill="#e0464b" opacity=".16"/><text x="${x0+bw/2}" y="${bot-4*LS-12}" text-anchor="middle" font-size="13" font-weight="900" fill="#c0392b">拍數超過 ${B.sum}/${B.cap}</text>`;
