@@ -2222,7 +2222,7 @@ function barSeq(S,from,to){const R=S.rep||{},st=new Set(R.s||[]),en=new Set(R.e|
 const scAt=(sc,d)=>sc[d]?sc[d]:d<0&&sc[d+7]?{...sc[d+7],o:sc[d+7].o-1}:d>=sc.length&&sc[d-7]?{...sc[d-7],o:sc[d-7].o+1}:null;
 const VSEMI=[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[0,1,1],[1,0,1],[1,1,1]];
 function fingAt(I,sc,d,acc){if(!I.f)return null;const n=scAt(sc,d);if(!n)return null;const m=midiOf(n)+(acc||0);
-  if(I.kind==='valve'||I.kind==='slide'){let best=null;for(const c of [d,d+1,d+2,d-1]){const f=I.f[c],nc=sc[c];if(f==null||!nc)continue;const diff=midiOf(nc)-m;if(diff<0)continue;
+  if(I.kind==='valve'||I.kind==='slide'){let best=null;for(const c of [d,d+1,d+2,d+3,d+4,d-1]){const f=I.f[c],nc=sc[c];if(f==null||!nc)continue;const diff=midiOf(nc)-m;if(diff<0)continue;
       const s0=I.kind==='slide'?f:f[0]*2+f[1]+f[2]*3,s=s0+diff;if(I.kind==='slide'?s<=7:s<=6){if(!best||diff<best.diff)best={diff,f:I.kind==='slide'?s:(diff?VSEMI[s]:f)}}}
     return best?best.f:null}
   return acc?null:(I.f[d]||null)}
@@ -2487,10 +2487,11 @@ function edInsUI(){const D=ED.D,all=!(D.only&&D.only.length);
     (all?'':Object.entries(TR).map(([k,v])=>`<label class="${D.only.includes(k)?'on':''}"><input type="checkbox" data-eins="${k}" ${D.only.includes(k)?'checked':''}>${v.n}</label>`).join(''))}
 function edSnap(){ED.hist.push(JSON.stringify({D:ED.D,sel:ED.sel,cur:ED.cur}));if(ED.hist.length>80)ED.hist.shift();ED.dirty=true}
 function edSc(){return TR[ED.D.ref].scale.split(' ').map(parseN)}
-function edWritten(x,sc){const n=sc[x.d];return{l:n.l,o:n.o,a:n.a+(x.a||0),p:n.o*7+LIDX[n.l]}}
-function edPitch(p,wa,sc){const i=sc.findIndex(n=>n.o*7+LIDX[n.l]===p);if(i<0)return null;return{d:i,a:wa-sc[i].a}}
+function edWritten(x,sc){const n=scAt(sc,x.d);return{l:n.l,o:n.o,a:n.a+(x.a||0),p:n.o*7+LIDX[n.l]}}
+/* 輸入範圍：長音音階再往下 4 個音（小號可到低音 Fa♯／Sol）、往上 2 個音 */
+function edPitch(p,wa,sc){for(let i=-4;i<sc.length+2;i++){const n=scAt(sc,i);if(n&&n.o*7+LIDX[n.l]===p)return{d:i,a:wa-n.a}}return null}
 function edKeyAcc(l){return sgKeySig(TR[ED.D.ref],{kf:ED.D.kf}).acc[l]||0}
-function edPlay(x){if(!x||x.d==null)return;const I=TR[ED.D.ref],sc=edSc(),n=sc[x.d];try{const c=ac();c.resume&&c.resume();sgTone(c.currentTime+.03,hz(midiOf({...n,a:n.a+(x.a||0)})+I.tr),.4)}catch(_){}}
+function edPlay(x){if(!x||x.d==null)return;const I=TR[ED.D.ref],sc=edSc(),n=scAt(sc,x.d);try{const c=ac();c.resume&&c.resume();sgTone(c.currentTime+.03,hz(midiOf({...n,a:n.a+(x.a||0)})+I.tr),.4)}catch(_){}}
 function edRestSvg(x,bot,LS,len,cap,ink){const st=LS/2,mid=bot-2*LS;
   if(len>=4||len>=cap)return`<rect x="${x-st}" y="${bot-3*LS}" width="${st*2}" height="${st*.9}" fill="${ink}"/>`;
   if(len>=2)return`<rect x="${x-st}" y="${mid-st*.9}" width="${st*2}" height="${st*.9}" fill="${ink}"/>`+(len===3?`<circle cx="${x+st*1.8}" cy="${mid-st}" r="${st*.3}" fill="${ink}"/>`:'');
@@ -2572,7 +2573,7 @@ function edAct(a,v){const D=ED.D,s=ED.sel,x=s>=0?D.ev[s]:null;
     edSnap();const pr=ia<s?[ED.slA,x.k]:[x.k,ED.slA];D.sl=(D.sl||[]).filter(q=>!(q[0]===pr[0]&&q[1]===pr[1]));D.sl.push(pr);ED.slA=null;edRender();return}
   if(a==='unslur'){if(!x)return;const n=(D.sl||[]).length;D.sl=(D.sl||[]).filter(q=>!q.includes(x.k));if(D.sl.length!==n){edSnap();toast('已移除圓滑線')}else toast('這個音沒有圓滑線');edRender();return}
   if(a==='listen'){const sc=edSc(),I=TR[D.ref],c=ac();c.resume&&c.resume();const spb=60/(+D.bpm||90);let t=c.currentTime+.15;const from=s>=0?s:0;
-    D.ev.slice(from).forEach(q=>{if(q.d!=null){const n=sc[q.d];sgTone(t,hz(midiOf({...n,a:n.a+(q.a||0)})+I.tr),q.l*spb*.9)}t+=q.l*spb});return}
+    D.ev.slice(from).forEach(q=>{if(q.d!=null){const n=scAt(sc,q.d);sgTone(t,hz(midiOf({...n,a:n.a+(q.a||0)})+I.tr),q.l*spb*.9)}t+=q.l*spb});return}
   if(a==='try'){if(!D.ev.length){toast('還沒有輸入音符');return}const S=edToSong(D,'draft');sg.fromEdit=true;sgPre({key:'draft',S,from:1,to:S.m.length,n:(D.n||'未命名樂曲')+'（試玩）',kind:'song'});return}
   if(a.startsWith('rp_')){if(!x){toast('先點這個小節裡的一個音');return}const t=a.slice(3),bars=edBars(D),B=bars.find(b=>b.ev.includes(s)),ks=B.ev.map(i=>D.ev[i].k);D.rk=D.rk||{};const L=D.rk[t]||[];edSnap();
     if(L.some(k=>ks.includes(k)))D.rk[t]=L.filter(k=>!ks.includes(k));else{D.rk[t]=L.concat([x.k]);if(t==='v1'||t==='v2'){const o=t==='v1'?'v2':'v1';D.rk[o]=(D.rk[o]||[]).filter(k=>!ks.includes(k))}}
