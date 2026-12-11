@@ -480,6 +480,7 @@ td select,td input{min-height:38px;padding:4px 8px}
       <label><b>速度</b><input id="edBpm" type="number" min="30" max="200" value="90"></label>
       <label><b>拍號</b><select id="edTs"><option value="2">2/4</option><option value="3">3/4</option><option value="4">4/4</option></select></label>
       <label><b>弱起拍</b><select id="edPick"><option value="0">沒有</option><option value="1">1 拍</option><option value="2">2 拍</option><option value="3">3 拍</option></select></label>
+      <label class="wide"><b>放在哪裡</b><select id="edBook"><option value="0">老師自編曲目（不放進課本）</option><option value="1">第一冊</option><option value="2">第二冊</option></select></label><label class="edplace"><b>第幾頁</b><input id="edPage" type="number" min="1" max="99" placeholder="例如 20"></label><label class="edplace"><b>第幾首</b><input id="edNo" type="number" min="1" max="20" placeholder="例如 3"></label>
       <label class="wide"><b>用哪個樂器的譜輸入</b><select id="edRef"></select></label><label class="wide"><b>調號（這個樂器譜上看到的）</b><select id="edKey"></select></label></div>
     <div class="edtool"><span class="edlab">音符長短</span><button class="btn sm" data-edur="4">𝅝 全音符<small style="opacity:.75;margin-left:4px">4拍</small></button><button class="btn sm" data-edur="3">𝅗𝅥. 附點二分<small style="opacity:.75;margin-left:4px">3拍</small></button><button class="btn sm" data-edur="2">𝅗𝅥 二分<small style="opacity:.75;margin-left:4px">2拍</small></button><button class="btn sm" data-edur="1.5">♩. 附點四分<small style="opacity:.75;margin-left:4px">1½拍</small></button><button class="btn sm" data-edur="1">♩ 四分<small style="opacity:.75;margin-left:4px">1拍</small></button><button class="btn sm" data-edur="0.5">♪ 八分<small style="opacity:.75;margin-left:4px">½拍</small></button><button class="btn sm" data-edur="0.25">𝅘𝅥𝅯 十六分<small style="opacity:.75;margin-left:4px">¼拍</small></button></div>
     <div class="edtool"><span class="edlab">臨時記號</span><button class="btn sm" data-eacc="b">♭ 降</button><button class="btn sm" data-eacc="n">♮ 還原</button><button class="btn sm" data-eacc="#">♯ 升</button>
@@ -2207,10 +2208,10 @@ function renderSong(){if(sg.run)return;if(sg.fromEdit&&ED){sg.fromEdit=false;edS
     $('#sgCards').innerHTML=`<div class="ck ck-${st}">${['idle','battle','sing'].map(k=>`<img class="ckbg ${k===st?'on':''}" src="img/ck_${k}.webp" alt="" draggable="false">`).join('')}
       <button class="ckp ckl ${sgCk&&!sg.sing?'on':''}" data-smode="0"><b>戰鬥模式</b><span>吹奏打怪獸</span></button>
       <button class="ckp ckr ${sgCk&&sg.sing?'on':''}" data-smode="1"><b>看譜模式</b><span>看五線譜唱唱名</span></button>
-      ${sgCk?BOOKS.map((o,i)=>{const n=SONGS.filter(x=>x.book===o.b).length;return `<button class="ckbk ckbk${i}" data-sbook="${o.b}" style="--c:${o.c}"><span class="ckimg"><img src="img/book_b${i+1}.webp?v=6" alt="${esc(o.n)}" draggable="false"></span><b>${o.n}</b>${o.sub?`<i>${o.sub}</i>`:''}<span>${n?n+' 首':'還沒有曲目'}</span></button>`}).join(''):`<div class="ckhint">選擇模式</div>`}</div>
+      ${sgCk?BOOKS.map((o,i)=>{const n=allSongs().filter(x=>x.book===o.b).length;return `<button class="ckbk ckbk${i}" data-sbook="${o.b}" style="--c:${o.c}"><span class="ckimg"><img src="img/book_b${i+1}.webp?v=6" alt="${esc(o.n)}" draggable="false"></span><b>${o.n}</b>${o.sub?`<i>${o.sub}</i>`:''}<span>${n?n+' 首':'還沒有曲目'}</span></button>`}).join(''):`<div class="ckhint">選擇模式</div>`}</div>
       ${sgCk?`<div style="text-align:center;margin-top:12px"><button class="btn" data-sbook="c" style="border-color:#ffd166;min-height:52px;font-size:18px">🎼 老師自編曲目（${CUSTOM.length} 首）</button></div>`:''}<p class="who" style="text-align:center;margin:8px 0 0">${sgCk?(sg.sing?'看譜模式：跟著五線譜用唱名唱出來（高低八度都算對）':'戰鬥模式：吹出正確的音，擊退外星怪獸'):'先在上面選樂器，再點控制台的面板選模式'}</p>`;return}
   $('#sgTabs').innerHTML=[['all','全部'],['song','🎵 整首'],['seg','✂️ 分段挑戰']].map(([k,t])=>`<button class="btn sm ${sg.filter===k?'pri':''}" data-sflt="${k}">${t}</button>`).join('');
-  const list=bk.b==='c'?CUSTOM:SONGS.filter(x=>x.book===bk.b).sort((a,c)=>a.page-c.page||a.no-c.no);
+  const list=bk.b==='c'?CUSTOM:allSongs().filter(x=>x.book===bk.b).sort((a,c)=>a.page-c.page||a.no-c.no);
   if(bk.b==='c'){$('#sgTabs').insertAdjacentHTML('beforeend',isTeacher()?'<button class="btn sm pri" data-snew="1" style="margin-left:auto">＋ 新增樂譜</button>':'');
     if(!list.length){$('#sgCards').innerHTML=`<p class="who">還沒有老師自編的曲目。${isTeacher()?'按右上角「＋ 新增樂譜」，用點選的方式輸入。':'等老師輸入後，這裡就會出現。'}</p>`;return}}
   if(!list.length){$('#sgCards').innerHTML=`<p class="who">${bk.n}還沒有曲目。把課本那一頁拍照傳給 Claude，就能加進來。</p>`;return}
@@ -2219,10 +2220,10 @@ function renderSong(){if(sg.run)return;if(sg.fromEdit&&ED){sg.fromEdit=false;edS
   if(bk.b!=='c'&&(sg.page==null||!allPages.includes(sg.page))){sg.page=null;$('#sgTabs').innerHTML='';$('#sgBookBack').textContent='📚 回書架';$('#sgHead').textContent='📖 '+bk.n+(bk.sub?'・'+bk.sub:'');
     $('#sgCards').innerHTML=`<p class="who" style="margin:0 0 10px">選一頁開始練習</p><div class="sgpgrid">${allPages.map(pg=>{const ss=list.filter(x=>x.page===pg),ws=ss.map(S=>SGB[bestKey({key:S.id})]||{}),st=ws.reduce((a,b)=>a+(b.stars||0),0);
       return `<button class="sgpgbtn" data-spage="${pg}"><b>第 ${pg} 頁</b><span>${ss.length} 首</span><span class="st">${st?'★ '+st+' / '+ss.length*3:'還沒挑戰'}</span><i>${ss.map(S=>esc(S.n)).join('・')}</i></button>`}).join('')}</div>`;return}
-  const pages=bk.b==='c'?allPages:[sg.page];
-  $('#sgCards').innerHTML=pages.map(pg=>`<div class="sgpage"><h3>${pg?`第 ${pg} 頁`:'🎼 老師自編曲目・全部團都看得到'}</h3>${list.filter(x=>x.page===pg).map(S=>{
+  const pages=bk.b==='c'?[0]:[sg.page];
+  $('#sgCards').innerHTML=pages.map(pg=>`<div class="sgpage"><h3>${pg?`第 ${pg} 頁`:'🎼 老師自編曲目・全部團都看得到'}</h3>${(bk.b==='c'?list:list.filter(x=>x.page===pg)).map(S=>{
     const es=sgEntries().filter(e=>e.S===S&&(sg.filter==='all'||sg.filter===e.kind));
-    return `<div class="sgsong"><div class="sgno">第 ${S.no} 首${S.custom?`<span class="who" style="font-weight:400;margin-left:8px">${S.sub?esc(S.sub)+'・':''}${esc(S.byName||'老師')} 輸入</span>${canEdSong(S)?`<button class="btn sm" data-sedit="${S.doc}" style="margin-left:8px">✏️ 編輯</button><button class="btn sm" data-sdel="${S.doc}">🗑 刪除</button>`:''}`:''}</div><div class="sgrow">${es.map(e=>{const b=SGB[bestKey(e)]||{},nn=sgNotes(e).notes.length;
+    return `<div class="sgsong"><div class="sgno">第 ${bk.b==='c'?S.cno:S.no} 首${S.custom?`<span class="who" style="font-weight:400;margin-left:8px">${bk.b==='c'&&S.book!=='c'?'📖 '+(BOOKS.find(o=>o.b===S.book)||{n:''}).n+'第 '+S.page+' 頁第 '+S.no+' 首・':''}${S.sub?esc(S.sub)+'・':''}${esc(S.byName||'老師')} 輸入</span>${canEdSong(S)?`<button class="btn sm" data-sedit="${S.doc}" style="margin-left:8px">✏️ 編輯</button><button class="btn sm" data-sdel="${S.doc}">🗑 刪除</button>`:''}`:''}</div><div class="sgrow">${es.map(e=>{const b=SGB[bestKey(e)]||{},nn=sgNotes(e).notes.length;
       return `<button class="sgcard ${e.kind}" data-sent="${esc(e.key)}"><b>${e.kind==='song'?esc(S.n):esc(e.n.split('・').pop())}</b><span class="who">${e.kind==='song'?'整首・':''}第 ${e.from}–${e.to} 小節・${nn} 個音</span><span class="st">${[0,1,2].map(i=>i<(b.stars||0)?'★':'☆').join('')}</span>${b.score?`<span class="who">最佳 ${b.score} 分</span>`:''}</button>`}).join('')}</div></div>`}).join('')}</div>`).join('');
 }
 /* ---------- pre-start ---------- */
@@ -2422,14 +2423,14 @@ function edToSong(D,id){const bars=edBars(D).filter(b=>b.ev.length),pos={},idx={
   const m=bars.map(b=>b.ev.map(i=>{const x=D.ev[i];return x.d==null?[null,x.l]:x.a?[x.d,x.l,x.a]:[x.d,x.l]}));
   const sl=[],ti=[];(D.sl||[]).forEach(([a,z])=>{if(!pos[a]||!pos[z])return;const ea=D.ev[idx[a]],ez=D.ev[idx[z]];(idx[z]===idx[a]+1&&ea.d!=null&&ea.d===ez.d&&(ea.a||0)===(ez.a||0)?ti:sl).push([...pos[a],...pos[z]])});
   const dyn=D.ev.filter(x=>x.dy&&pos[x.k]).map(x=>[...pos[x.k],x.dy]);
-  return{id,book:'c',page:0,no:0,n:D.n||'未命名樂曲',sub:D.sub||'',bpm:+D.bpm||90,ts:D.ts,pick:D.pick||0,kf:D.kf||0,m:m.length?m:[[[null,D.ts[0]]]],sl,ti,dyn,custom:true}}
+  const inBk=+D.book>0&&+D.page>0;return{id,book:inBk?+D.book:'c',page:inBk?+D.page:0,no:inBk?(+D.no||1):0,n:D.n||'未命名樂曲',sub:D.sub||'',bpm:+D.bpm||90,ts:D.ts,pick:D.pick||0,kf:D.kf||0,m:m.length?m:[[[null,D.ts[0]]]],sl,ti,dyn,custom:true}}
 function songsSnap(q){CUSTOM=q.docs.map(d=>{const v=d.data();try{const D=JSON.parse(v.data);return{...edToSong(D,'c_'+d.id),doc:d.id,by:v.by||'',byName:v.byName||'',t0:v.t0||0,D}}catch(_){return null}}).filter(Boolean).sort((a,b)=>a.t0-b.t0);
-  CUSTOM.forEach((S,i)=>S.no=i+1);render()}
+  CUSTOM.forEach((S,i)=>{S.cno=i+1;if(S.book==='c')S.no=i+1});render()}
 function edOpen(S){const ins=S?S.D.ref:(TR[tr.ins].scale?tr.ins:'tp'),D=S?JSON.parse(JSON.stringify(S.D)):{n:'',sub:'',bpm:90,ts:[4,4],pick:0,ref:ins,kf:0,ev:[],sl:[]};
   if(!TR[D.ref]||!TR[D.ref].scale)D.ref='tp';ED={doc:S?S.doc:null,by:S?S.by:'',byName:S?S.byName:'',t0:S?S.t0:0,D,sel:-1,cur:D.ev.length,dur:1,acc:'',hist:[],slA:null,nk:1+Math.max(0,...D.ev.map(x=>x.k)),dirty:false};edShow()}
 function edShow(){sgShow('sgEdit');const D=ED.D,I=TR[D.ref];
   $('#edTitle').textContent=ED.doc?'✏️ 編輯樂譜':'🎼 新增樂譜';
-  $('#edN').value=D.n;$('#edSub').value=D.sub;$('#edBpm').value=D.bpm;$('#edTs').value=D.ts[0];$('#edPick').value=D.pick||0;
+  $('#edBook').value=String(D.book||0);$('#edPage').value=D.page||'';$('#edNo').value=D.no||'';document.querySelectorAll('#sgEdit .edplace').forEach(x=>x.classList.toggle('hide',!(+D.book)));$('#edN').value=D.n;$('#edSub').value=D.sub;$('#edBpm').value=D.bpm;$('#edTs').value=D.ts[0];$('#edPick').value=D.pick||0;
   $('#edRef').innerHTML=Object.entries(TR).filter(([k,v])=>v.scale).map(([k,v])=>`<option value="${k}" ${k===D.ref?'selected':''}>${v.n}（${v.key} 記譜${v.clef==='f'?'・低音譜號':''}）</option>`).join('');
   const w=D.kf+(KEYF[I.key]||0);$('#edKey').innerHTML=ED_KEYS.concat(ED_KEYS.some(x=>x[0]===w)?[]:[[w,w+' 個']]).map(([v,t])=>`<option value="${v}" ${v===w?'selected':''}>${t}</option>`).join('');
   edRender()}
@@ -2520,15 +2521,17 @@ function edAct(a,v){const D=ED.D,s=ED.sel,x=s>=0?D.ev[s]:null;
   if(a==='save'){edSave();return}
   if(a==='close'){if(ED.dirty&&!confirm('還沒儲存，確定要離開嗎？'))return;ED=null;sg.fromEdit=false;renderSong();return}}
 async function edSave(){const D=ED.D;D.n=$('#edN').value.trim();D.sub=$('#edSub').value.trim();
-  if(!D.n){toast('請輸入曲名');$('#edN').focus();return}if(!D.ev.some(x=>x.d!=null)){toast('還沒有輸入音符');return}
+  if(!D.n){toast('請輸入曲名');$('#edN').focus();return}if(+D.book&&!(+D.page>0)){toast('請填要放在第幾頁');$('#edPage').focus();return}if(+D.book&&!(+D.no>0))D.no=1;if(!D.ev.some(x=>x.d!=null)){toast('還沒有輸入音符');return}
   const bars=edBars(D),ov=bars.findIndex(b=>b.over);if(ov>=0){toast(`第 ${ov+1} 小節拍數超過，請修改後再儲存`);return}
   if(!db){toast('請先登入');return}const id=ED.doc||('s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const doc={data:JSON.stringify(D),by:ED.doc?ED.by:myKey(),byName:ED.doc?ED.byName:(heroInfo().name||''),t0:ED.t0||Date.now(),upd:Date.now()};
-  try{await db.doc('songs/'+id).set(doc);ED.doc=id;ED.by=doc.by;ED.byName=doc.byName;ED.t0=doc.t0;ED.dirty=false;toast('已儲存！全部團的樂曲練習都看得到')}catch(e){toast('沒有存到（需要老師權限）')}}
+  try{await db.doc('songs/'+id).set(doc);ED.doc=id;ED.by=doc.by;ED.byName=doc.byName;ED.t0=doc.t0;ED.dirty=false;toast(+D.book?`已儲存！放在${BOOKS.find(o=>o.b===+D.book).n}第 ${D.page} 頁第 ${D.no} 首`:'已儲存！全部團的樂曲練習都看得到')}catch(e){toast('沒有存到（需要老師權限）')}}
 async function edDelete(S){if(!confirm(`確定要刪除「${S.n}」嗎？刪除後無法復原。`))return;try{await db.doc('songs/'+S.doc).delete();toast('已刪除')}catch(_){toast('沒有刪除成功')}}
 $('#sgEdit').addEventListener('click',e=>{if(!ED)return;const b=e.target.closest('[data-ed],[data-edur],[data-eacc]');
   if(b){if(b.dataset.edur)edAct('dur',b.dataset.edur);else if(b.dataset.eacc)edAct('acc',b.dataset.eacc);else edAct(b.dataset.ed);return}edClick(e)});
 $('#edDyn').addEventListener('change',e=>edAct('dyn',e.target.value));
+$('#edBook').addEventListener('change',e=>{ED.D.book=+e.target.value;ED.dirty=true;document.querySelectorAll('#sgEdit .edplace').forEach(x=>x.classList.toggle('hide',!ED.D.book))});
+$('#edPage').addEventListener('input',e=>{ED.D.page=+e.target.value||0;ED.dirty=true});$('#edNo').addEventListener('input',e=>{ED.D.no=+e.target.value||0;ED.dirty=true});
 $('#edN').addEventListener('input',e=>{ED.D.n=e.target.value;ED.dirty=true});$('#edSub').addEventListener('input',e=>{ED.D.sub=e.target.value;ED.dirty=true});
 $('#edBpm').addEventListener('change',e=>{ED.D.bpm=Math.max(30,Math.min(200,+e.target.value||90));e.target.value=ED.D.bpm;ED.dirty=true});
 $('#edTs').addEventListener('change',e=>{edSnap();ED.D.ts=[+e.target.value,4];if(ED.D.pick>=ED.D.ts[0])ED.D.pick=0;edShow()});
