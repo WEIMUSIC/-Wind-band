@@ -2108,6 +2108,13 @@ const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳�
   {id:'jingle',lines:[[1,8],[9,16]],book:1,page:19,no:2,n:'Jingle Bells',sub:'美國民謠・C大調',bpm:120,ts:[4,4],dyn:[[0,0,'f']],
    m:[[[2,1],[2,1],[2,2]],[[2,1],[2,1],[2,2]],[[2,1],[4,1],[0,1.5],[1,.5]],[[2,4]],[[3,1],[3,1],[3,1.5],[3,.5]],[[3,1],[2,1],[2,1],[2,.5],[2,.5]],[[2,1],[1,1],[1,1],[2,1]],[[1,2],[4,2]],
       [[2,1],[2,1],[2,2]],[[2,1],[2,1],[2,2]],[[2,1],[4,1],[0,1.5],[1,.5]],[[2,4]],[[3,1],[3,1],[3,1.5],[3,.5]],[[3,1],[2,1],[2,1],[2,.5],[2,.5]],[[4,1],[4,1],[3,1],[1,1]],[[0,4]]]},
+  {id:'saints',pick:1.5,rep:{e:[16]},lines:[[1,9],[10,17]],book:1,page:25,no:5,n:'When the Saints Go Marching In',sub:'美國靈歌・2/4 拍',bpm:112,ts:[2,4],dyn:[[0,0,'f']],
+   ti:[[1,0,2,0],[3,0,4,0],[7,0,8,0],[11,1,12,0],[15,0,16,0]],sl:[[12,1,12,2]],
+   m:[[[0,.5],[2,.5],[3,.5]],[[4,2]],[[4,.5],[0,.5],[2,.5],[3,.5]],[[4,2]],[[4,.5],[0,.5],[2,.5],[3,.5]],[[4,1],[2,1]],[[0,1],[2,1]],[[1,2]],[[1,1],[2,.5],[1,.5]],
+      [[0,1.5],[0,.5]],[[2,1],[4,1]],[[4,.5],[3,1.5]],[[3,1],[2,.5],[3,.5]],[[4,1],[2,1]],[[0,1],[1,1]],[[0,2]],[[0,.5]]]},
+  {id:'worried',kf:-1,pick:1,lines:[[1,9],[10,17]],book:1,page:25,no:6,n:'Worried Man Blues',sub:'美國民謠・F大調',bpm:96,ts:[4,4],dyn:[[0,0,'mf']],sl:[[12,2,12,4]],ti:[[15,0,16,0]],
+   m:[[[0,1]],[[0,1.5],[0,.5],[0,.5],[1,1.5]],[[3,3],[4,1]],[[5,1.5],[5,.5],[5,.5],[4,1.5]],[[3,3],[2,1]],[[1,1.5],[1,.5],[1,.5],[2,1.5]],[[4,3],[2,1]],[[4,1.5],[4,.5],[4,.5],[2,1.5]],[[0,3],[0,1]],
+      [[0,1.5],[0,.5],[0,.5],[1,1.5]],[[3,3],[4,1]],[[5,1.5],[5,.5],[5,.5],[4,1.5]],[[3,.5],[null,.5],[3,1],[2,1],[3,1]],[[4,3],[4,.5],[4,.5]],[[4,1],[6,1,-1],[5,.5],[4,1.5]],[[3,4]],[[3,3]]]},
   {id:'homerange',kf:-1,pick:1,rep:{segno:9,fine:16,ds:24},lines:[[1,9],[10,17],[18,25]],lnames:['第一行','第二行（𝄋 到 Fine）','第三行（D.S.）'],book:1,page:23,no:1,n:'Home on the Range',sub:'美國民謠・D.S. al Fine',bpm:84,ts:[3,4],dyn:[[0,0,'mf']],
    sl:[[1,0,1,1],[2,1,3,0],[4,1,5,0],[6,0,6,1],[9,0,9,1],[10,1,11,0],[14,0,14,1],[18,0,18,1],[22,0,22,1]],ti:[[7,0,8,0],[15,0,16,0],[19,0,20,0],[23,0,24,0]],
    m:[[[0,1]],[[0,1],[3,1],[4,1]],[[5,2],[3,.5],[2,.5]],[[1,1.5],[8,.5],[8,1]],[[7,2],[5,.5],[6,.5,-1]],[[7,2],[3,.5],[3,.5]],[[3,1],[2,1],[3,1]],[[4,3]],[[4,2],[0,1]],
@@ -2313,11 +2320,11 @@ function sgPreLoop(){cancelAnimationFrame(sg.raf);const loop=()=>{if($('#sgPre')
 /* ---------- game ---------- */
 const LEAD=4;let GS=null;
 function sgStart(){const e=sg.ent;if(!e)return;const I=TR[tr.ins],{notes,beats}=sgNotes(e);if(!notes.length)return;
-  const c=ac();c.resume&&c.resume();const spb=60/(e.S.bpm*sg.speed),bpb0=(e.S.ts||[4,4])[0],pk0=e.from===1?(e.S.pick||0):0,lb0=bpb0<3?bpb0*2:bpb0,lead=lb0+(pk0?bpb0-pk0:0);/* 預備拍：數一整小節；有弱起拍時再數到弱起拍前 */
+  const c=ac();c.resume&&c.resume();const spb=60/(e.S.bpm*sg.speed),bpb0=(e.S.ts||[4,4])[0],pk0=e.from===1?(e.S.pick||0):0,lb0=bpb0<3?bpb0*2:bpb0,fl0=pk0?Math.floor(bpb0-pk0+1e-9):0,off0=pk0?(bpb0-pk0)-fl0:0,lead=lb0+fl0+off0;/* 弱起拍不是整拍（例如 1.5 拍）時，節拍器仍對齊拍點 *//* 預備拍：數一整小節；有弱起拍時再數到弱起拍前 */
   GS={e,I,notes,beats,spb,lead,bpb0,t0:c.currentTime+.3+lead*spb,hearts:10,score:0,combo:0,maxc:0,fever:false,np:0,ng:0,nm:0,ltot:notes.filter(n=>n.len>=2&&!n.tie).length,lok:0,fx:[],streak:0,lastF:0,art:true,peak:0,prevR:0,scoring:!!an,done:false};
   notes.forEach(n=>{n.res=n.tie?'tie':null;n.mt=0;n.hold=0;n.htot=0});
-  for(let i=0;i<lead;i++)click(c.currentTime+.3+i*spb,i%bpb0===0);
-  {const bpb=(e.S.ts||[4,4])[0],pk=e.from===1?(e.S.pick||0):0;if(sg.metro)for(let b=0;b<beats;b++)click(GS.t0+b*spb,((b-pk)%bpb+bpb)%bpb===0,sg.demo)}
+  {const nC=lb0+fl0+(off0>1e-6?1:0);for(let i=0;i<nC;i++)click(c.currentTime+.3+i*spb,i%bpb0===0)}
+  {const G0=GS.t0-off0*spb;if(sg.metro)for(let k=off0>1e-6?1:0;G0+k*spb<GS.t0+beats*spb-1e-6;k++)click(G0+k*spb,(k+fl0)%bpb0===0,sg.demo)}
   if(sg.demo)notes.forEach((n,i)=>{if(n.tie)return;let L=n.len;for(let j=i+1;notes[j]&&notes[j].tie;j++)L+=notes[j].len;sgTone(GS.t0+n.start*spb,n.hz,L*spb*.9)});
   $('#sgNowLab').textContent='現在'+sgV();$('#sgGame').classList.toggle('sing',sg.sing);sgTog();sgShow('sgGame');sgStaff();sg.run=true;cancelAnimationFrame(sg.raf);
   $('#sgMode').textContent=GS.scoring?'':'沒有麥克風：練習模式（不計分），到 GitHub 網站版並允許麥克風才能闖關';
