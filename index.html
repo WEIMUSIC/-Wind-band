@@ -2049,7 +2049,20 @@ const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳�
   m:[[[5,1],[5,1],[5,1],[5,1]],[[4,1],[4,1],[4,2]],[[3,1],[3,1],[3,1],[3,1]],[[5,4]],
      [[1,1],[1,1],[1,1],[1,1]],[[0,1],[0,1],[3,2]],[[0,1],[1,1],[2,1],[3,1]],[[4,4]],
      [[5,1],[5,1],[5,1],[5,1]],[[4,1],[4,1],[4,2]],[[3,1],[3,1],[3,1],[3,1]],[[5,4]],
-     [[1,1],[1,1],[1,1],[1,1]],[[0,1],[0,1],[3,2]],[[4,1],[3,1],[4,1],[5,1]],[[3,4]]]}];
+     [[1,1],[1,1],[1,1],[1,1]],[[0,1],[0,1],[3,2]],[[4,1],[3,1],[4,1],[5,1]],[[3,4]]]},
+  /* 第 17 頁（依低音號譜，音階位置 0＝Do＝降B；[位置, 拍數, 臨時記號]，位置 null＝休止符）*/
+  {id:'bbscale',book:1,page:17,no:3,n:'降 B 大調音階與和弦',sub:'音階・分解和弦',bpm:80,ts:[4,4],
+   m:[[[0,1],[1,1],[2,1],[3,1]],[[4,1],[5,1],[6,1],[7,1]],[[6,1],[5,1],[4,1],[3,1]],[[2,1],[1,1],[0,2]],[[0,2],[2,2]],[[4,2],[4,2]],[[0,4]],[[0,4]]]},
+  {id:'polly',lines:[[1,5],[6,11],[12,16]],book:1,page:17,no:4,n:'Polly Wolly Doodle',sub:'美國民謠・降E大調',bpm:100,ts:[4,4],pick:1,
+   m:[[[3,.5],[4,.5]],
+      [[5,1],[5,1],[3,.5],[null,.5],[3,.5],[4,.5]],[[5,1],[5,1],[3,.5],[null,.5],[3,1]],[[5,.5],[5,.5],[5,.5],[5,.5],[6,.5,-1],[6,.5,-1],[5,.5],[5,.5]],[[4,3],[2,.5],[3,.5]],
+      [[4,1],[4,1],[2,.5],[null,.5],[2,.5],[3,.5]],[[4,1],[4,1],[2,.5],[null,.5],[4,1]],[[7,.5],[7,.5],[7,.5],[7,.5],[6,.5,-1],[6,.5,-1],[4,.5],[4,.5]],[[3,3],[3,.5],[4,.5]],
+      [[5,3],[3,.5],[4,.5]],[[5,3],[3,.5],[4,.5]],[[5,1],[5,1],[6,1,-1],[5,1]],[[4,3],[2,.5],[3,.5]],
+      [[4,1],[4,1],[2,.5],[null,.5],[2,.5],[3,.5]],[[4,1],[4,1],[2,.5],[null,.5],[4,1]],[[7,.5],[7,.5],[7,.5],[7,.5],[6,.5,-1],[6,.5,-1],[4,.5],[4,.5]],[[3,3]]]},
+  {id:'evening',lines:[[1,6],[7,12],[13,18]],lnames:['第一部','第二部','第三部'],book:1,page:17,no:5,n:'Lovely Evening',sub:'傳統輪唱曲・三部輪奏',bpm:84,ts:[3,4],
+   m:[[[0,2],[1,1]],[[2,2],[0,1]],[[3,2],[2,1]],[[2,.5],[null,.5],[1,.5],[null,.5],[0,.5],[null,.5]],[[3,2],[2,1]],[[2,.5],[null,.5],[1,.5],[null,.5],[0,.5],[null,.5]],
+      [[2,2],[3,1]],[[4,2],[2,1]],[[5,2],[4,1]],[[4,.5],[null,.5],[3,.5],[null,.5],[2,.5],[null,.5]],[[5,2],[4,1]],[[4,.5],[null,.5],[3,.5],[null,.5],[2,.5],[null,.5]],
+      [[0,3]],[[4,3]],[[0,3]],[[4,3]],[[0,3]],[[0,3]]]}];
 /* 技巧練習（基礎練習艙）：用各樂器長音音階的位置，0 = Do */
 const q=a=>a.map(d=>[d,1]),bar4=a=>{const o=[];for(let i=0;i<a.length;i+=4)o.push(a.slice(i,i+4));return o};
 const TECH=[
@@ -2070,7 +2083,8 @@ const nSol=n=>n.n?FIXSOL[LIDX[n.n.l]]+(n.n.a<0?'♭':n.n.a>0?'♯':''):SOLD[n.d]
 const nCol=n=>ACOL[nIdx(n)];
 const LINES=['第一行','第二行','第三行','第四行','第五行','第六行'];
 /* every playable entry: whole song + each 4-bar line */
-function sgEntries(){const out=[];TECH.forEach(S=>out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'tech'}));SONGS.forEach(S=>{out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'song'});for(let i=0;i*4<S.m.length;i++)out.push({key:S.id+'_'+(i+1),S,from:i*4+1,to:Math.min(S.m.length,i*4+4),n:S.n+'・'+LINES[i],kind:'seg'})});return out}
+const sgLineOf=(S,bar)=>{const L=S.lines;if(!L)return Math.floor((bar-1)/4)+1;const i=L.findIndex(([a,z])=>bar>=a&&bar<=z);return i<0?1:i+1};
+function sgEntries(){const out=[];TECH.forEach(S=>out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'tech'}));SONGS.forEach(S=>{out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'song'});const L=S.lines||Array.from({length:Math.ceil(S.m.length/4)},(_,i)=>[i*4+1,Math.min(S.m.length,i*4+4)]);if(L.length>1)L.forEach(([a,z],i)=>out.push({key:S.id+'_'+(i+1),S,from:a,to:z,n:S.n+'・'+(S.lnames||LINES)[i],kind:'seg'}))});return out}
 let sg={sing:false,ssol:true,sfing:true,speed:.8,demo:true,metro:true,fhint:'both',filter:'all',book:0,ent:null,run:false,raf:0};
 try{const v=JSON.parse(localStorage.getItem('wb-song2')||'{}');['sing','ssol','sfing','speed','demo','metro','fhint','filter'].forEach(k=>{if(k in v)sg[k]=v[k]})}catch(_){}
 const sgSave=()=>{try{localStorage.setItem('wb-song2',JSON.stringify({sing:sg.sing,ssol:sg.ssol,sfing:sg.sfing,speed:sg.speed,demo:sg.demo,metro:sg.metro,fhint:sg.fhint,filter:sg.filter}))}catch(_){}};
@@ -2078,9 +2092,9 @@ let SGB={};try{SGB=JSON.parse(localStorage.getItem('wb-songbest')||'{}')}catch(_
 const bestKey=e=>(sg.sing?'唱|':'')+tr.ins+'|'+e.key;
 function sgNotes(e){const I=TR[tr.ins],sc=I.scale?I.scale.split(' ').map(parseN):[];let b=0;const out=[];
   /* 唱譜：整首一起移八度到好唱的音域，旋律線條不會中途跳八度 */
-  let shift=0;if(sg.sing){const ms=[];e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d])=>{if(sc[d])ms.push(midiOf(sc[d]))})});
+  let shift=0;if(sg.sing){const ms=[];e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d])=>{if(d!=null&&sc[d])ms.push(midiOf(sc[d]))})});
     if(ms.length){const lo=Math.min(...ms),hi=Math.max(...ms);shift=12*Math.round((66-(lo+hi)/2)/12)}}
-  e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d,len])=>{const n=sc[d]||null;out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?midiOf(n)+shift:midiOf(n)+I.tr):0,f:I.f?I.f[d]:null});b+=len})});return{notes:out,beats:b}}
+  e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d,len,acc])=>{if(d==null){b+=len;return}const n=sc[d]?(acc?{...sc[d],a:sc[d].a+acc}:sc[d]):null;out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?midiOf(n)+shift:midiOf(n)+I.tr):0,f:I.f?I.f[d]:null});b+=len})});return{notes:out,beats:b}}
 function sgShow(id){['sgMenu','sgPre','sgGame'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#sgResult').classList.add('hide')}
 /* ---------- menu ---------- */
 let sgCk=false;
@@ -2123,7 +2137,7 @@ function sgStart(){const e=sg.ent;if(!e)return;const I=TR[tr.ins],{notes,beats}=
   GS={e,I,notes,beats,spb,t0:c.currentTime+.3+lead*spb,hearts:10,score:0,combo:0,maxc:0,fever:false,np:0,ng:0,nm:0,ltot:notes.filter(n=>n.len>=2).length,lok:0,fx:[],streak:0,lastF:0,art:true,peak:0,prevR:0,scoring:!!an,done:false};
   notes.forEach(n=>{n.res=null;n.mt=0;n.hold=0;n.htot=0});
   for(let i=0;i<lead;i++)click(c.currentTime+.3+i*spb,i===0);
-  if(sg.metro)for(let b=0;b<beats;b++)click(GS.t0+b*spb,b%4===0,sg.demo);
+  {const bpb=(e.S.ts||[4,4])[0],pk=e.from===1?(e.S.pick||0):0;if(sg.metro)for(let b=0;b<beats;b++)click(GS.t0+b*spb,((b-pk)%bpb+bpb)%bpb===0,sg.demo)}
   if(sg.demo)notes.forEach(n=>sgTone(GS.t0+n.start*spb,n.hz,n.len*spb*.9));
   $('#sgNowLab').textContent='現在'+sgV();$('#sgGame').classList.toggle('sing',sg.sing);sgTog();sgShow('sgGame');sgStaff();sg.run=true;cancelAnimationFrame(sg.raf);
   $('#sgMode').textContent=GS.scoring?'':'沒有麥克風：練習模式（不計分），到 GitHub 網站版並允許麥克風才能闖關';
@@ -2163,7 +2177,7 @@ function sgFinish(win){if(GS.done)return;GS.done=true;sg.run=false;cancelAnimati
     <div class="sgst"><div><b>${sc}</b>得分（滿分 100）</div><div><b>${GS.maxc}</b>最高連擊</div><div><b>${GS.lok} / ${GS.ltot}</b>長音滿分</div>
       <div><b style="color:#ffe14d">${GS.np}</b>完美</div><div><b>${GS.ng}</b>很好</div><div><b style="color:#ff8a8a">${GS.nm}</b>漏掉</div></div>
     ${GS.scoring&&!GS.scoring?'':''}${!GS.scoring?'<p class="who">沒有麥克風所以沒有計分。請到 GitHub 網站版（weimusic.github.io/-Wind-band）並允許麥克風。</p>':''}
-    ${wk.length&&GS.e.kind==='song'?`<p>最需要加強：${wk.map(([b])=>{const i=Math.floor((b-1)/4);return `第 ${b} 小節`}).join('、')}　<button class="btn sm" data-sline="${Math.floor((wk[0][0]-1)/4)+1}">練習那一行</button></p>`:''}
+    ${wk.length&&GS.e.kind==='song'?`<p>最需要加強：${wk.map(([b])=>{const i=Math.floor((b-1)/4);return `第 ${b} 小節`}).join('、')}　<button class="btn sm" data-sline="${sgLineOf(GS.e.S,wk[0][0])}">練習那一行</button></p>`:''}
     <div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn pri" id="sgAgain" style="min-height:52px;font-size:18px">再玩一次</button><button class="btn" id="sgBack2">回選單</button></div></div>`;
   $('#sgResult').classList.remove('hide')}
 /* ---------- drawing ---------- */
@@ -2231,7 +2245,7 @@ function sgStaff(){const I=GS.I,S=sg.sing;SG_LS=S?24:18;SG_BOT=S?240:118;SG_H=S?
   const clefT=clef==='f'?`<g transform="translate(14 ${o-14*k}) scale(${k})"><path d="M30 64 C28 46 64 44 63 66 C62 86 44 98 26 106" fill="none" stroke="#1a1630" stroke-width="3.4" stroke-linecap="round"/><circle cx="31" cy="64" r="5" fill="#1a1630"/><circle cx="72" cy="57" r="3.2" fill="#1a1630"/><circle cx="72" cy="71" r="3.2" fill="#1a1630"/></g>`
     :`<g transform="translate(10 ${o}) scale(${k})"><path d="M50 100 L40 22 C38 8 56 10 53 28 C51 42 25 52 25 72 C25 90 58 93 59 76 C60 61 38 58 37 71 C37 79 44 82 49 78" fill="none" stroke="#1a1630" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 100 C52 112 38 114 38 106" fill="none" stroke="#1a1630" stroke-width="3.2" stroke-linecap="round"/><circle cx="41" cy="106" r="4.5" fill="#1a1630"/></g>`;
   let lines='';for(let i=0;i<5;i++)lines+=`<line x1="0" x2="4000" y1="${bot-i*SG_LS}" y2="${bot-i*SG_LS}" stroke="#2a1d0a" stroke-width="1.6"/>`;
-  const tx=(clef==='f'?130:104)*SG_LS/18;const ts=`<text x="${tx}" y="${bot-2*SG_LS-4}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="#1a1630" text-anchor="middle">4</text><text x="${tx}" y="${bot-2}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="#1a1630" text-anchor="middle">4</text>`;
+  const tx=(clef==='f'?130:104)*SG_LS/18;const ts=`<text x="${tx}" y="${bot-2*SG_LS-4}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="#1a1630" text-anchor="middle">${(GS.e.S.ts||[4,4])[0]}</text><text x="${tx}" y="${bot-2}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="#1a1630" text-anchor="middle">${(GS.e.S.ts||[4,4])[1]}</text>`;
   $('#sgStaff').innerHTML=`<svg class="sgfix" width="100%" height="${SG_H}">${lines}<line x1="2" x2="2" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="2"/>${clefT}${ts}</svg>
     <div class="sgstw" style="left:${SG_L}px"><svg id="sgStaffIn" viewBox="0 0 ${w} ${SG_H}" width="${w}" height="${SG_H}">${h}</svg></div><div class="sgcur" style="left:${SG_CUR}px"></div>`;$('#sgStaff').style.height=SG_H+'px';GS.nst={}}
 function sgStaffUpd(beat){const el=$('#sgStaffIn');if(!el)return;el.style.transform=`translateX(${SG_CUR-SG_L-30-beat*GS.SPX}px)`;
