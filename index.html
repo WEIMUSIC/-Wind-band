@@ -2290,10 +2290,10 @@ function sgPreLoop(){cancelAnimationFrame(sg.raf);const loop=()=>{if($('#sgPre')
 /* ---------- game ---------- */
 const LEAD=4;let GS=null;
 function sgStart(){const e=sg.ent;if(!e)return;const I=TR[tr.ins],{notes,beats}=sgNotes(e);if(!notes.length)return;
-  const c=ac();c.resume&&c.resume();const spb=60/(e.S.bpm*sg.speed),lead=4;
+  const c=ac();c.resume&&c.resume();const spb=60/(e.S.bpm*sg.speed),bpb0=(e.S.ts||[4,4])[0],pk0=e.from===1?(e.S.pick||0):0,lb0=bpb0<3?bpb0*2:bpb0,lead=lb0+(pk0?bpb0-pk0:0);/* 預備拍：數一整小節；有弱起拍時再數到弱起拍前 */
   GS={e,I,notes,beats,spb,t0:c.currentTime+.3+lead*spb,hearts:10,score:0,combo:0,maxc:0,fever:false,np:0,ng:0,nm:0,ltot:notes.filter(n=>n.len>=2&&!n.tie).length,lok:0,fx:[],streak:0,lastF:0,art:true,peak:0,prevR:0,scoring:!!an,done:false};
   notes.forEach(n=>{n.res=n.tie?'tie':null;n.mt=0;n.hold=0;n.htot=0});
-  for(let i=0;i<lead;i++)click(c.currentTime+.3+i*spb,i===0);
+  for(let i=0;i<lead;i++)click(c.currentTime+.3+i*spb,i%bpb0===0);
   {const bpb=(e.S.ts||[4,4])[0],pk=e.from===1?(e.S.pick||0):0;if(sg.metro)for(let b=0;b<beats;b++)click(GS.t0+b*spb,((b-pk)%bpb+bpb)%bpb===0,sg.demo)}
   if(sg.demo)notes.forEach((n,i)=>{if(n.tie)return;let L=n.len;for(let j=i+1;notes[j]&&notes[j].tie;j++)L+=notes[j].len;sgTone(GS.t0+n.start*spb,n.hz,L*spb*.9)});
   $('#sgNowLab').textContent='現在'+sgV();$('#sgGame').classList.toggle('sing',sg.sing);sgTog();sgShow('sgGame');sgStaff();sg.run=true;cancelAnimationFrame(sg.raf);
