@@ -1950,8 +1950,8 @@ function trSeq(){const I=TR[tr.ins];if(!I.scale)return[];const all=I.scale.split
 function staffSVG(n,clef){
   const d=n.o*7+LIDX[n.l],ref=clef==='f'?18:30,step=7,bot=92,y=bot-(d-ref)*step,x=150;let lines='';
   for(let i=0;i<5;i++)lines+=`<line x1="20" x2="260" y1="${bot-i*14}" y2="${bot-i*14}" stroke="#8fa9b7" stroke-width="1.5"/>`;
-  let ledg='';for(let p=bot+14;p<=y+1;p+=14)ledg+=`<line x1="${x-16}" x2="${x+16}" y1="${p}" y2="${p}" stroke="#8fa9b7" stroke-width="1.5"/>`;
-  for(let p=bot-70;p>=y-1;p-=14)ledg+=`<line x1="${x-16}" x2="${x+16}" y1="${p}" y2="${p}" stroke="#8fa9b7" stroke-width="1.5"/>`;
+  let ledg='';for(let p=bot+14;p<=y+1;p+=14)ledg+=`<line x1="${x-st*1.9}" x2="${x+st*1.9}" y1="${p}" y2="${p}" stroke="#8fa9b7" stroke-width="1.5"/>`;
+  for(let p=bot-70;p>=y-1;p-=14)ledg+=`<line x1="${x-st*1.9}" x2="${x+st*1.9}" y1="${p}" y2="${p}" stroke="#8fa9b7" stroke-width="1.5"/>`;
   const o=bot-92,clefT=clef==='f'?`<g transform="translate(0 ${o-14})" fill="#eaf2f6"><path d="M30 64 C28 46 64 44 63 66 C62 86 44 98 26 106" fill="none" stroke="#eaf2f6" stroke-width="3.2" stroke-linecap="round"/><circle cx="31" cy="64" r="5"/><circle cx="72" cy="57" r="3"/><circle cx="72" cy="71" r="3"/></g>`
     :`<g transform="translate(0 ${o})"><path d="M50 100 L40 22 C38 8 56 10 53 28 C51 42 25 52 25 72 C25 90 58 93 59 76 C60 61 38 58 37 71 C37 79 44 82 49 78" fill="none" stroke="#eaf2f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 100 C52 112 38 114 38 106" fill="none" stroke="#eaf2f6" stroke-width="3" stroke-linecap="round"/><circle cx="41" cy="106" r="4.5" fill="#eaf2f6"/></g>`;
   const acc=n.a?`<text x="${x-30}" y="${y+7}" font-size="26" fill="#ffd166" font-family="serif">${n.a<0?'♭':'♯'}</text>`:'';
@@ -2336,12 +2336,12 @@ const KS_POS={g:{f:[34,37,33,36,32,35,31],s:[38,35,39,36,33,37,34]},f:{f:[20,23,
 function sgKeySig(I,S){const kf=(KEYF[I.key]||0)+(S.kf||0),acc={};if(kf<0)for(let i=0;i<-kf;i++)acc[KS_FLAT[i]]=-1;if(kf>0)for(let i=0;i<kf;i++)acc[KS_SHARP[i]]=1;return{kf,acc}}
 function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:118;SG_H=S?420:160;const ks=sgKeySig(I,Sg),nks=Math.abs(ks.kf),ksW=nks*SG_LS*.62;
   SG_L=(S?180:140)+ksW+(nks?SG_LS*.6:0);SG_CUR=(S?400:330)+ksW+(nks?SG_LS*.6:0);const PXB=S?160:110;GS.SPX=PXB;const clef=I.clef||'g',ref=clef==='f'?18:30,st=SG_LS/2,bot=SG_BOT,w=GS.beats*PXB+600,ink='#1a1630';let h='',beam='';
-  const yOf=d=>bot-(d-ref)*st,X=b=>b*PXB+30;
+  const yOf=d=>bot-(d-ref)*st,X=b=>b*PXB+90;
   /* 圓滑線、連結線、強弱記號：資料用 [小節索引, 小節內第幾個(含休止符)] 指到音符 */
   const posMap={};{let b=0;Sg.m.forEach((bar,mi)=>{if(mi+1<GS.e.from||mi+1>GS.e.to)return;bar.forEach(([d,len],ni)=>{posMap[mi+'_'+ni]=b;b+=len})})}
   const nAt=(bi,ni)=>{const p=posMap[bi+'_'+ni];return p==null?-1:GS.notes.findIndex(n=>n.n&&Math.abs(n.start-p)<.01)},pd=i=>GS.notes[i].n.o*7+LIDX[GS.notes[i].n.l];
   const arcs=[];[['sl',Sg.sl],['ti',Sg.ti]].forEach(([k,L])=>(L||[]).forEach(([b1,n1,b2,n2])=>{const a=nAt(b1,n1),z=nAt(b2,n2);if(a<0||z<0)return;const da=pd(a),dz=pd(z);arcs.push({a,z,k,below:da<ref+4&&dz<ref+4,ya:yOf(da),yz:yOf(dz)})}));
-  const artI=new Set((Sg.art||[]).map(([bi,ni])=>nAt(bi,ni)));const dyns=(Sg.dyn||[]).map(([bi,ni,t])=>{const i=nAt(bi,ni);return i<0?null:{i,t,y:Math.max(bot+SG_LS*1.9,yOf(pd(i))+st*(artI.has(i)?6.2:4.4))}}).filter(Boolean);
+  const artI=new Set((Sg.art||[]).map(([bi,ni])=>nAt(bi,ni)));const dyns=(Sg.dyn||[]).map(([bi,ni,t])=>{const i=nAt(bi,ni);return i<0?null:{i,t,y:Math.max(bot+SG_LS*1.9,yOf(pd(i))+st*(pd(i)>=ref+4?9.6:artI.has(i)?6.2:4.4))}}).filter(Boolean);
   const arcLow=Math.max(0,...arcs.filter(a=>a.below).map(a=>Math.max(a.ya,a.yz)+st*3.7)),dynLow=Math.max(0,...dyns.map(d=>d.y));
   const lowY=Math.max(bot,...GS.notes.filter(n=>n.n).map(n=>yOf(n.n.o*7+LIDX[n.n.l])+(n.len<4?0:0))),fy=S?Math.max(300,lowY+34,arcLow+20,dynLow+24):0;if(S)SG_H=Math.max(420,fy+120);else SG_H=Math.max(160,lowY+30,arcLow+10,dynLow+12);
   /* 小節線、小節號、休止符（依原始譜面計算拍點） */
@@ -2370,8 +2370,8 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
   GS.notes.forEach((n,i)=>{const x=X(n.start);if(n.bar!==lastBar){lastBar=n.bar;barAcc={}}
     if(!n.n){h+=`<g id="sgn${i}"><rect x="${x-6}" y="${bot-2*SG_LS-6}" width="12" height="12" fill="${ink}"/></g>`;return}
     const d=info[i],y=yOf(d),L=n.len,hollow=L>=2,dot=Math.abs(L-3)<.01||Math.abs(L-1.5)<.01||Math.abs(L-.75)<.01,up=i in dirOf?dirOf[i]:d<ref+4;let g='';
-    for(let p=bot+SG_LS;p<=y+1;p+=SG_LS)g+=`<line x1="${x-16}" x2="${x+16}" y1="${p}" y2="${p}" stroke="#2a1d0a" stroke-width="1.6"/>`;
-    for(let p=bot-5*SG_LS;p>=y-1;p-=SG_LS)g+=`<line x1="${x-16}" x2="${x+16}" y1="${p}" y2="${p}" stroke="#2a1d0a" stroke-width="1.6"/>`;
+    for(let p=bot+SG_LS;p<=y+1;p+=SG_LS)g+=`<line x1="${x-st*1.9}" x2="${x+st*1.9}" y1="${p}" y2="${p}" stroke="#2a1d0a" stroke-width="1.6"/>`;
+    for(let p=bot-5*SG_LS;p>=y-1;p-=SG_LS)g+=`<line x1="${x-st*1.9}" x2="${x+st*1.9}" y1="${p}" y2="${p}" stroke="#2a1d0a" stroke-width="1.6"/>`;
     const key=n.n.l+n.n.o,want=n.n.a,has=key in barAcc?barAcc[key]:(ks.acc[n.n.l]||0);
     if(want!==has){barAcc[key]=want;g+=`<text x="${x-30}" y="${y+8}" font-size="26" fill="${ink}">${want<0?'♭':want>0?'♯':'♮'}</text>`}
     g+=`<ellipse class="nh" cx="${x}" cy="${y}" rx="${st*1.25}" ry="${st*.9}" transform="rotate(-20 ${x} ${y})" fill="${hollow?'#fffaf0':ink}" stroke="${ink}" stroke-width="2.6"/>`;
@@ -2386,7 +2386,7 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
     if(t.includes('.'))h+=`<circle cx="${x}" cy="${y+s*st*1.9}" r="${st*.3}" fill="${ink}"/>`;
     if(t.includes('>')){const ay=y+s*st*(t.includes('.')?3.3:2.3);h+=`<path d="M${x-st*.9} ${ay-st*.45} L${x+st*.9} ${ay} L${x-st*.9} ${ay+st*.45}" fill="none" stroke="${ink}" stroke-width="2"/>`}});
   dyns.forEach(({i,t,y})=>{h+=`<text x="${X(GS.notes[i].start)-st*.4}" y="${y}" text-anchor="middle" font-family="'Times New Roman',Georgia,serif" font-style="italic" font-weight="900" font-size="${SG_LS*1.4}" fill="${ink}">${t}</text>`});
-  h+=beam+`<line x1="${GS.beats*PXB+6}" x2="${GS.beats*PXB+6}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/><line x1="${GS.beats*PXB+12}" x2="${GS.beats*PXB+12}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="5"/>`;
+  h+=beam+`<line x1="${GS.beats*PXB+66}" x2="${GS.beats*PXB+66}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/><line x1="${GS.beats*PXB+72}" x2="${GS.beats*PXB+72}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="5"/>`;
   /* fixed layer: five lines across the whole width, clef, key signature, time signature */
   const k=SG_LS/14,o=bot-92*k;
   const clefT=clef==='f'?`<g transform="translate(14 ${o-14*k}) scale(${k})"><path d="M30 64 C28 46 64 44 63 66 C62 86 44 98 26 106" fill="none" stroke="${ink}" stroke-width="3.4" stroke-linecap="round"/><circle cx="31" cy="64" r="5" fill="${ink}"/><circle cx="72" cy="57" r="3.2" fill="${ink}"/><circle cx="72" cy="71" r="3.2" fill="${ink}"/></g>`
@@ -2397,7 +2397,7 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
   const tx=(clef==='f'?130:112)*SG_LS/18+ksW+(nks?SG_LS*.6:0);const ts=`<text x="${tx}" y="${bot-2*SG_LS-4}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${(Sg.ts||[4,4])[0]}</text><text x="${tx}" y="${bot-2}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${(Sg.ts||[4,4])[1]}</text>`;
   $('#sgStaff').innerHTML=`<svg class="sgfix" width="100%" height="${SG_H}">${lines}<line x1="2" x2="2" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="2"/>${clefT}${ksT}${ts}</svg>
     <div class="sgstw" style="left:${SG_L}px"><svg id="sgStaffIn" viewBox="0 0 ${w} ${SG_H}" width="${w}" height="${SG_H}">${h}</svg></div><div class="sgcur" style="left:${SG_CUR}px"></div>`;$('#sgStaff').style.height=SG_H+'px';GS.nst={}}
-function sgStaffUpd(beat){const el=$('#sgStaffIn');if(!el)return;el.style.transform=`translateX(${SG_CUR-SG_L-30-beat*GS.SPX}px)`;
+function sgStaffUpd(beat){const el=$('#sgStaffIn');if(!el)return;el.style.transform=`translateX(${SG_CUR-SG_L-90-beat*GS.SPX}px)`;
   GS.notes.forEach((n,i)=>{const cur=!n.res&&beat>=n.start-.3&&beat<n.start+n.len,st=n.res==='miss'?'m':n.res==='hit'||n.res==='hold'?'h':n.res==='pass'?'p':cur?'c':'';
     if(GS.nst[i]===st)return;GS.nst[i]=st;const g=document.getElementById('sgn'+i);if(!g)return;const col=st==='m'?'#e0464b':st==='h'?'#2bb673':st==='c'?'#e08a00':st==='p'?'#9a8a70':'#1a1630';
     g.querySelectorAll('.nh').forEach(x=>{x.setAttribute('stroke',col);if(x.getAttribute('fill')!=='#fffaf0')x.setAttribute('fill',col)});
