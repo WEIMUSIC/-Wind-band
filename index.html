@@ -2022,11 +2022,11 @@ const VOX={fl:{h:[1,.32,.12,.05,.02],lp:4200,att:.07,vib:[5,.004],br:.025},cl:{h
   tp:{h:[1,.85,.75,.62,.5,.4,.3,.24,.18,.13,.09],lp:5200,att:.025},tb:{h:[1,.78,.62,.48,.36,.26,.18,.12,.08],lp:2400,att:.045},
   eu:{h:[1,.6,.34,.2,.11,.06],lp:1700,att:.06},tu:{h:[1,.55,.28,.13,.06,.03],lp:850,att:.07},pc:{h:[1,.3],lp:2000,att:.01},vo:{h:[1,.45,.18,.08,.03],lp:2200,att:.09,vib:[5.5,.007]}};
 const pwCache={};
-function voice(ins,f,t,vol){const c=ac(),V=VOX[ins]||VOX.fl;t=t??c.currentTime;vol=vol??.16;
+function voice(ins,f,t,vol,accent){const c=ac(),V=VOX[ins]||VOX.fl;t=t??c.currentTime;vol=vol??.16;
   const o=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain();
   if(!pwCache[ins]){const n=V.h.length+1,re=new Float32Array(n),im=new Float32Array(n);V.h.forEach((a,i)=>im[i+1]=a);pwCache[ins]=c.createPeriodicWave(re,im)}
   o.setPeriodicWave(pwCache[ins]);o.frequency.setValueAtTime(f,t);lp.type='lowpass';lp.frequency.value=V.lp;lp.Q.value=.7;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+V.att);o.connect(lp).connect(g).connect(c.destination);
+  g.gain.setValueAtTime(0,t);if(accent){const a=Math.min(V.att,.02);g.gain.linearRampToValueAtTime(Math.min(.42,vol*1.8),t+a);g.gain.setTargetAtTime(vol,t+a,.07)}else g.gain.linearRampToValueAtTime(vol,t+V.att);o.connect(lp).connect(g).connect(c.destination);
   const extra=[];if(V.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=V.vib[0];lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*V.vib[1],t+.35);l.connect(lg).connect(o.frequency);l.start(t);extra.push(l)}
   if(V.br){const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const ns=c.createBufferSource(),bp=c.createBiquadFilter(),ng=c.createGain();ns.buffer=nb;ns.loop=true;bp.type='bandpass';bp.frequency.value=f*2;bp.Q.value=1.2;ng.gain.value=V.br*vol/.16;ns.connect(bp).connect(ng).connect(g);ns.start(t);extra.push(ns)}
   o.start(t);return{o,g,stop(at){const now=c.currentTime;at=Math.max(at??now,now);try{
@@ -2314,12 +2314,23 @@ function sgNotes(e){const I=TR[tr.ins],sc=I.scale?I.scale.split(' ').map(parseN)
   const seq=barSeq(e.S,e.from,e.to);let shift=0;if(sg.sing){const ms=[];seq.forEach(mi=>{const bar=e.S.m[mi];bar.forEach(([d])=>{if(d!=null&&scAt(sc,d))ms.push(midiOf(scAt(sc,d)))})});
     if(ms.length){const lo=Math.min(...ms),hi=Math.max(...ms);shift=12*Math.round((66-(lo+hi)/2)/12)}}
   const tiEnd=new Set((e.S.ti||[]).map(t=>t[2]+'_'+t[3]));
-  seq.forEach((mi,k)=>{const bar=e.S.m[mi],bs=b;bar.forEach((el,ni)=>{let [d,len,acc,ch]=el;if(d==null){b+=len;return}
+  const artM={},dynM={};(e.S.art||[]).forEach(([a,c,v])=>artM[a+'_'+c]=v);(e.S.dyn||[]).forEach(([a,c,v])=>dynM[a+'_'+c]=v);let pendDy=null;
+  seq.forEach((mi,k)=>{const bar=e.S.m[mi],bs=b;bar.forEach((el,ni)=>{let [d,len,acc,ch]=el;if(dynM[mi+'_'+ni])pendDy=dynM[mi+'_'+ni];if(d==null){b+=len;return}
     /* 和弦（divisi）：吹下聲部或上聲部，其他音只畫在譜上 */
     let chs=[];if(ch&&ch.length){const all=[[d,acc||0],...ch.map(c=>[c[0],c[1]||0])].map(([dd,aa])=>{const q=scAt(sc,dd);return{dd,aa,m:q?midiOf(q)+aa:-999}}).sort((x,y)=>x.m-y.m),pk=sg.voice==='high'?all[all.length-1]:all[0];
       d=pk.dd;acc=pk.aa;chs=all.filter(x=>x!==pk).map(x=>{const q=scAt(sc,x.dd);return q?{...q,a:q.a+x.aa}:null}).filter(Boolean)}
     const n0=scAt(sc,d),n=n0?(acc?{...n0,a:n0.a+acc}:n0):null,prev=out[out.length-1],tie=!!(tiEnd.has(mi+'_'+ni)&&prev&&prev.n&&n&&midiOf(prev.n)===midiOf(n)&&Math.abs(prev.start+prev.len-b)<.01);
-    out.push({bar:mi+1,occ:k,bs,d,len,start:b,n,chs,tie,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?midiOf(n)+shift:midiOf(n)+I.tr):0,f:fingAt(I,sc,d,acc)});b+=len})});return{notes:out,beats:b}}
+    out.push({bar:mi+1,occ:k,bs,d,len,start:b,n,chs,tie,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?midiOf(n)+shift:midiOf(n)+I.tr):0,f:fingAt(I,sc,d,acc),art:artM[mi+'_'+ni]||'',dy:pendDy,key:mi*1000+ni});pendDy=null;b+=len})});
+  /* 示範音量：強弱記號一直延續到下一個記號；漸強／漸弱在範圍內逐音改變，終點有強弱記號就漸變到那個記號 */
+  const ramps=[];(e.S.hp||[]).forEach(([b1,n1,b2,n2,ty])=>{const k1=b1*1000+n1,k2=b2*1000+n2;let st=-1;
+    out.forEach((q,i)=>{const inR=q.key>=k1&&q.key<=k2,cont=st>=0&&i>0&&out[i-1].key<q.key;if(inR&&(st<0||!cont)){if(st>=0)ramps.push([st,i-1,ty]);st=i}else if(!inR&&st>=0){ramps.push([st,i-1,ty]);st=-1}});if(st>=0)ramps.push([st,out.length-1,ty])});
+  let base=DYNV.mf;const vols=new Array(out.length);
+  for(let i=0;i<out.length;i++){if(out[i].dy&&DYNV[out[i].dy]!=null)base=DYNV[out[i].dy];const r=ramps.find(x=>x[0]===i&&x[1]>i);
+    if(r){const [i1,i2,ty]=r,nx=out[i2+1]&&out[i2+1].dy&&DYNV[out[i2+1].dy]!=null?DYNV[out[i2+1].dy]:out[i2].dy&&i2>i1&&DYNV[out[i2].dy]!=null?DYNV[out[i2].dy]:null,
+        tgt=nx??Math.max(.04,Math.min(.3,base*(ty==='<'?1.55:1/1.55)));for(let j=i1;j<=i2;j++)vols[j]=base+(tgt-base)*(j-i1)/(i2-i1);base=tgt;i=i2;continue}
+    vols[i]=base}
+  out.forEach((q,i)=>{q.vol=vols[i]??DYNV.mf;if(q.tie&&i>0)q.vol=out[i-1].vol});
+  return{notes:out,beats:b}}
 function sgShow(id){['sgMenu','sgPre','sgGame','sgEdit'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#sgCount').classList.add('hide');$('#sgResult').classList.add('hide')}
 /* ---------- menu ---------- */
 let sgCk=false;
@@ -2377,11 +2388,13 @@ function sgStart(){const e=sg.ent;if(!e)return;const I=TR[tr.ins],{notes,beats}=
   notes.forEach(n=>{n.res=n.tie?'tie':null;n.mt=0;n.hold=0;n.htot=0});
   {const nC=lb0+fl0+(off0>1e-6?1:0);for(let i=0;i<nC;i++)click(c.currentTime+.3+i*spb,i%bpb0===0)}
   {const G0=GS.t0-off0*spb;if(sg.metro)for(let k=off0>1e-6?1:0;G0+k*spb<GS.t0+beats*spb-1e-6;k++)click(G0+k*spb,(k+fl0)%bpb0===0,sg.demo)}
-  if(sg.demo)notes.forEach((n,i)=>{if(n.tie)return;let L=n.len;for(let j=i+1;notes[j]&&notes[j].tie;j++)L+=notes[j].len;sgTone(GS.t0+n.start*spb,n.hz,L*spb*.9)});
+  if(sg.demo)notes.forEach((n,i)=>{if(n.tie)return;let L=n.len;for(let j=i+1;notes[j]&&notes[j].tie;j++)L+=notes[j].len;const st=n.art.includes('.'),acc=n.art.includes('>');sgTone(GS.t0+n.start*spb,n.hz,st?Math.min(L*spb*.9,Math.max(.12,L*spb*.42)):L*spb*.9,acc?Math.min(.3,n.vol*1.12):n.vol,acc)});
   $('#sgNowLab').textContent='現在'+sgV();$('#sgGame').classList.toggle('sing',sg.sing);sgTog();sgShow('sgGame');sgStaff();sg.run=true;cancelAnimationFrame(sg.raf);
   $('#sgMode').textContent=GS.scoring?'':'沒有麥克風：練習模式（不計分），到 GitHub 網站版並允許麥克風才能闖關';
   const loop=()=>{if(!sg.run)return;sg.raf=requestAnimationFrame(loop);if(GS.paused)return;sgTick()};loop()}
-function sgTone(t,f,dur){if(!TR[tr.ins].scale){drumHit(t);return}const v=voice(sg.sing?'vo':tr.ins,f,t,.15);v.stop(t+Math.max(.08,dur-.06))}
+function sgTone(t,f,dur,vol,accent){if(!TR[tr.ins].scale){drumHit(t);return}const v=voice(sg.sing?'vo':tr.ins,f,t,vol??.15,accent);v.stop(t+Math.max(.08,dur-.06))}
+/* 強弱記號對應的示範音量（mf 約等於原本的音量） */
+const DYNV={ppp:.035,pp:.05,p:.075,mp:.105,mf:.15,f:.2,ff:.26,fff:.3};
 const sgMult=()=>(1+Math.min(GS.combo,20)*.05)*(GS.fever?2:1);
 function sgFx(t,x,y,col,sz){GS.fx.push({t,x,y,col,sz:sz||30,at:performance.now()})}
 function sgHit(n,dt){const p=Math.abs(dt)<=.3;n.res='hit';n.mt=performance.now();GS.combo++;GS.maxc=Math.max(GS.maxc,GS.combo);p?GS.np++:GS.ng++;
@@ -2714,7 +2727,7 @@ function edAct(a,v){const D=ED.D,s=ED.sel,x=s>=0?D.ev[s]:null;
     edSnap();const pr=ia<s?[ED.slA,x.k]:[x.k,ED.slA];D.sl=(D.sl||[]).filter(q=>!(q[0]===pr[0]&&q[1]===pr[1]));D.sl.push(pr);ED.slA=null;edRender();return}
   if(a==='unslur'){if(!x)return;const n=(D.sl||[]).length;D.sl=(D.sl||[]).filter(q=>!q.includes(x.k));if(D.sl.length!==n){edSnap();toast('已移除圓滑線')}else toast('這個音沒有圓滑線');edRender();return}
   if(a==='listen'){const sc=edSc(),I=TR[D.ref],c=ac();c.resume&&c.resume();const spb=60/(+D.bpm||90);let t=c.currentTime+.15;const from=s>=0?s:0;
-    D.ev.slice(from).forEach(q=>{if(q.d!=null){const n=scAt(sc,q.d);sgTone(t,hz(midiOf({...n,a:n.a+(q.a||0)})+I.tr),q.l*spb*.9)}t+=q.l*spb});return}
+    {let v=DYNV.mf;for(let j=from;j>=0;j--)if(D.ev[j]&&D.ev[j].dy&&DYNV[D.ev[j].dy]!=null){v=DYNV[D.ev[j].dy];break}D.ev.slice(from).forEach(q=>{if(q.dy&&DYNV[q.dy]!=null)v=DYNV[q.dy];if(q.d!=null){const n=scAt(sc,q.d);sgTone(t,hz(midiOf({...n,a:n.a+(q.a||0)})+I.tr),q.l*spb*.9,v)}t+=q.l*spb})}return}
   if(a==='try'){if(!D.ev.length){toast('還沒有輸入音符');return}const S=edToSong(D,'draft');sg.fromEdit=true;sgPre({key:'draft',S,from:1,to:S.m.length,n:(D.n||'未命名樂曲')+'（試玩）',kind:'song'});return}
   if(a.startsWith('rp_')){if(!x){toast('先點這個小節裡的一個音');return}const t=a.slice(3),bars=edBars(D),B=bars.find(b=>b.ev.includes(s)),ks=B.ev.map(i=>D.ev[i].k);D.rk=D.rk||{};const L=D.rk[t]||[];edSnap();
     if(L.some(k=>ks.includes(k)))D.rk[t]=L.filter(k=>!ks.includes(k));else{D.rk[t]=L.concat([x.k]);if(t==='v1'||t==='v2'){const o=t==='v1'?'v2':'v1';D.rk[o]=(D.rk[o]||[]).filter(k=>!ks.includes(k))}}
