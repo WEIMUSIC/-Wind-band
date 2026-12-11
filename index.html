@@ -381,6 +381,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 .sgcard.seg{background:#1c2244;border-color:#3a3f7a}.sgcard b{font-size:18px}.sgcard .st{color:#ffd166;font-size:20px;letter-spacing:2px}
 .sgcard:hover{box-shadow:0 0 0 3px #ffd166}
 .sgrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.sgpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.sgpgbtn{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:#f6ead0;color:#2a1d0a;border:0;border-radius:18px;padding:16px;box-shadow:inset 0 0 0 3px #c9a24a;cursor:pointer;font:inherit}.sgpgbtn:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 3px #ffd166,0 6px 16px #0006}.sgpgbtn b{font-size:26px;color:#6b4a14}.sgpgbtn .st{color:#c08a00;font-weight:900}.sgpgbtn i{font-style:normal;font-size:13px;color:#7a6440;line-height:1.4}
 .sgpage{background:#f6ead0;color:#2a1d0a;border-radius:18px;padding:14px 16px;margin-bottom:14px;box-shadow:inset 0 0 0 3px #c9a24a}.sgpage h3{margin:0 0 8px;color:#6b4a14}
 .sgsong{margin-bottom:10px}.sgno{font-weight:900;color:#8a5a14;margin:4px 0}
 .sgpage .sgcard{background:#fffaf0;color:#2a1d0a;border-color:#d8b56a}.sgpage .sgcard.seg{background:#f3ecff;border-color:#b9a3e8}.sgpage .sgcard .who{color:#6b5a3a}.sgpage .sgcard .st{color:#e0a100}
@@ -2127,7 +2128,7 @@ const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳�
   {id:'camptown',lines:[[1,8],[9,16]],book:1,page:14,no:3,n:'Camptown Races',sub:'佛斯特（1850）・C大調',bpm:120,ts:[4,4],dyn:[[0,0,'f']],art:[[0,0,'.'],[0,1,'.'],[0,2,'.'],[0,3,'.'],[1,0,'.'],[1,1,'.'],[2,0,'.'],[3,0,'.'],[4,0,'.'],[4,1,'.'],[4,2,'.'],[4,3,'.'],[5,0,'.'],[5,1,'.'],[6,1,'.'],[6,2,'.'],[12,0,'.'],[12,1,'.'],[12,2,'.'],[12,3,'.'],[13,0,'.'],[13,1,'.'],[14,1,'.'],[14,2,'.'],[2,1,'>'],[3,1,'>']],
    m:[[[3,1],[3,1],[1,1],[3,1]],[[4,1],[3,1],[1,2]],[[1,1],[0,3]],[[1,1],[0,3]],[[3,1],[3,1],[1,1],[3,1]],[[4,1],[3,1],[1,2]],[[0,2],[1,1],[0,1]],[[-1,4,-1]],
       [[-1,2,-1],[1,1],[3,1]],[[6,4,-1]],[[4,2],[6,1,-1],[4,1]],[[3,3],[1,1]],[[3,1],[3,1],[1,1],[3,1]],[[4,1],[3,1],[1,2]],[[0,2],[1,1],[0,1]],[[-1,4,-1]]]},
-  {id:'bucket',kf:-1,pick:1,book:1,page:14,no:4,n:"There's a Hole in the Bucket",sub:'傳統民謠・旋律聲部',bpm:96,ts:[3,4],sl:[[1,0,1,1],[5,0,5,1]],dyn:[[0,0,'p'],[4,3,'f']],
+  {id:'bucket',kf:-1,pick:1,lines:[[1,5],[6,9]],book:1,page:14,no:4,n:"There's a Hole in the Bucket",sub:'傳統民謠・旋律聲部',bpm:96,ts:[3,4],sl:[[1,0,1,1],[5,0,5,1]],dyn:[[0,0,'p'],[4,3,'f']],
    art:[[1,1,'.'],[2,3,'.'],[3,3,'.'],[5,1,'.'],[6,3,'.'],[7,3,'.']],
    m:[[[3,.5],[4,.5]],[[5,1],[3,1],[0,1]],[[1,.5],[3,.5],[null,1],[0,1]],[[1,.5],[3,.5],[null,1],[0,1]],[[1,.5],[3,.5],[null,1],[3,.5],[4,.5]],
       [[5,1],[3,1],[0,1]],[[1,.5],[3,.5],[null,1],[0,1]],[[1,.5],[3,.5],[null,1],[4,1]],[[3,2]]]},
@@ -2160,7 +2161,7 @@ const LINES=['第一行','第二行','第三行','第四行','第五行','第六
 /* every playable entry: whole song + each 4-bar line */
 const sgLineOf=(S,bar)=>{const L=S.lines;if(!L)return Math.floor((bar-1)/4)+1;const i=L.findIndex(([a,z])=>bar>=a&&bar<=z);return i<0?1:i+1};
 function sgEntries(){const out=[];TECH.forEach(S=>out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'tech'}));allSongs().forEach(S=>{out.push({key:S.id,S,from:1,to:S.m.length,n:S.n,kind:'song'});const L=S.lines||Array.from({length:Math.ceil(S.m.length/4)},(_,i)=>[i*4+1,Math.min(S.m.length,i*4+4)]);if(L.length>1)L.forEach(([a,z],i)=>out.push({key:S.id+'_'+(i+1),S,from:a,to:z,n:S.n+'・'+(S.lnames||LINES)[i],kind:'seg'}))});return out}
-let sg={sing:false,ssol:true,sfing:true,speed:.8,demo:true,metro:true,fhint:'both',filter:'all',book:0,ent:null,run:false,raf:0};
+let sg={sing:false,ssol:true,sfing:true,speed:.8,demo:true,metro:true,fhint:'both',filter:'all',book:0,page:null,ent:null,run:false,raf:0};
 try{const v=JSON.parse(localStorage.getItem('wb-song2')||'{}');['sing','ssol','sfing','speed','demo','metro','fhint','filter'].forEach(k=>{if(k in v)sg[k]=v[k]})}catch(_){}
 const sgSave=()=>{try{localStorage.setItem('wb-song2',JSON.stringify({sing:sg.sing,ssol:sg.ssol,sfing:sg.sfing,speed:sg.speed,demo:sg.demo,metro:sg.metro,fhint:sg.fhint,filter:sg.filter}))}catch(_){}};
 let SGB={};try{SGB=JSON.parse(localStorage.getItem('wb-songbest')||'{}')}catch(_){}
@@ -2186,7 +2187,7 @@ function renderSong(){if(sg.run)return;if(sg.fromEdit&&ED){sg.fromEdit=false;edS
   $('#sgModeSel').innerHTML='';
   $('#sgIns').innerHTML=Object.entries(TR).filter(([k,v])=>!sg.sing||v.scale).map(([k,v])=>`<button class="tab ${k===tr.ins?'on':''}" data-sins="${k}" style="min-width:auto;padding:0 12px;font:700 15px 'Noto Sans TC';border-color:${(SK[k]||SEC[8]).c}">${v.n}</button>`).join('');
   const bk=sg.book==='c'?CBOOK:BOOKS.find(x=>x.b===sg.book);
-  $('#sgBookBack').classList.toggle('hide',!bk);$('#sgHead').textContent=bk?'📖 '+bk.n+(bk.sub?'・'+bk.sub:''):'🎵 樂曲練功房';
+  $('#sgBookBack').classList.toggle('hide',!bk);$('#sgBookBack').textContent=bk&&sg.page!=null?'← 回頁數':'📚 回書架';$('#sgHead').textContent=bk?'📖 '+bk.n+(sg.page!=null?'・第 '+sg.page+' 頁':bk.sub?'・'+bk.sub:''):'🎵 樂曲練功房';
   if(!bk){$('#sgTabs').innerHTML='';
     const st=sgCk?(sg.sing?'sing':'battle'):'idle';
     $('#sgCards').innerHTML=`<div class="ck ck-${st}">${['idle','battle','sing'].map(k=>`<img class="ckbg ${k===st?'on':''}" src="img/ck_${k}.webp" alt="" draggable="false">`).join('')}
@@ -2199,7 +2200,12 @@ function renderSong(){if(sg.run)return;if(sg.fromEdit&&ED){sg.fromEdit=false;edS
   if(bk.b==='c'){$('#sgTabs').insertAdjacentHTML('beforeend',isTeacher()?'<button class="btn sm pri" data-snew="1" style="margin-left:auto">＋ 新增樂譜</button>':'');
     if(!list.length){$('#sgCards').innerHTML=`<p class="who">還沒有老師自編的曲目。${isTeacher()?'按右上角「＋ 新增樂譜」，用點選的方式輸入。':'等老師輸入後，這裡就會出現。'}</p>`;return}}
   if(!list.length){$('#sgCards').innerHTML=`<p class="who">${bk.n}還沒有曲目。把課本那一頁拍照傳給 Claude，就能加進來。</p>`;return}
-  const pages=[...new Set(list.map(x=>x.page))];
+  const allPages=[...new Set(list.map(x=>x.page))].sort((a,c)=>a-c);
+  /* 先只顯示頁數，點頁數才看到曲目 */
+  if(bk.b!=='c'&&(sg.page==null||!allPages.includes(sg.page))){sg.page=null;$('#sgTabs').innerHTML='';$('#sgBookBack').textContent='📚 回書架';$('#sgHead').textContent='📖 '+bk.n+(bk.sub?'・'+bk.sub:'');
+    $('#sgCards').innerHTML=`<p class="who" style="margin:0 0 10px">選一頁開始練習</p><div class="sgpgrid">${allPages.map(pg=>{const ss=list.filter(x=>x.page===pg),ws=ss.map(S=>SGB[bestKey({key:S.id})]||{}),st=ws.reduce((a,b)=>a+(b.stars||0),0);
+      return `<button class="sgpgbtn" data-spage="${pg}"><b>第 ${pg} 頁</b><span>${ss.length} 首</span><span class="st">${st?'★ '+st+' / '+ss.length*3:'還沒挑戰'}</span><i>${ss.map(S=>esc(S.n)).join('・')}</i></button>`}).join('')}</div>`;return}
+  const pages=bk.b==='c'?allPages:[sg.page];
   $('#sgCards').innerHTML=pages.map(pg=>`<div class="sgpage"><h3>${pg?`第 ${pg} 頁`:'🎼 老師自編曲目・全部團都看得到'}</h3>${list.filter(x=>x.page===pg).map(S=>{
     const es=sgEntries().filter(e=>e.S===S&&(sg.filter==='all'||sg.filter===e.kind));
     return `<div class="sgsong"><div class="sgno">第 ${S.no} 首${S.custom?`<span class="who" style="font-weight:400;margin-left:8px">${S.sub?esc(S.sub)+'・':''}${esc(S.byName||'老師')} 輸入</span>${canEdSong(S)?`<button class="btn sm" data-sedit="${S.doc}" style="margin-left:8px">✏️ 編輯</button><button class="btn sm" data-sdel="${S.doc}">🗑 刪除</button>`:''}`:''}</div><div class="sgrow">${es.map(e=>{const b=SGB[bestKey(e)]||{},nn=sgNotes(e).notes.length;
@@ -2523,13 +2529,14 @@ addEventListener('keydown',e=>{if(!ED||$('#sgEdit').classList.contains('hide')||
   if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();edAct('undo');return}
   if(m){e.preventDefault();edAct(m);return}const d={'1':4,'2':2,'3':1,'4':.5,'5':.25}[e.key];if(d){edAct('dur',d);return}if(e.key==='r'||e.key==='0')edAct('rest')});
 /* ---------- events ---------- */
-$('#sgBookBack').addEventListener('click',()=>{sg.book=0;renderSong()});
-$('#v-song').addEventListener('click',e=>{const b=e.target.closest('[data-smode],[data-sins],[data-sflt],[data-sent],[data-sline],[data-sbook],[data-snew],[data-sedit],[data-sdel]');if(!b)return;
+$('#sgBookBack').addEventListener('click',()=>{if(sg.page!=null&&sg.book!=='c')sg.page=null;else{sg.book=0;sg.page=null}renderSong()});
+$('#v-song').addEventListener('click',e=>{const b=e.target.closest('[data-smode],[data-sins],[data-sflt],[data-sent],[data-sline],[data-sbook],[data-spage],[data-snew],[data-sedit],[data-sdel]');if(!b)return;
   if(b.dataset.snew){edOpen(null);return}if(b.dataset.sedit){const S=CUSTOM.find(x=>x.doc===b.dataset.sedit);if(S)edOpen(S);return}if(b.dataset.sdel){const S=CUSTOM.find(x=>x.doc===b.dataset.sdel);if(S)edDelete(S);return}
   if(b.dataset.smode!=null){sg.sing=b.dataset.smode==='1';sgCk=true;sgSave();renderSong();return}
   if(b.dataset.sins){tr.ins=b.dataset.sins;try{localStorage.setItem('wb-train',JSON.stringify({ins:tr.ins,oct:tr.oct,dir:tr.dir,bpm:tr.bpm,hold:tr.hold,rest:tr.rest,auto:tr.auto}))}catch(_){}renderSong();return}
   if(b.dataset.sflt){sg.filter=b.dataset.sflt;sgSave();renderSong();return}
-  if(b.dataset.sbook){sg.book=b.dataset.sbook==='c'?'c':+b.dataset.sbook;renderSong();return}
+  if(b.dataset.sbook){sg.book=b.dataset.sbook==='c'?'c':+b.dataset.sbook;sg.page=null;renderSong();return}
+  if(b.dataset.spage){sg.page=+b.dataset.spage;renderSong();scrollTo(0,0);return}
   if(b.dataset.sent){const en=sgEntries().find(x=>x.key===b.dataset.sent);if(en)sgPre(en);return}
   if(b.dataset.sline){const en=sgEntries().find(x=>x.key===GS.e.S.id+'_'+b.dataset.sline);if(en)sgPre(en)}});
 $('#spMicBtn').addEventListener('click',async()=>{await micStart();$('#spMicMsg').textContent=an?'麥克風已開啟':'無法開啟：Claude 頁面會擋住麥克風，請到 GitHub 網站版';$('#spMicBtn').classList.toggle('hide',!!an);sgPreLoop()});
