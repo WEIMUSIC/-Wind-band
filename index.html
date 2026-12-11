@@ -489,7 +489,7 @@ td select,td input{min-height:38px;padding:4px 8px}
     <div id="edStaff"></div><p class="who" id="edInfo" style="margin:6px 0"></p>
     <div class="edtool" id="edSelBox"><b id="edSelMsg" style="margin-right:6px"></b><button class="btn sm" data-ed="up">▲ 升高</button><button class="btn sm" data-ed="down">▼ 降低</button><button class="btn sm" data-ed="left">◀ 前一個</button><button class="btn sm" data-ed="right">下一個 ▶</button>
       <select id="edDyn"><option value="">強弱：無</option><option>pp</option><option>p</option><option>mp</option><option>mf</option><option>f</option><option>ff</option></select>
-      <button class="btn sm" data-ed="slur" id="edSlur">⌒ 從這個音開始圓滑線</button><button class="btn sm" data-ed="unslur">移除圓滑線</button><button class="btn sm" data-ed="end">取消選取</button></div>
+      <button class="btn sm" data-ed="slur" id="edSlur">⌒ 從這個音開始圓滑線</button><button class="btn sm" data-ed="unslur">移除圓滑線</button><span class="edlab" style="margin-left:6px">反覆</span><button class="btn sm" data-ed="rp_s" id="edRpS">𝄆 從這小節開始</button><button class="btn sm" data-ed="rp_e" id="edRpE">𝄇 到這小節結束</button><button class="btn sm" data-ed="rp_v1" id="edRpV1">1. 第一結尾</button><button class="btn sm" data-ed="rp_v2" id="edRpV2">2. 第二結尾</button><button class="btn sm" data-ed="end">取消選取</button></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0"><button class="btn" data-ed="listen">🔊 試聽</button><button class="btn" data-ed="try">🎮 試玩</button><button class="btn pri" data-ed="save" style="min-width:160px">💾 儲存</button></div>
     <p class="who" style="text-align:center">電腦鍵盤：↑↓ 改音高、←→ 移動、Delete 刪除、數字 1 全音符・2 二分・3 四分・4 八分・5 十六分、0 休止符、Ctrl+Z 復原</p>
   </div>
@@ -2181,6 +2181,17 @@ try{const v=JSON.parse(localStorage.getItem('wb-song2')||'{}');['sing','ssol','s
 const sgSave=()=>{try{localStorage.setItem('wb-song2',JSON.stringify({sing:sg.sing,ssol:sg.ssol,sfing:sg.sfing,speed:sg.speed,demo:sg.demo,metro:sg.metro,fhint:sg.fhint,filter:sg.filter}))}catch(_){}};
 let SGB={};try{SGB=JSON.parse(localStorage.getItem('wb-songbest')||'{}')}catch(_){}
 const bestKey=e=>(sg.sing?'唱|':'')+tr.ins+'|'+e.key;
+/* 反覆記號：依 S.rep {s:反覆開始小節, e:反覆結束小節, v1:第一結尾, v2:第二結尾}（0 起算）展開演奏順序 */
+function barSeq(S,from,to){const R=S.rep||{},st=new Set(R.s||[]),en=new Set(R.e||[]),v1=new Set(R.v1||[]),v2=new Set(R.v2||[]),seq=[];
+  let i=from-1,start=from-1,canBack=from===1,second=false,G=0;
+  while(i<=to-1&&G++<2000){if(st.has(i)&&!second){start=i;canBack=true}
+    if(second&&v1.has(i)){i++;continue}
+    seq.push(i);
+    if(en.has(i)&&!second&&canBack){second=true;i=start;continue}
+    if(en.has(i)&&second)second=false;
+    if(second&&v2.has(i)&&!v2.has(i+1))second=false;
+    i++}
+  return seq}
 /* 音域外的音：用高／低八度推算；銅管指法依實際音高計算（升降記號也對） */
 const scAt=(sc,d)=>sc[d]?sc[d]:d<0&&sc[d+7]?{...sc[d+7],o:sc[d+7].o-1}:d>=sc.length&&sc[d-7]?{...sc[d-7],o:sc[d-7].o+1}:null;
 const VSEMI=[[0,0,0],[0,1,0],[1,0,0],[1,1,0],[0,1,1],[1,0,1],[1,1,1]];
@@ -2191,9 +2202,9 @@ function fingAt(I,sc,d,acc){if(!I.f)return null;const n=scAt(sc,d);if(!n)return 
   return acc?null:(I.f[d]||null)}
 function sgNotes(e){const I=TR[tr.ins],sc=I.scale?I.scale.split(' ').map(parseN):[];let b=0;const out=[];
   /* 唱譜：整首一起移八度到好唱的音域，旋律線條不會中途跳八度 */
-  let shift=0;if(sg.sing){const ms=[];e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d])=>{if(d!=null&&scAt(sc,d))ms.push(midiOf(scAt(sc,d)))})});
+  const seq=barSeq(e.S,e.from,e.to);let shift=0;if(sg.sing){const ms=[];seq.forEach(mi=>{const bar=e.S.m[mi];bar.forEach(([d])=>{if(d!=null&&scAt(sc,d))ms.push(midiOf(scAt(sc,d)))})});
     if(ms.length){const lo=Math.min(...ms),hi=Math.max(...ms);shift=12*Math.round((66-(lo+hi)/2)/12)}}
-  e.S.m.forEach((bar,mi)=>{if(mi+1<e.from||mi+1>e.to)return;bar.forEach(([d,len,acc])=>{if(d==null){b+=len;return}const n0=scAt(sc,d),n=n0?(acc?{...n0,a:n0.a+acc}:n0):null;out.push({bar:mi+1,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?midiOf(n)+shift:midiOf(n)+I.tr):0,f:fingAt(I,sc,d,acc)});b+=len})});return{notes:out,beats:b}}
+  seq.forEach((mi,k)=>{const bar=e.S.m[mi];bar.forEach(([d,len,acc])=>{if(d==null){b+=len;return}const n0=scAt(sc,d),n=n0?(acc?{...n0,a:n0.a+acc}:n0):null;out.push({bar:mi+1,occ:k,d,len,start:b,n,name:n?nameOf(n).replace(/\d/,''):'',hz:n?hz(sg.sing?midiOf(n)+shift:midiOf(n)+I.tr):0,f:fingAt(I,sc,d,acc)});b+=len})});return{notes:out,beats:b}}
 function sgShow(id){['sgMenu','sgPre','sgGame','sgEdit'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#sgResult').classList.add('hide')}
 /* ---------- menu ---------- */
 let sgCk=false;
@@ -2343,15 +2354,19 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
   SG_L=(S?180:140)+ksW+(nks?SG_LS*.6:0);SG_CUR=(S?400:330)+ksW+(nks?SG_LS*.6:0);const PXB=S?160:110;GS.SPX=PXB;const clef=I.clef||'g',ref=clef==='f'?18:30,st=SG_LS/2,bot=SG_BOT,w=GS.beats*PXB+600,ink='#1a1630';let h='',beam='';
   const yOf=d=>bot-(d-ref)*st,X=b=>b*PXB+90;
   /* 圓滑線、連結線、強弱記號：資料用 [小節索引, 小節內第幾個(含休止符)] 指到音符 */
-  const posMap={};{let b=0;Sg.m.forEach((bar,mi)=>{if(mi+1<GS.e.from||mi+1>GS.e.to)return;bar.forEach(([d,len],ni)=>{posMap[mi+'_'+ni]=b;b+=len})})}
-  const nAt=(bi,ni)=>{const p=posMap[bi+'_'+ni];return p==null?-1:GS.notes.findIndex(n=>n.n&&Math.abs(n.start-p)<.01)},pd=i=>GS.notes[i].n.o*7+LIDX[GS.notes[i].n.l];
-  const arcs=[];[['sl',Sg.sl],['ti',Sg.ti]].forEach(([k,L])=>(L||[]).forEach(([b1,n1,b2,n2])=>{const a=nAt(b1,n1),z=nAt(b2,n2);if(a<0||z<0)return;const da=pd(a),dz=pd(z);arcs.push({a,z,k,below:da<ref+4&&dz<ref+4,ya:yOf(da),yz:yOf(dz)})}));
-  const artI=new Set((Sg.art||[]).map(([bi,ni])=>nAt(bi,ni)));const dyns=(Sg.dyn||[]).map(([bi,ni,t])=>{const i=nAt(bi,ni);return i<0?null:{i,t,y:Math.max(bot+SG_LS*1.9,yOf(pd(i))+st*(pd(i)>=ref+4?9.6:artI.has(i)?6.2:4.4))}}).filter(Boolean);
+  const SEQ=barSeq(Sg,GS.e.from,GS.e.to),posMap={};{let b=0;SEQ.forEach(mi=>{Sg.m[mi].forEach(([d,len],ni)=>{(posMap[mi+'_'+ni]=posMap[mi+'_'+ni]||[]).push(b);b+=len})})}
+  const nAll=(bi,ni)=>(posMap[bi+'_'+ni]||[]).map(p=>GS.notes.findIndex(n=>n.n&&Math.abs(n.start-p)<.01)).filter(i=>i>=0),nAt=(bi,ni)=>{const a=nAll(bi,ni);return a.length?a[0]:-1},pd=i=>GS.notes[i].n.o*7+LIDX[GS.notes[i].n.l];
+  const arcs=[];[['sl',Sg.sl],['ti',Sg.ti]].forEach(([k,L])=>(L||[]).forEach(([b1,n1,b2,n2])=>{const zs=nAll(b2,n2);nAll(b1,n1).forEach(a=>{const z=zs.find(x=>x>a);if(z==null)return;const da=pd(a),dz=pd(z);arcs.push({a,z,k,below:da<ref+4&&dz<ref+4,ya:yOf(da),yz:yOf(dz)})})}));
+  const artI=new Set((Sg.art||[]).flatMap(([bi,ni])=>nAll(bi,ni)));const dyns=(Sg.dyn||[]).flatMap(([bi,ni,t])=>nAll(bi,ni).map(i=>({i,t}))).map(({i,t})=>{return{i,t,y:Math.max(bot+SG_LS*1.9,yOf(pd(i))+st*(pd(i)>=ref+4?9.6:artI.has(i)?6.2:4.4))}}).filter(Boolean);
   const arcLow=Math.max(0,...arcs.filter(a=>a.below).map(a=>Math.max(a.ya,a.yz)+st*3.7)),dynLow=Math.max(0,...dyns.map(d=>d.y));
   const lowY=Math.max(bot,...GS.notes.filter(n=>n.n).map(n=>yOf(n.n.o*7+LIDX[n.n.l])+(n.len<4?0:0))),fy=S?Math.max(300,lowY+34,arcLow+20,dynLow+24):0;if(S)SG_H=Math.max(420,fy+120);else SG_H=Math.max(160,lowY+30,arcLow+10,dynLow+12);
   /* 小節線、小節號、休止符（依原始譜面計算拍點） */
-  {let b=0;const bpb=(Sg.ts||[4,4])[0];Sg.m.forEach((bar,mi)=>{if(mi+1<GS.e.from||mi+1>GS.e.to)return;const x0=X(b);
-    if(mi+1>GS.e.from)h+=`<line x1="${x0-24}" x2="${x0-24}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/>`;h+=`<text x="${x0-18}" y="${bot-4*SG_LS-8}" font-size="12" fill="#8a6a3a">${mi+1}</text>`;
+  {let b=0;const bpb=(Sg.ts||[4,4])[0],R=Sg.rep||{},rs=new Set(R.s||[]),v1=new Set(R.v1||[]),v2=new Set(R.v2||[]),top=bot-4*SG_LS,lw=(x,w)=>`<line x1="${x}" x2="${x}" y1="${top}" y2="${bot}" stroke="#2a1d0a" stroke-width="${w}"/>`,dots=x=>`<circle cx="${x}" cy="${bot-1.5*SG_LS}" r="${st*.36}" fill="${ink}"/><circle cx="${x}" cy="${bot-2.5*SG_LS}" r="${st*.36}" fill="${ink}"/>`;
+    SEQ.forEach((mi,k)=>{const bar=Sg.m[mi],x0=X(b),bl=x0-24,backBefore=k>0&&SEQ[k]<=SEQ[k-1],startRep=rs.has(mi)&&!backBefore;
+    if(k>0&&!backBefore&&!startRep)h+=lw(bl,1.6);
+    if(backBefore)h+=dots(bl-16)+lw(bl-9,1.6)+lw(bl-3,5);
+    if(startRep)h+=lw(bl-8,5)+lw(bl-1,1.6)+dots(bl+6);
+    const vv=v1.has(mi)?1:v2.has(mi)?2:0;if(vv){const bw=bar.reduce((a,x)=>a+x[1],0)*PXB;h+=`<path d="M${bl+4} ${top-18} V${top-34} H${bl+bw-8}${(vv===1?v1:v2).has(SEQ[k+1])?'':' V'+(top-18)}" fill="none" stroke="#2a1d0a" stroke-width="1.6"/><text x="${bl+10}" y="${top-21}" font-size="14" font-weight="900" fill="#2a1d0a">${vv}.</text>`}h+=`<text x="${x0-18}" y="${bot-4*SG_LS-8}" font-size="12" fill="#8a6a3a">${mi+1}</text>`;
     bar.forEach(([d,len])=>{if(d==null){const x=X(b),mid=bot-2*SG_LS;
       if(len>=4||(len>=bpb&&bar.length===1))h+=`<rect x="${x-st}" y="${bot-3*SG_LS}" width="${st*2}" height="${st*.9}" fill="${ink}"/>`;
       else if(len>=2)h+=`<rect x="${x-st}" y="${mid-st*.9}" width="${st*2}" height="${st*.9}" fill="${ink}"/>`;
@@ -2361,8 +2376,8 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
   /* 符桿方向與八分音符連桿分組 */
   const info=GS.notes.map(n=>n.n?n.n.o*7+LIDX[n.n.l]:ref+4),grp=[];let cur=null;
   GS.notes.forEach((n,i)=>{const e8=n.n&&n.len<1&&n.len>=.25,half=Math.floor(n.start/2);
-    if(e8&&cur&&cur.half===half&&cur.bar===n.bar&&Math.abs(GS.notes[cur.idx[cur.idx.length-1]].start+GS.notes[cur.idx[cur.idx.length-1]].len-n.start)<.01)cur.idx.push(i);
-    else{cur=e8?{half,bar:n.bar,idx:[i]}:null;if(cur)grp.push(cur)}});
+    if(e8&&cur&&cur.half===half&&cur.occ===n.occ&&Math.abs(GS.notes[cur.idx[cur.idx.length-1]].start+GS.notes[cur.idx[cur.idx.length-1]].len-n.start)<.01)cur.idx.push(i);
+    else{cur=e8?{half,occ:n.occ,idx:[i]}:null;if(cur)grp.push(cur)}});
   const inBeam={},dirOf={},stemEnd={};
   grp.filter(g=>g.idx.length>1).forEach(g=>{const ds=g.idx.map(i=>info[i]),avg=ds.reduce((a,c)=>a+c,0)/ds.length,up=avg<ref+4;
     const ends=g.idx.map(i=>yOf(info[i])+(up?-7*st:7*st)),y0=up?Math.min(...ends):Math.max(...ends);
@@ -2371,8 +2386,8 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
     beam+=`<line x1="${a-1}" x2="${z+1}" y1="${y0}" y2="${y0}" stroke="${ink}" stroke-width="${st*.9}"/>`;
     if(g.idx.every(i=>GS.notes[i].len<=.25))beam+=`<line x1="${a-1}" x2="${z+1}" y1="${y0+(up?1:-1)*st*1.6}" y2="${y0+(up?1:-1)*st*1.6}" stroke="${ink}" stroke-width="${st*.9}"/>`});
   /* 音符（調號內的升降不重複標，同小節內記得已標過的臨時記號） */
-  let barAcc={},lastBar=0;
-  GS.notes.forEach((n,i)=>{const x=X(n.start);if(n.bar!==lastBar){lastBar=n.bar;barAcc={}}
+  let barAcc={},lastBar=-1;
+  GS.notes.forEach((n,i)=>{const x=X(n.start);if(n.occ!==lastBar){lastBar=n.occ;barAcc={}}
     if(!n.n){h+=`<g id="sgn${i}"><rect x="${x-6}" y="${bot-2*SG_LS-6}" width="12" height="12" fill="${ink}"/></g>`;return}
     const d=info[i],y=yOf(d),L=n.len,hollow=L>=2,dot=Math.abs(L-3)<.01||Math.abs(L-1.5)<.01||Math.abs(L-.75)<.01,up=i in dirOf?dirOf[i]:d<ref+4;let g='';
     for(let p=bot+SG_LS;p<=y+1;p+=SG_LS)g+=`<line x1="${x-st*1.9}" x2="${x+st*1.9}" y1="${p}" y2="${p}" stroke="#2a1d0a" stroke-width="1.6"/>`;
@@ -2387,7 +2402,7 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
     h+=`<g id="sgn${i}">${g}</g>`});
   arcs.forEach(({a,z,k,below,ya,yz})=>{const s=below?1:-1,off=st*1.3,t=k==='ti'?st*1.1:0,x1=X(GS.notes[a].start)+t,x2=X(GS.notes[z].start)-t,y1=ya+s*off,y2=yz+s*off,bul=Math.min(st*2.4,(x2-x1)*.12+st*.5),mx=(x1+x2)/2,my=(below?Math.max(y1,y2):Math.min(y1,y2))+s*bul;
     h+=`<path d="M${x1} ${y1} Q${mx} ${my+s*st*.55} ${x2} ${y2} Q${mx} ${my} ${x1} ${y1}Z" fill="${ink}" stroke="${ink}" stroke-width="1"/>`});
-  (Sg.art||[]).forEach(([bi,ni,t])=>{const i=nAt(bi,ni);if(i<0)return;const d=pd(i),y=yOf(d),up=i in dirOf?dirOf[i]:d<ref+4,s=up?1:-1,x=X(GS.notes[i].start);
+  (Sg.art||[]).flatMap(([bi,ni,t])=>nAll(bi,ni).map(i=>[i,t])).forEach(([i,t])=>{const d=pd(i),y=yOf(d),up=i in dirOf?dirOf[i]:d<ref+4,s=up?1:-1,x=X(GS.notes[i].start);
     if(t.includes('.'))h+=`<circle cx="${x}" cy="${y+s*st*1.9}" r="${st*.3}" fill="${ink}"/>`;
     if(t.includes('>')){const ay=y+s*st*(t.includes('.')?3.3:2.3);h+=`<path d="M${x-st*.9} ${ay-st*.45} L${x+st*.9} ${ay} L${x-st*.9} ${ay+st*.45}" fill="none" stroke="${ink}" stroke-width="2"/>`}});
   dyns.forEach(({i,t,y})=>{h+=`<text x="${X(GS.notes[i].start)-st*.4}" y="${y}" text-anchor="middle" font-family="'Times New Roman',Georgia,serif" font-style="italic" font-weight="900" font-size="${SG_LS*1.4}" fill="${ink}">${t}</text>`});
@@ -2423,7 +2438,8 @@ function edToSong(D,id){const bars=edBars(D).filter(b=>b.ev.length),pos={},idx={
   const m=bars.map(b=>b.ev.map(i=>{const x=D.ev[i];return x.d==null?[null,x.l]:x.a?[x.d,x.l,x.a]:[x.d,x.l]}));
   const sl=[],ti=[];(D.sl||[]).forEach(([a,z])=>{if(!pos[a]||!pos[z])return;const ea=D.ev[idx[a]],ez=D.ev[idx[z]];(idx[z]===idx[a]+1&&ea.d!=null&&ea.d===ez.d&&(ea.a||0)===(ez.a||0)?ti:sl).push([...pos[a],...pos[z]])});
   const dyn=D.ev.filter(x=>x.dy&&pos[x.k]).map(x=>[...pos[x.k],x.dy]);
-  const inBk=+D.book>0&&+D.page>0;return{id,book:inBk?+D.book:'c',page:inBk?+D.page:0,no:inBk?(+D.no||1):0,n:D.n||'未命名樂曲',sub:D.sub||'',bpm:+D.bpm||90,ts:D.ts,pick:D.pick||0,kf:D.kf||0,m:m.length?m:[[[null,D.ts[0]]]],sl,ti,dyn,custom:true}}
+  const RK=D.rk||{},rp={};['s','e','v1','v2'].forEach(t=>{const L=[...new Set((RK[t]||[]).filter(k=>pos[k]).map(k=>pos[k][0]))];if(L.length)rp[t]=L});
+  const inBk=+D.book>0&&+D.page>0;return{id,book:inBk?+D.book:'c',page:inBk?+D.page:0,no:inBk?(+D.no||1):0,n:D.n||'未命名樂曲',sub:D.sub||'',bpm:+D.bpm||90,ts:D.ts,pick:D.pick||0,kf:D.kf||0,m:m.length?m:[[[null,D.ts[0]]]],sl,ti,dyn,rep:rp,custom:true}}
 function songsSnap(q){CUSTOM=q.docs.map(d=>{const v=d.data();try{const D=JSON.parse(v.data);return{...edToSong(D,'c_'+d.id),doc:d.id,by:v.by||'',byName:v.byName||'',t0:v.t0||0,D}}catch(_){return null}}).filter(Boolean).sort((a,b)=>a.t0-b.t0);
   CUSTOM.forEach((S,i)=>{S.cno=i+1;if(S.book==='c')S.no=i+1});render()}
 function edOpen(S){const ins=S?S.D.ref:(TR[tr.ins].scale?tr.ins:'tp'),D=S?JSON.parse(JSON.stringify(S.D)):{n:'',sub:'',bpm:90,ts:[4,4],pick:0,ref:ins,kf:0,ev:[],sl:[]};
@@ -2458,10 +2474,13 @@ function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef
     let hx=kx0+ksW+LS*1.2;
     if(li===0){const tx=(clef==='f'?130:112)*LS/18+ksW+(nks?LS*.6:0);h+=`<text x="${tx}" y="${bot-2*LS-3}" font-size="${LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${D.ts[0]}</text><text x="${tx}" y="${bot-2}" font-size="${LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${D.ts[1]}</text>`;hx=tx+LS*1.6}
     const lb=bars.slice(li*BPL,li*BPL+BPL),bw=(W-hx-8)/BPL;
-    lb.forEach((B,bj)=>{const bi=li*BPL+bj,x0=hx+bj*bw,x1=x0+bw,span=Math.max(B.cap,B.sum);let beat=0,barAcc={};
+    lb.forEach((B,bj)=>{const bi=li*BPL+bj,x0=hx+bj*bw,x1=x0+bw,span=Math.max(B.cap,B.sum);let beat=0,barAcc={};const RK=D.rk||{},has=t=>B.ev.some(i=>(RK[t]||[]).includes(D.ev[i].k)),rS=has('s'),rE=has('e'),vv=has('v1')?1:has('v2')?2:0,off=rS?16:0,top=bot-4*LS;
+      const lw=(x,w)=>`<line x1="${x}" x2="${x}" y1="${top}" y2="${bot}" stroke="#2a1d0a" stroke-width="${w}"/>`,dt=x=>`<circle cx="${x}" cy="${bot-1.5*LS}" r="2.6" fill="${ink}"/><circle cx="${x}" cy="${bot-2.5*LS}" r="2.6" fill="${ink}"/>`;
+      if(rS)h+=lw(x0+2,4)+lw(x0+7,1.4)+dt(x0+13);if(rE)h+=dt(x1-13)+lw(x1-7,1.4)+lw(x1-2,4);
+      if(vv)h+=`<path d="M${x0+3} ${top-16} V${top-32} H${x1-6}" fill="none" stroke="#2a1d0a" stroke-width="1.6"/><text x="${x0+8}" y="${top-19}" font-size="13" font-weight="900" fill="#2a1d0a">${vv}.</text>`;
       if(B.over)h+=`<rect x="${x0}" y="${bot-4*LS-6}" width="${bw}" height="${4*LS+12}" fill="#e0464b" opacity=".16"/><text x="${x0+bw/2}" y="${bot-4*LS-12}" text-anchor="middle" font-size="13" font-weight="900" fill="#c0392b">拍數超過 ${B.sum}/${B.cap}</text>`;
       h+=`<text x="${x0+3}" y="${bot-4*LS-8}" font-size="11" fill="#8a6a3a">${bi+1}</text>`;
-      B.ev.forEach(i=>{const x=D.ev[i],nx=x0+18+(beat/span)*(bw-30),sel=i===ED.sel,col=sel?'#e08a00':ink;beat+=x.l;
+      B.ev.forEach(i=>{const x=D.ev[i],nx=x0+18+off+(beat/span)*(bw-30-off),sel=i===ED.sel,col=sel?'#e08a00':ink;beat+=x.l;
         ED.hit.push({i,x:nx,li});let g='';if(sel)g+=`<rect x="${nx-14}" y="${bot-4*LS-26}" width="28" height="${4*LS+60}" rx="6" fill="#ffd166" opacity=".35"/>`;
         if(ED.slA!=null&&x.k===ED.slA)g+=`<text x="${nx}" y="${bot-4*LS-30}" text-anchor="middle" font-size="12" font-weight="900" fill="#c06000">⌒起點</text>`;
         if(x.d==null){g+=edRestSvg(nx,bot,LS,x.l,B.cap,col);notePos[x.k]={x:nx,y:bot-2*LS,li,up:true};h+=g;return}
@@ -2518,6 +2537,9 @@ function edAct(a,v){const D=ED.D,s=ED.sel,x=s>=0?D.ev[s]:null;
   if(a==='listen'){const sc=edSc(),I=TR[D.ref],c=ac();c.resume&&c.resume();const spb=60/(+D.bpm||90);let t=c.currentTime+.15;const from=s>=0?s:0;
     D.ev.slice(from).forEach(q=>{if(q.d!=null){const n=sc[q.d];sgTone(t,hz(midiOf({...n,a:n.a+(q.a||0)})+I.tr),q.l*spb*.9)}t+=q.l*spb});return}
   if(a==='try'){if(!D.ev.length){toast('還沒有輸入音符');return}const S=edToSong(D,'draft');sg.fromEdit=true;sgPre({key:'draft',S,from:1,to:S.m.length,n:(D.n||'未命名樂曲')+'（試玩）',kind:'song'});return}
+  if(a.startsWith('rp_')){if(!x){toast('先點這個小節裡的一個音');return}const t=a.slice(3),bars=edBars(D),B=bars.find(b=>b.ev.includes(s)),ks=B.ev.map(i=>D.ev[i].k);D.rk=D.rk||{};const L=D.rk[t]||[];edSnap();
+    if(L.some(k=>ks.includes(k)))D.rk[t]=L.filter(k=>!ks.includes(k));else{D.rk[t]=L.concat([x.k]);if(t==='v1'||t==='v2'){const o=t==='v1'?'v2':'v1';D.rk[o]=(D.rk[o]||[]).filter(k=>!ks.includes(k))}}
+    edRender();return}
   if(a==='save'){edSave();return}
   if(a==='close'){if(ED.dirty&&!confirm('還沒儲存，確定要離開嗎？'))return;ED=null;sg.fromEdit=false;renderSong();return}}
 async function edSave(){const D=ED.D;D.n=$('#edN').value.trim();D.sub=$('#edSub').value.trim();
