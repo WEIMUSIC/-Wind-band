@@ -2053,7 +2053,7 @@ const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳�
   /* 第 17 頁（依低音號譜，音階位置 0＝Do＝降B；[位置, 拍數, 臨時記號]，位置 null＝休止符）*/
   {id:'bbscale',book:1,page:17,no:3,n:'降 B 大調音階與和弦',sub:'音階・分解和弦',bpm:80,ts:[4,4],
    m:[[[0,1],[1,1],[2,1],[3,1]],[[4,1],[5,1],[6,1],[7,1]],[[6,1],[5,1],[4,1],[3,1]],[[2,1],[1,1],[0,2]],[[0,2],[2,2]],[[4,2],[4,2]],[[0,4]],[[0,4]]]},
-  {id:'polly',lines:[[1,5],[6,11],[12,16]],book:1,page:17,no:4,n:'Polly Wolly Doodle',sub:'美國民謠・降E大調',bpm:100,ts:[4,4],pick:1,
+  {id:'polly',kf:-1,lines:[[1,5],[6,11],[12,16]],book:1,page:17,no:4,n:'Polly Wolly Doodle',sub:'美國民謠・降E大調',bpm:100,ts:[4,4],pick:1,
    m:[[[3,.5],[4,.5]],
       [[5,1],[5,1],[3,.5],[null,.5],[3,.5],[4,.5]],[[5,1],[5,1],[3,.5],[null,.5],[3,1]],[[5,.5],[5,.5],[5,.5],[5,.5],[6,.5,-1],[6,.5,-1],[5,.5],[5,.5]],[[4,3],[2,.5],[3,.5]],
       [[4,1],[4,1],[2,.5],[null,.5],[2,.5],[3,.5]],[[4,1],[4,1],[2,.5],[null,.5],[4,1]],[[7,.5],[7,.5],[7,.5],[7,.5],[6,.5,-1],[6,.5,-1],[4,.5],[4,.5]],[[3,3],[3,.5],[4,.5]],
@@ -2228,25 +2228,61 @@ function sgDraw(beat){const W=$('#sgField').clientWidth||900,H=Math.max(380,$('#
   sgStaffUpd(beat)}
 /* 五線譜：譜號和拍號畫在同一條五線上，音符從右邊捲過來；吹過的音變色（綠＝打中、紅＝漏掉） */
 let SG_LS=18,SG_BOT=118,SG_H=160,SG_L=140,SG_CUR=330;const SG_X0=210;
-function sgStaff(){const I=GS.I,S=sg.sing;SG_LS=S?24:18;SG_BOT=S?240:118;SG_H=S?420:160;SG_L=S?180:140;SG_CUR=S?400:330;const PXB=S?160:110;GS.SPX=PXB;const clef=I.clef||'g',ref=clef==='f'?18:30,st=SG_LS/2,bot=SG_BOT,w=GS.beats*PXB+600;let h='';
-  let bar=0;GS.notes.forEach((n,i)=>{const x=n.start*PXB+30;if(n.bar!==bar){bar=n.bar;if(n.bar>GS.e.from)h+=`<line x1="${x-24}" x2="${x-24}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/>`;h+=`<text x="${x-18}" y="${bot-4*SG_LS-8}" font-size="12" fill="#8a6a3a">${n.bar}</text>`}
-    if(!n.n){h+=`<g id="sgn${i}"><rect x="${x-6}" y="${bot-2*SG_LS-6}" width="12" height="12" fill="#1a1630"/></g>`;return}
-    const d=n.n.o*7+LIDX[n.n.l],y=bot-(d-ref)*st,hollow=n.len>=2,up=d<ref+4;let g='';
+/* 調號：各樂器記譜的調（以升降號數表示）＋曲子本身的調 */
+const KEYF={'降 B 大調':-2,'C 大調':0,'F 大調':-1,'G 大調':1,'降 E 大調':-3,'D 大調':2};
+const KS_FLAT='BEADGCF',KS_SHARP='FCGDAEB';
+const KS_POS={g:{f:[34,37,33,36,32,35,31],s:[38,35,39,36,33,37,34]},f:{f:[20,23,19,22,18,21,17],s:[24,21,25,22,19,23,20]}};
+function sgKeySig(I,S){const kf=(KEYF[I.key]||0)+(S.kf||0),acc={};if(kf<0)for(let i=0;i<-kf;i++)acc[KS_FLAT[i]]=-1;if(kf>0)for(let i=0;i<kf;i++)acc[KS_SHARP[i]]=1;return{kf,acc}}
+function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:118;SG_H=S?420:160;const ks=sgKeySig(I,Sg),nks=Math.abs(ks.kf),ksW=nks*SG_LS*.62;
+  SG_L=(S?180:140)+ksW+(nks?SG_LS*.6:0);SG_CUR=(S?400:330)+ksW+(nks?SG_LS*.6:0);const PXB=S?160:110;GS.SPX=PXB;const clef=I.clef||'g',ref=clef==='f'?18:30,st=SG_LS/2,bot=SG_BOT,w=GS.beats*PXB+600,ink='#1a1630';let h='',beam='';
+  const yOf=d=>bot-(d-ref)*st,X=b=>b*PXB+30;
+  const lowY=Math.max(bot,...GS.notes.filter(n=>n.n).map(n=>yOf(n.n.o*7+LIDX[n.n.l])+(n.len<4?0:0))),fy=S?Math.max(300,lowY+34):0;if(S)SG_H=Math.max(420,fy+120);else SG_H=Math.max(160,lowY+30);
+  /* 小節線、小節號、休止符（依原始譜面計算拍點） */
+  {let b=0;const bpb=(Sg.ts||[4,4])[0];Sg.m.forEach((bar,mi)=>{if(mi+1<GS.e.from||mi+1>GS.e.to)return;const x0=X(b);
+    if(mi+1>GS.e.from)h+=`<line x1="${x0-24}" x2="${x0-24}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/>`;h+=`<text x="${x0-18}" y="${bot-4*SG_LS-8}" font-size="12" fill="#8a6a3a">${mi+1}</text>`;
+    bar.forEach(([d,len])=>{if(d==null){const x=X(b),mid=bot-2*SG_LS;
+      if(len>=4||(len>=bpb&&bar.length===1))h+=`<rect x="${x-st}" y="${bot-3*SG_LS}" width="${st*2}" height="${st*.9}" fill="${ink}"/>`;
+      else if(len>=2)h+=`<rect x="${x-st}" y="${mid-st*.9}" width="${st*2}" height="${st*.9}" fill="${ink}"/>`;
+      else if(len>=1)h+=`<path d="M${x-st*.3} ${mid-3*st} l${st*.9} ${st*1.3} l${-st*.8} ${st*.9} l${st*.9} ${st*1.2} c${-st*1.2} ${-st*.5} ${-st*1.3} ${st*.6} ${-st*.4} ${st*1.4}" fill="none" stroke="${ink}" stroke-width="${st*.42}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      else h+=`<circle cx="${x-st*.35}" cy="${mid-st*.9}" r="${st*.42}" fill="${ink}"/><path d="M${x-st*.35} ${mid-st*.6} Q${x+st*.3} ${mid-st*.4} ${x+st*.7} ${mid-st*1.2} L${x-st*.1} ${mid+st*1.6}" fill="none" stroke="${ink}" stroke-width="${st*.28}" stroke-linecap="round"/>`}
+      b+=len})})}
+  /* 符桿方向與八分音符連桿分組 */
+  const info=GS.notes.map(n=>n.n?n.n.o*7+LIDX[n.n.l]:ref+4),grp=[];let cur=null;
+  GS.notes.forEach((n,i)=>{const e8=n.n&&n.len<1&&n.len>=.25,half=Math.floor(n.start/2);
+    if(e8&&cur&&cur.half===half&&cur.bar===n.bar&&Math.abs(GS.notes[cur.idx[cur.idx.length-1]].start+GS.notes[cur.idx[cur.idx.length-1]].len-n.start)<.01)cur.idx.push(i);
+    else{cur=e8?{half,bar:n.bar,idx:[i]}:null;if(cur)grp.push(cur)}});
+  const inBeam={},dirOf={},stemEnd={};
+  grp.filter(g=>g.idx.length>1).forEach(g=>{const ds=g.idx.map(i=>info[i]),avg=ds.reduce((a,c)=>a+c,0)/ds.length,up=avg<ref+4;
+    const ends=g.idx.map(i=>yOf(info[i])+(up?-7*st:7*st)),y0=up?Math.min(...ends):Math.max(...ends);
+    g.idx.forEach(i=>{inBeam[i]=true;dirOf[i]=up;stemEnd[i]=y0});
+    const a=X(GS.notes[g.idx[0]].start)+(up?st*1.15:-st*1.15),z=X(GS.notes[g.idx[g.idx.length-1]].start)+(up?st*1.15:-st*1.15);
+    beam+=`<line x1="${a-1}" x2="${z+1}" y1="${y0}" y2="${y0}" stroke="${ink}" stroke-width="${st*.9}"/>`;
+    if(g.idx.every(i=>GS.notes[i].len<=.25))beam+=`<line x1="${a-1}" x2="${z+1}" y1="${y0+(up?1:-1)*st*1.6}" y2="${y0+(up?1:-1)*st*1.6}" stroke="${ink}" stroke-width="${st*.9}"/>`});
+  /* 音符（調號內的升降不重複標，同小節內記得已標過的臨時記號） */
+  let barAcc={},lastBar=0;
+  GS.notes.forEach((n,i)=>{const x=X(n.start);if(n.bar!==lastBar){lastBar=n.bar;barAcc={}}
+    if(!n.n){h+=`<g id="sgn${i}"><rect x="${x-6}" y="${bot-2*SG_LS-6}" width="12" height="12" fill="${ink}"/></g>`;return}
+    const d=info[i],y=yOf(d),L=n.len,hollow=L>=2,dot=Math.abs(L-3)<.01||Math.abs(L-1.5)<.01||Math.abs(L-.75)<.01,up=i in dirOf?dirOf[i]:d<ref+4;let g='';
     for(let p=bot+SG_LS;p<=y+1;p+=SG_LS)g+=`<line x1="${x-16}" x2="${x+16}" y1="${p}" y2="${p}" stroke="#2a1d0a" stroke-width="1.6"/>`;
     for(let p=bot-5*SG_LS;p>=y-1;p-=SG_LS)g+=`<line x1="${x-16}" x2="${x+16}" y1="${p}" y2="${p}" stroke="#2a1d0a" stroke-width="1.6"/>`;
-    if(n.n.a)g+=`<text x="${x-30}" y="${y+8}" font-size="26" fill="#1a1630">${n.n.a<0?'♭':'♯'}</text>`;
-    g+=`<ellipse class="nh" cx="${x}" cy="${y}" rx="${st*1.25}" ry="${st*.9}" transform="rotate(-20 ${x} ${y})" fill="${hollow?'#fffaf0':'#1a1630'}" stroke="#1a1630" stroke-width="2.6"/>`;
-    if(n.len<4)g+=up?`<line x1="${x+st*1.15}" y1="${y}" x2="${x+st*1.15}" y2="${y-7*st}" stroke="#1a1630" stroke-width="2.4"/>`:`<line x1="${x-st*1.15}" y1="${y}" x2="${x-st*1.15}" y2="${y+7*st}" stroke="#1a1630" stroke-width="2.4"/>`;
-    if(S){g+=`<text class="sgsol" x="${x}" y="62" text-anchor="middle" font-size="30" font-weight="900" fill="${nCol(n)}" stroke="#fbf3e0" stroke-width="4" paint-order="stroke">${nSol(n)}</text>`;const fg=sgFingStaff(n,x,300);if(fg)g+=`<g class="sgfg">${fg}</g>`}
+    const key=n.n.l+n.n.o,want=n.n.a,has=key in barAcc?barAcc[key]:(ks.acc[n.n.l]||0);
+    if(want!==has){barAcc[key]=want;g+=`<text x="${x-30}" y="${y+8}" font-size="26" fill="${ink}">${want<0?'♭':want>0?'♯':'♮'}</text>`}
+    g+=`<ellipse class="nh" cx="${x}" cy="${y}" rx="${st*1.25}" ry="${st*.9}" transform="rotate(-20 ${x} ${y})" fill="${hollow?'#fffaf0':ink}" stroke="${ink}" stroke-width="2.6"/>`;
+    if(dot)g+=`<circle cx="${x+st*2}" cy="${(d-ref)%2===0?y-st*.8:y}" r="${st*.32}" fill="${ink}"/>`;
+    if(L<4){const sx=up?x+st*1.15:x-st*1.15,ye=i in stemEnd?stemEnd[i]:(up?y-7*st:y+7*st);g+=`<line x1="${sx}" y1="${y}" x2="${sx}" y2="${ye}" stroke="${ink}" stroke-width="2.4"/>`;
+      if(L<1&&!inBeam[i]){const fl=(k)=>`<path d="M${sx} ${ye+(up?k:-k)} q${st*1.6} ${up?st*1.2:-st*1.2} ${st*.8} ${up?st*3.6:-st*3.6}" fill="none" stroke="${ink}" stroke-width="2.4"/>`;g+=fl(0);if(L<=.25)g+=fl(st*1.4)}}
+    if(S){g+=`<text class="sgsol" x="${x}" y="62" text-anchor="middle" font-size="30" font-weight="900" fill="${nCol(n)}" stroke="#fbf3e0" stroke-width="4" paint-order="stroke">${nSol(n)}</text>`;const fg=sgFingStaff(n,x,fy);if(fg)g+=`<g class="sgfg">${fg}</g>`}
     h+=`<g id="sgn${i}">${g}</g>`});
-  h+=`<line x1="${GS.beats*PXB+6}" x2="${GS.beats*PXB+6}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/><line x1="${GS.beats*PXB+12}" x2="${GS.beats*PXB+12}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="5"/>`;
-  /* fixed layer: five lines across the whole width, clef, 4/4 */
+  h+=beam+`<line x1="${GS.beats*PXB+6}" x2="${GS.beats*PXB+6}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="1.6"/><line x1="${GS.beats*PXB+12}" x2="${GS.beats*PXB+12}" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="5"/>`;
+  /* fixed layer: five lines across the whole width, clef, key signature, time signature */
   const k=SG_LS/14,o=bot-92*k;
-  const clefT=clef==='f'?`<g transform="translate(14 ${o-14*k}) scale(${k})"><path d="M30 64 C28 46 64 44 63 66 C62 86 44 98 26 106" fill="none" stroke="#1a1630" stroke-width="3.4" stroke-linecap="round"/><circle cx="31" cy="64" r="5" fill="#1a1630"/><circle cx="72" cy="57" r="3.2" fill="#1a1630"/><circle cx="72" cy="71" r="3.2" fill="#1a1630"/></g>`
-    :`<g transform="translate(10 ${o}) scale(${k})"><path d="M50 100 L40 22 C38 8 56 10 53 28 C51 42 25 52 25 72 C25 90 58 93 59 76 C60 61 38 58 37 71 C37 79 44 82 49 78" fill="none" stroke="#1a1630" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 100 C52 112 38 114 38 106" fill="none" stroke="#1a1630" stroke-width="3.2" stroke-linecap="round"/><circle cx="41" cy="106" r="4.5" fill="#1a1630"/></g>`;
+  const clefT=clef==='f'?`<g transform="translate(14 ${o-14*k}) scale(${k})"><path d="M30 64 C28 46 64 44 63 66 C62 86 44 98 26 106" fill="none" stroke="${ink}" stroke-width="3.4" stroke-linecap="round"/><circle cx="31" cy="64" r="5" fill="${ink}"/><circle cx="72" cy="57" r="3.2" fill="${ink}"/><circle cx="72" cy="71" r="3.2" fill="${ink}"/></g>`
+    :`<g transform="translate(10 ${o}) scale(${k})"><path d="M50 100 L40 22 C38 8 56 10 53 28 C51 42 25 52 25 72 C25 90 58 93 59 76 C60 61 38 58 37 71 C37 79 44 82 49 78" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 100 C52 112 38 114 38 106" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/><circle cx="41" cy="106" r="4.5" fill="${ink}"/></g>`;
   let lines='';for(let i=0;i<5;i++)lines+=`<line x1="0" x2="4000" y1="${bot-i*SG_LS}" y2="${bot-i*SG_LS}" stroke="#2a1d0a" stroke-width="1.6"/>`;
-  const tx=(clef==='f'?130:104)*SG_LS/18;const ts=`<text x="${tx}" y="${bot-2*SG_LS-4}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="#1a1630" text-anchor="middle">${(GS.e.S.ts||[4,4])[0]}</text><text x="${tx}" y="${bot-2}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="#1a1630" text-anchor="middle">${(GS.e.S.ts||[4,4])[1]}</text>`;
-  $('#sgStaff').innerHTML=`<svg class="sgfix" width="100%" height="${SG_H}">${lines}<line x1="2" x2="2" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="2"/>${clefT}${ts}</svg>
+  const kx0=(clef==='f'?112:90)*SG_LS/18,pos=KS_POS[clef==='f'?'f':'g'][ks.kf<0?'f':'s'];let ksT='';
+  for(let i=0;i<nks;i++){const y=yOf(pos[i]);ksT+=`<text x="${kx0+i*SG_LS*.62}" y="${y+(ks.kf<0?SG_LS*.28:SG_LS*.45)}" font-size="${SG_LS*1.5}" fill="${ink}" text-anchor="middle">${ks.kf<0?'♭':'♯'}</text>`}
+  const tx=(clef==='f'?130:104)*SG_LS/18+ksW+(nks?SG_LS*.6:0);const ts=`<text x="${tx}" y="${bot-2*SG_LS-4}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${(Sg.ts||[4,4])[0]}</text><text x="${tx}" y="${bot-2}" font-size="${SG_LS*2.1}" font-weight="900" font-family="serif" fill="${ink}" text-anchor="middle">${(Sg.ts||[4,4])[1]}</text>`;
+  $('#sgStaff').innerHTML=`<svg class="sgfix" width="100%" height="${SG_H}">${lines}<line x1="2" x2="2" y1="${bot-4*SG_LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="2"/>${clefT}${ksT}${ts}</svg>
     <div class="sgstw" style="left:${SG_L}px"><svg id="sgStaffIn" viewBox="0 0 ${w} ${SG_H}" width="${w}" height="${SG_H}">${h}</svg></div><div class="sgcur" style="left:${SG_CUR}px"></div>`;$('#sgStaff').style.height=SG_H+'px';GS.nst={}}
 function sgStaffUpd(beat){const el=$('#sgStaffIn');if(!el)return;el.style.transform=`translateX(${SG_CUR-SG_L-30-beat*GS.SPX}px)`;
   GS.notes.forEach((n,i)=>{const cur=!n.res&&beat>=n.start-.3&&beat<n.start+n.len,st=n.res==='miss'?'m':n.res==='hit'||n.res==='hold'?'h':n.res==='pass'?'p':cur?'c':'';
