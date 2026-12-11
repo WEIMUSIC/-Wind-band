@@ -1935,7 +1935,7 @@ const TR={
     f:[{h:[0,1,1,1,0,0,0],k:[]},{h:[0,1,1,0,0,0,0],k:[]},{h:[0,1,0,0,0,0,0],k:[]},{h:[0,0,1,0,0,0,0],k:[]},{h:[1,1,1,1,1,1,1],k:['八度鍵']},{h:[1,1,1,1,1,1,0],k:['八度鍵']},{h:[1,1,1,1,0,1,0],k:['八度鍵']},{h:[1,1,1,1,0,0,0],k:['八度鍵']},{h:[1,1,1,0,0,0,0],k:['八度鍵']},{h:[1,1,0,0,0,0,0],k:['八度鍵']},{h:[1,0,1,0,0,0,0],k:['八度鍵']}]},
   hn:{n:'法國號',key:'F 大調',clef:'g',tr:-7,kind:'valve',scale:'F4 G4 A4 Bb4 C5 D5 E5 F5 G5 A5 Bb5 C6 D6 E6 F6',
     f:[[1,0,0],[0,0,0],[1,1,0],[1,0,0],[0,0,0],[1,0,0],[1,1,0],[1,0,0]]},
-  tp:{n:'小號',key:'C 大調',clef:'g',tr:-2,kind:'valve',scale:'C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6',
+  tp:{n:'小號',key:'C 大調',clef:'g',tr:-2,kind:'valve',rg:[54,84],scale:'C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6',
     f:[[0,0,0],[1,0,1],[1,1,0],[1,0,0],[0,0,0],[1,1,0],[0,1,0],[0,0,0],[1,0,0],[0,0,0],[1,0,0],[0,0,0],[1,1,0],[0,1,0],[0,0,0]]},
   tb:{n:'長號',key:'降 B 大調',clef:'f',tr:0,kind:'slide',scale:'Bb2 C3 D3 Eb3 F3 G3 A3 Bb3 C4 D4 Eb4 F4 G4 A4 Bb4',
     f:[1,6,4,3,1,4,2,1,3,1,3,1,2,2,1]},
@@ -2601,7 +2601,7 @@ function edSnap(){ED.hist.push(JSON.stringify({D:ED.D,sel:ED.sel,cur:ED.cur}));i
 function edSc(){return TR[ED.D.ref].scale.split(' ').map(parseN)}
 function edWritten(x,sc){const n=scAt(sc,x.d);return{l:n.l,o:n.o,a:n.a+(x.a||0),p:n.o*7+LIDX[n.l]}}
 /* 輸入範圍：長音音階再往下 4 個音（小號可到低音 Fa♯／Sol）、往上 2 個音 */
-function edPitch(p,wa,sc){for(let i=-4;i<sc.length+2;i++){const n=scAt(sc,i);if(n&&n.o*7+LIDX[n.l]===p)return{d:i,a:wa-n.a}}return null}
+function edPitch(p,wa,sc){const rg=TR[ED.D.ref]&&TR[ED.D.ref].rg;for(let i=-4;i<sc.length+2;i++){const n=scAt(sc,i);if(n&&n.o*7+LIDX[n.l]===p){const r={d:i,a:wa-n.a};if(rg){const m=midiOf(n)+r.a;if(m<rg[0]||m>rg[1])return null}return r}}return null}
 function edKeyAcc(l){return sgKeySig(TR[ED.D.ref],{kf:ED.D.kf}).acc[l]||0}
 function edPlay(x){if(!x||x.d==null)return;const I=TR[ED.D.ref],sc=edSc(),n=scAt(sc,x.d);try{const c=ac();c.resume&&c.resume();sgTone(c.currentTime+.03,hz(midiOf({...n,a:n.a+(x.a||0)})+I.tr),.4)}catch(_){}}
 function edRestSvg(x,bot,LS,len,cap,ink){const st=LS/2,mid=bot-2*LS;
