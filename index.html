@@ -451,7 +451,7 @@ td select,td input{min-height:38px;padding:4px 8px}
 .edmeta{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:8px;margin:12px 0}.edmeta label{display:flex;flex-direction:column;gap:4px;font-size:14px}.edmeta .wide{grid-column:span 2}.edmeta input,.edmeta select{min-height:40px;font-size:16px}
 .edfull{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;font-size:14px}.edins{display:flex;flex-wrap:wrap;gap:6px}.edins label{display:inline-flex;flex-direction:row;align-items:center;gap:4px;padding:6px 10px;border:2px solid #33464f;border-radius:999px;cursor:pointer;font-size:15px}.edins label.on{border-color:#ffd166;background:#ffd16622}.edins input{margin:0}
 .edtool{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.edtool .btn.sm{min-height:40px;font-size:15px}.edlab{font-weight:900;color:#ffd166;margin-right:4px}.edtool.dim{opacity:.55}
-#edStaff{background:#fbf3e0;border-radius:14px;padding:10px 8px;border:3px solid #d8b878;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#edStaff{background:#fbf3e0;border-radius:14px;padding:10px 8px;border:3px solid #d8b878;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .edcur{animation:edblink 1s steps(2) infinite}@keyframes edblink{50%{opacity:.15}}
 @media(max-width:760px){.edmeta{grid-template-columns:1fr 1fr}.edmeta .wide{grid-column:span 2}}
 </style>
@@ -495,6 +495,7 @@ td select,td input{min-height:38px;padding:4px 8px}
     <div class="edtool" id="edSelBox"><b id="edSelMsg" style="margin-right:6px"></b><button class="btn sm" data-ed="up">▲ 升高</button><button class="btn sm" data-ed="down">▼ 降低</button><button class="btn sm" data-ed="left">◀ 前一個</button><button class="btn sm" data-ed="right">下一個 ▶</button>
       <select id="edDyn"><option value="">強弱：無</option><option>pp</option><option>p</option><option>mp</option><option>mf</option><option>f</option><option>ff</option></select>
       <button class="btn sm" data-ed="tie">⁀ 連結線（連到下一個同音）</button><button class="btn sm" data-ed="chord" id="edChord">🎶 和弦：點譜加音</button><button class="btn sm" data-ed="slur" id="edSlur">⌒ 從這個音開始圓滑線</button><button class="btn sm" data-ed="unslur">移除圓滑線</button><span class="edlab" style="margin-left:6px">反覆</span><button class="btn sm" data-ed="rp_s" id="edRpS">𝄆 從這小節開始</button><button class="btn sm" data-ed="rp_e" id="edRpE">𝄇 到這小節結束</button><button class="btn sm" data-ed="rp_v1" id="edRpV1">1. 第一結尾</button><button class="btn sm" data-ed="rp_v2" id="edRpV2">2. 第二結尾</button><button class="btn sm" data-ed="end">取消選取</button></div>
+    <div class="edtool"><span class="edlab">選取／複製</span><button class="btn sm" data-ed="selbar">▭ 選這小節</button><button class="btn sm" data-ed="copy">📋 複製</button><button class="btn sm" data-ed="paste" id="edPaste">📥 貼上</button><button class="btn sm" data-ed="delrng">✂ 刪除選取</button><span class="who" id="edRngMsg" style="margin-left:6px">在五線譜上按住拖曳可以圈選好幾個音</span></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0"><button class="btn" data-ed="listen">🔊 試聽</button><button class="btn" data-ed="try">🎮 試玩</button><button class="btn pri" data-ed="save" style="min-width:160px">💾 儲存</button></div>
     <p class="who" style="text-align:center">電腦鍵盤：↑↓ 改音高、←→ 移動、Delete 刪除、數字 1 全音符・2 二分・3 四分・4 八分・5 十六分、0 休止符、Ctrl+Z 復原</p>
   </div>
@@ -2549,7 +2550,7 @@ function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef
           if(e8&&cg&&cg.g===g&&cg.last===j-1){cg.m.push(i);cg.last=j}else{cg=e8?{g,m:[i],last:j,pos:[]}:null;if(cg)bgs.push(cg)}rb+=q.l});
         bgs.forEach(G=>{if(G.m.length<2)return;const ps=G.m.map(i=>edWritten(D.ev[i],sc).p);G.up=ps.reduce((a,c)=>a+c,0)/ps.length<ref+4;G.m.forEach(i=>grpOf[i]=G)})}
       B.ev.forEach(i=>{const x=D.ev[i],nx=B.ev.length===1&&x.l>=B.cap?x0+off/2+bw/2:x0+18+off+(beat/span)*(bw-30-off),sel=i===ED.sel,col=sel?'#e08a00':ink;beat+=uL(x.l);
-        ED.hit.push({i,x:nx,li});let g='';if(sel)g+=`<rect x="${nx-14}" y="${bot-4*LS-26}" width="28" height="${4*LS+60}" rx="6" fill="#ffd166" opacity=".35"/>`;
+        ED.hit.push({i,x:nx,li});let g='';if(ED.rng&&i>=ED.rng[0]&&i<=ED.rng[1])g+=`<rect x="${nx-16}" y="${bot-4*LS-26}" width="32" height="${4*LS+60}" rx="6" fill="#5cc6f2" opacity=".3"/>`;if(sel)g+=`<rect x="${nx-14}" y="${bot-4*LS-26}" width="28" height="${4*LS+60}" rx="6" fill="#ffd166" opacity=".35"/>`;
         if(ED.slA!=null&&x.k===ED.slA)g+=`<text x="${nx}" y="${bot-4*LS-30}" text-anchor="middle" font-size="12" font-weight="900" fill="#c06000">⌒起點</text>`;
         if(x.d==null){g+=edRestSvg(nx,bot,LS,x.l,B.ev.length===1?B.cap:99,col);notePos[x.k]={x:nx,y:bot-2*LS,li,up:true};h+=g;return}
         const wn=edWritten(x,sc),p=wn.p,y=yOf(p),L=x.l,up=grpOf[i]?grpOf[i].up:p<ref+4,hollow=L>=2,dot=[3,1.5,.75].includes(L);
@@ -2588,12 +2589,12 @@ function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef
   const tot=D.ev.reduce((a,x)=>a+x.l,0),over=bars.findIndex(b=>b.over);
   $('#edInfo').innerHTML=`${D.ev.length} 個音／休止符・${bars.filter(b=>b.ev.length).length} 小節・共 ${tot} 拍`+(over>=0?`　<b style="color:#e0464b">⚠️ 第 ${over+1} 小節拍數超過</b>`:'');
   document.querySelectorAll('#sgEdit [data-edur]').forEach(b=>b.classList.toggle('pri',+b.dataset.edur===(ED.sel>=0?D.ev[ED.sel].l:ED.dur)));
-  document.querySelectorAll('#sgEdit [data-eacc]').forEach(b=>b.classList.toggle('pri',b.dataset.eacc===ED.acc));$('#edChord').classList.toggle('pri',!!ED.chord);
+  document.querySelectorAll('#sgEdit [data-eacc]').forEach(b=>b.classList.toggle('pri',b.dataset.eacc===ED.acc));$('#edChord').classList.toggle('pri',!!ED.chord);$('#edRngMsg').textContent=ED.rng?`已選取 ${ED.rng[1]-ED.rng[0]+1} 個音`+(ED.clip?`・剪貼簿 ${ED.clip.ev.length} 個音`:''):(ED.clip?`剪貼簿有 ${ED.clip.ev.length} 個音`:'在五線譜上按住拖曳可以圈選好幾個音');
   const sx=ED.sel>=0?D.ev[ED.sel]:null;$('#edSelBox').classList.toggle('dim',!sx);
   $('#edSelMsg').textContent=sx?(sx.d==null?`已選：第 ${ED.sel+1} 個（休止符）`:`已選：第 ${ED.sel+1} 個音 ${(()=>{const w=edWritten(sx,sc);return w.l+(w.a<0?'♭':w.a>0?'♯':'')+w.o})()}`):'點譜上的音符可以選取、修改';
   $('#edDyn').value=sx&&sx.dy||'';$('#edSlur').textContent=ED.slA!=null?(sx&&sx.k!==ED.slA?'⌒ 圓滑線結束在這個音':'⌒ 取消圓滑線起點'):'⌒ 從這個音開始圓滑線'}
 function edPt(e){const svg=$('#edSvg'),p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
-function edClick(e){if(!e.target.closest('#edSvg'))return;const P=edPt(e),li=Math.max(0,Math.min(ED.lines.length-1,Math.floor(P.y/190))),L=ED.lines[li];
+function edClick(e){if(!e.target.closest('#edSvg'))return;if(ED.justDragged){ED.justDragged=false;return}ED.rng=null;const P=edPt(e),li=Math.max(0,Math.min(ED.lines.length-1,Math.floor(P.y/190))),L=ED.lines[li];
   const near=ED.hit.filter(o=>o.li===li).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0];
   if(near&&Math.abs(near.x-P.x)<14){ED.sel=ED.sel===near.i?-1:near.i;ED.cur=near.i+1;edPlay(ED.D.ev[near.i]);edRender();return}
   if(P.y<L.bot-4*16-70||P.y>L.bot+80)return;
@@ -2615,6 +2616,7 @@ function edAct(a,v){const D=ED.D,s=ED.sel,x=s>=0?D.ev[s]:null;
   if(a==='left'){if(s>=0){ED.sel=Math.max(0,s-1);ED.cur=ED.sel+1}else ED.cur=Math.max(0,ED.cur-1);edRender();return}
   if(a==='right'){if(s>=0){if(s+1<D.ev.length){ED.sel=s+1;ED.cur=s+2}else{ED.sel=-1;ED.cur=D.ev.length}}else ED.cur=Math.min(D.ev.length,ED.cur+1);edRender();return}
   if(a==='end'){ED.sel=-1;ED.cur=D.ev.length;edRender();return}
+  if(a==='del'&&ED.rng){edAct('delrng');return}
   if(a==='del'){const i=s>=0?s:ED.cur-1;if(i<0||!D.ev[i])return;edSnap();const k=D.ev[i].k;D.ev.splice(i,1);D.sl=(D.sl||[]).filter(q=>!q.includes(k));if(ED.slA===k)ED.slA=null;ED.sel=-1;ED.cur=i;edRender();return}
   if(a==='undo'){const h=ED.hist.pop();if(!h){toast('沒有可以復原的步驟');return}const o=JSON.parse(h);ED.D=o.D;ED.sel=o.sel;ED.cur=o.cur;edRender();return}
   if(a==='dyn'){if(!x||x.d==null){toast('先點一個音');edRender();return}edSnap();if(v)x.dy=v;else delete x.dy;edRender();return}
@@ -2632,6 +2634,13 @@ function edAct(a,v){const D=ED.D,s=ED.sel,x=s>=0?D.ev[s]:null;
   if(a==='tie'){if(!x||x.d==null){toast('先點要連結的第一個音');return}edSnap();let y=D.ev[s+1];
     if(!(y&&y.d===x.d&&(y.a||0)===(x.a||0))){y={k:ED.nk++,d:x.d,l:ED.dur};if(x.a)y.a=x.a;if(x.c)y.c=JSON.parse(JSON.stringify(x.c));D.ev.splice(s+1,0,y)}
     D.sl=(D.sl||[]).filter(q=>!(q[0]===x.k&&q[1]===y.k));D.sl.push([x.k,y.k]);ED.sel=s+1;ED.cur=s+2;edRender();return}
+  if(a==='selbar'){const i=s>=0?s:ED.cur-1;const B=edBars(D).find(b=>b.ev.includes(i));if(!B||!B.ev.length){toast('先點這個小節裡的一個音');return}ED.rng=[B.ev[0],B.ev[B.ev.length-1]];ED.sel=-1;ED.cur=ED.rng[1]+1;edRender();return}
+  if(a==='copy'){const r=ED.rng||(s>=0?[s,s]:null);if(!r){toast('先圈選或點選要複製的音');return}const ks=new Set(D.ev.slice(r[0],r[1]+1).map(q=>q.k));
+    ED.clip={ev:JSON.parse(JSON.stringify(D.ev.slice(r[0],r[1]+1))),sl:(D.sl||[]).filter(q=>ks.has(q[0])&&ks.has(q[1]))};toast(`已複製 ${r[1]-r[0]+1} 個音，點要貼上的位置後按「📥 貼上」`);edRender();return}
+  if(a==='paste'){if(!ED.clip){toast('還沒有複製內容');return}edSnap();const at=ED.rng?ED.rng[1]+1:s>=0?s+1:ED.cur,map={};
+    const nev=ED.clip.ev.map(q=>{const c=JSON.parse(JSON.stringify(q));map[q.k]=ED.nk;c.k=ED.nk++;return c});D.ev.splice(at,0,...nev);
+    D.sl=(D.sl||[]).concat(ED.clip.sl.map(([u,v])=>[map[u],map[v]]));ED.rng=[at,at+nev.length-1];ED.sel=-1;ED.cur=at+nev.length;toast(`已貼上 ${nev.length} 個音`);edRender();return}
+  if(a==='delrng'){if(!ED.rng){toast('先圈選要刪除的音');return}edSnap();const [r0,r1]=ED.rng,ks=new Set(D.ev.slice(r0,r1+1).map(q=>q.k));D.ev.splice(r0,r1-r0+1);D.sl=(D.sl||[]).filter(q=>!ks.has(q[0])&&!ks.has(q[1]));ED.rng=null;ED.sel=-1;ED.cur=r0;edRender();return}
   if(a==='save'){edSave();return}
   if(a==='close'){if(ED.dirty&&!confirm('還沒儲存，確定要離開嗎？'))return;ED=null;sg.fromEdit=false;renderSong();return}}
 async function edSave(){const D=ED.D;D.n=$('#edN').value.trim();D.sub=$('#edSub').value.trim();
@@ -2644,6 +2653,16 @@ async function edDelete(S){if(!confirm(`確定要刪除「${S.n}」嗎？刪除�
 $('#sgEdit').addEventListener('click',e=>{if(!ED)return;const b=e.target.closest('[data-ed],[data-edur],[data-eacc],[data-erest]');
   if(b){if(b.dataset.erest)edAct('restn',b.dataset.erest);else if(b.dataset.edur)edAct('dur',b.dataset.edur);else if(b.dataset.eacc)edAct('acc',b.dataset.eacc);else edAct(b.dataset.ed);return}edClick(e)});
 $('#edDyn').addEventListener('change',e=>edAct('dyn',e.target.value));
+/* 圈選：在五線譜上按住拖曳 */
+$('#edStaff').addEventListener('pointerdown',e=>{if(!ED||!e.target.closest('#edSvg'))return;const P=edPt(e);ED.drag={x:P.x,y:P.y,moved:false}});
+$('#edStaff').addEventListener('pointermove',e=>{if(!ED||!ED.drag)return;const P=edPt(e),d=ED.drag;if(!d.moved&&Math.hypot(P.x-d.x,P.y-d.y)<14)return;d.moved=true;e.preventDefault();
+  let r=$('#edDragBox');if(!r){r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.id='edDragBox';r.setAttribute('fill','#5cc6f2');r.setAttribute('opacity','.18');r.setAttribute('stroke','#2a8cc0');$('#edSvg').appendChild(r)}
+  r.setAttribute('x',Math.min(d.x,P.x));r.setAttribute('y',Math.min(d.y,P.y));r.setAttribute('width',Math.abs(P.x-d.x));r.setAttribute('height',Math.abs(P.y-d.y))});
+addEventListener('pointerup',e=>{if(!ED||!ED.drag)return;const d=ED.drag;ED.drag=null;if(!d.moved)return;const svg=$('#edSvg');if(!svg)return;const P=edPt(e),L=190;
+  const l1=Math.floor(Math.min(d.y,P.y)/L),l2=Math.floor(Math.max(d.y,P.y)/L),xa=d.y<=P.y?d.x:P.x,xb=d.y<=P.y?P.x:d.x;
+  const inR=o=>l1===l2?(o.li===l1&&o.x>=Math.min(xa,xb)-10&&o.x<=Math.max(xa,xb)+10):(o.li>l1&&o.li<l2)||(o.li===l1&&o.x>=xa-10)||(o.li===l2&&o.x<=xb+10);
+  const sel=ED.hit.filter(inR).map(o=>o.i).sort((a,b)=>a-b);ED.justDragged=true;setTimeout(()=>{if(ED)ED.justDragged=false},300);
+  if(sel.length){ED.rng=[sel[0],sel[sel.length-1]];ED.sel=-1;ED.cur=ED.rng[1]+1}else ED.rng=null;edRender()});
 $('#edInsBox').addEventListener('change',e=>{const D=ED.D;ED.dirty=true;if(e.target.name==='edInsAll'){D.only=e.target.value==='all'?[]:[D.ref]}else if(e.target.dataset.eins){const k=e.target.dataset.eins;D.only=e.target.checked?[...new Set([...(D.only||[]),k])]:(D.only||[]).filter(x=>x!==k);if(!D.only.length){D.only=[k];toast('至少要選一種樂器');}}edInsUI()});
 $('#edBook').addEventListener('change',e=>{ED.D.book=+e.target.value;ED.dirty=true;document.querySelectorAll('#sgEdit .edplace').forEach(x=>x.classList.toggle('hide',!ED.D.book))});
 $('#edPage').addEventListener('input',e=>{ED.D.page=+e.target.value||0;ED.dirty=true});$('#edNo').addEventListener('input',e=>{ED.D.no=+e.target.value||0;ED.dirty=true});
@@ -2659,6 +2678,7 @@ $('#edKey').addEventListener('change',e=>{edSnap();const sc=edSc(),old={};ED.D.e
 addEventListener('keydown',e=>{if(!ED||$('#sgEdit').classList.contains('hide')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Backspace:'del',Delete:'del'}[e.key];
   if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();edAct('undo');return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='c'){e.preventDefault();edAct('copy');return}if((e.ctrlKey||e.metaKey)&&e.key==='v'){e.preventDefault();edAct('paste');return}
   if(m){e.preventDefault();edAct(m);return}const d={'1':4,'2':2,'3':1,'4':.5,'5':.25}[e.key];if(d){edAct('dur',d);return}if(e.key==='r'||e.key==='0')edAct('rest')});
 /* ---------- events ---------- */
 $('#sgBookBack').addEventListener('click',()=>{if(sg.page!=null&&!(sg.book==='c'&&sg.cb==='o'))sg.page=null;else if(sg.book==='c'&&sg.cb!=null){sg.cb=null;sg.page=null}else{sg.book=0;sg.page=null;sg.cb=null}renderSong()});
