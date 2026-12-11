@@ -2543,11 +2543,16 @@ function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef
       if(vv)h+=`<path d="M${x0+3} ${top-16} V${top-32} H${x1-6}" fill="none" stroke="#2a1d0a" stroke-width="1.6"/><text x="${x0+8}" y="${top-19}" font-size="13" font-weight="900" fill="#2a1d0a">${vv}.</text>`;
       if(B.over)h+=`<rect x="${x0}" y="${bot-4*LS-6}" width="${bw}" height="${4*LS+12}" fill="#e0464b" opacity=".16"/><text x="${x0+bw/2}" y="${bot-4*LS-12}" text-anchor="middle" font-size="13" font-weight="900" fill="#c0392b">拍數超過 ${B.sum}/${B.cap}</text>`;
       h+=`<text x="${x0+3}" y="${bot-4*LS-8}" font-size="11" fill="#8a6a3a">${bi+1}</text>`;
+      /* 八分、十六分音符連桿分組：2/4、3/4 每拍一組，4/4 每兩拍一組 */
+      const grpOf={},bgs=[];{let rb=0,cg=null;const BGe=D.ts[0]===4?2:1,offP=(bi===0&&D.pick)?D.ts[0]-D.pick:0;
+        B.ev.forEach((i,j)=>{const q=D.ev[i],e8=q.d!=null&&q.l<1&&q.l>=.25,g=Math.floor((rb+offP)/BGe+1e-6);
+          if(e8&&cg&&cg.g===g&&cg.last===j-1){cg.m.push(i);cg.last=j}else{cg=e8?{g,m:[i],last:j,pos:[]}:null;if(cg)bgs.push(cg)}rb+=q.l});
+        bgs.forEach(G=>{if(G.m.length<2)return;const ps=G.m.map(i=>edWritten(D.ev[i],sc).p);G.up=ps.reduce((a,c)=>a+c,0)/ps.length<ref+4;G.m.forEach(i=>grpOf[i]=G)})}
       B.ev.forEach(i=>{const x=D.ev[i],nx=B.ev.length===1&&x.l>=B.cap?x0+off/2+bw/2:x0+18+off+(beat/span)*(bw-30-off),sel=i===ED.sel,col=sel?'#e08a00':ink;beat+=uL(x.l);
         ED.hit.push({i,x:nx,li});let g='';if(sel)g+=`<rect x="${nx-14}" y="${bot-4*LS-26}" width="28" height="${4*LS+60}" rx="6" fill="#ffd166" opacity=".35"/>`;
         if(ED.slA!=null&&x.k===ED.slA)g+=`<text x="${nx}" y="${bot-4*LS-30}" text-anchor="middle" font-size="12" font-weight="900" fill="#c06000">⌒起點</text>`;
         if(x.d==null){g+=edRestSvg(nx,bot,LS,x.l,B.ev.length===1?B.cap:99,col);notePos[x.k]={x:nx,y:bot-2*LS,li,up:true};h+=g;return}
-        const wn=edWritten(x,sc),p=wn.p,y=yOf(p),L=x.l,up=p<ref+4,hollow=L>=2,dot=[3,1.5,.75].includes(L);
+        const wn=edWritten(x,sc),p=wn.p,y=yOf(p),L=x.l,up=grpOf[i]?grpOf[i].up:p<ref+4,hollow=L>=2,dot=[3,1.5,.75].includes(L);
         for(let q=bot+LS;q<=y+1;q+=LS)g+=`<line x1="${nx-13}" x2="${nx+13}" y1="${q}" y2="${q}" stroke="#2a1d0a" stroke-width="1.4"/>`;
         for(let q=bot-5*LS;q>=y-1;q-=LS)g+=`<line x1="${nx-13}" x2="${nx+13}" y1="${q}" y2="${q}" stroke="#2a1d0a" stroke-width="1.4"/>`;
         const key=wn.l+wn.o,has=key in barAcc?barAcc[key]:(ks.acc[wn.l]||0);if(wn.a!==has){barAcc[key]=wn.a;g+=`<text x="${nx-22}" y="${y+6}" font-size="20" fill="${col}">${wn.a<0?'♭':wn.a>0?'♯':'♮'}</text>`}
@@ -2560,10 +2565,16 @@ function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef
           g+=`<ellipse cx="${nx}" cy="${y2}" rx="${st*1.25}" ry="${st*.9}" transform="rotate(-20 ${nx} ${y2})" fill="${hollow?'none':col}" stroke="${col}" stroke-width="2.2"/>`;
           if(dot)g+=`<circle cx="${nx+st*2}" cy="${(p2-ref)%2===0?y2-st*.8:y2}" r="${st*.32}" fill="${col}"/>`});
         const yLo=Math.max(...ys),yHi=Math.min(...ys);
-        if(L<4){const sx=up?nx+st*1.15:nx-st*1.15,ye=up?yHi-7*st:yLo+7*st;g+=`<line x1="${sx}" y1="${up?yLo:yHi}" x2="${sx}" y2="${ye}" stroke="${col}" stroke-width="2"/>`;
+        if(grpOf[i])grpOf[i].pos.push({nx,yLo,yHi,L,col});
+        else if(L<4){const sx=up?nx+st*1.15:nx-st*1.15,ye=up?yHi-7*st:yLo+7*st;g+=`<line x1="${sx}" y1="${up?yLo:yHi}" x2="${sx}" y2="${ye}" stroke="${col}" stroke-width="2"/>`;
           const fl=kk=>`<path d="M${sx} ${ye+(up?kk:-kk)} q${st*1.6} ${up?st*1.2:-st*1.2} ${st*.8} ${up?st*3.6:-st*3.6}" fill="none" stroke="${col}" stroke-width="2"/>`;if(L<1){g+=fl(0);if(L<=.25)g+=fl(st*1.4)}}
         if(x.dy)g+=`<text x="${nx}" y="${Math.max(bot+LS*2.2,y+st*4.6)}" text-anchor="middle" font-family="'Times New Roman',Georgia,serif" font-style="italic" font-weight="900" font-size="${LS*1.3}" fill="${col}">${x.dy}</text>`;
         notePos[x.k]={x:nx,y,li,up,pp};h+=g});
+      bgs.forEach(G=>{if(!G.pos||G.pos.length<2)return;const up=G.up,P=G.pos,ye=up?Math.min(...P.map(q=>q.yHi))-7*st:Math.max(...P.map(q=>q.yLo))+7*st,sx=q=>up?q.nx+st*1.15:q.nx-st*1.15;
+        P.forEach(q=>{h+=`<line x1="${sx(q)}" y1="${up?q.yLo:q.yHi}" x2="${sx(q)}" y2="${ye}" stroke="${q.col}" stroke-width="2"/>`});
+        const a=sx(P[0]),z=sx(P[P.length-1]);h+=`<line x1="${a-1}" x2="${z+1}" y1="${ye}" y2="${ye}" stroke="${ink}" stroke-width="${st*.8}"/>`;
+        {const yy=ye+(up?1:-1)*st*1.5;let j=0;while(j<P.length){if(P[j].L>.25){j++;continue}let k=j;while(k+1<P.length&&P[k+1].L<=.25)k++;
+          const xa=sx(P[j]),xb=k>j?sx(P[k]):(j+1<P.length?xa+st*1.4:xa-st*1.4);h+=`<line x1="${Math.min(xa,xb)-1}" x2="${Math.max(xa,xb)+1}" y1="${yy}" y2="${yy}" stroke="${ink}" stroke-width="${st*.8}"/>`;j=k+1}}});
       h+=`<line x1="${x1}" x2="${x1}" y1="${bot-4*LS}" y2="${bot}" stroke="#2a1d0a" stroke-width="${bi===bars.length-1?4:1.4}"/>`});
     /* 輸入游標：新的音會放在這裡 */
   }
