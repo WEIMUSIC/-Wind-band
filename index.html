@@ -2424,7 +2424,7 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
     for(let p=bot-5*SG_LS;p>=y-1;p-=SG_LS)g+=`<line x1="${x-st*1.9}" x2="${x+st*1.9}" y1="${p}" y2="${p}" stroke="#2a1d0a" stroke-width="1.6"/>`;
     const key=n.n.l+n.n.o,want=n.n.a,has=key in barAcc?barAcc[key]:(ks.acc[n.n.l]||0);
     if(want!==has){barAcc[key]=want;g+=`<text x="${x-30}" y="${y+8}" font-size="26" fill="${ink}">${want<0?'♭':want>0?'♯':'♮'}</text>`}
-    g+=`<ellipse class="nh" cx="${x}" cy="${y}" rx="${st*1.25}" ry="${st*.9}" transform="rotate(-20 ${x} ${y})" fill="${hollow?'#fffaf0':ink}" stroke="${ink}" stroke-width="2.6"/>`;
+    g+=`<ellipse class="nh" cx="${x}" cy="${y}" rx="${st*1.25}" ry="${st*.9}" transform="rotate(-20 ${x} ${y})" fill="${hollow?'none':ink}" stroke="${ink}" stroke-width="2.6"/>`;
     if(dot)g+=`<circle cx="${x+st*2}" cy="${(d-ref)%2===0?y-st*.8:y}" r="${st*.32}" fill="${ink}"/>`;
     if(L<4){const sx=up?x+st*1.15:x-st*1.15,ye=i in stemEnd?stemEnd[i]:(up?y-7*st:y+7*st);g+=`<line x1="${sx}" y1="${y}" x2="${sx}" y2="${ye}" stroke="${ink}" stroke-width="2.4"/>`;
       if(L<1&&!inBeam[i]){const fl=(k)=>`<path d="M${sx} ${ye+(up?k:-k)} q${st*1.6} ${up?st*1.2:-st*1.2} ${st*.8} ${up?st*3.6:-st*3.6}" fill="none" stroke="${ink}" stroke-width="2.4"/>`;g+=fl(0);if(L<=.25)g+=fl(st*1.4)}}
@@ -2451,7 +2451,7 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
 function sgStaffUpd(beat){const el=$('#sgStaffIn');if(!el)return;el.style.transform=`translateX(${SG_CUR-SG_L-90-beat*GS.SPX}px)`;
   GS.notes.forEach((n,i)=>{const cur=!n.res&&beat>=n.start-.3&&beat<n.start+n.len,st=n.res==='miss'?'m':n.res==='hit'||n.res==='hold'?'h':n.res==='pass'?'p':cur?'c':'';
     if(GS.nst[i]===st)return;GS.nst[i]=st;const g=document.getElementById('sgn'+i);if(!g)return;const col=st==='m'?'#e0464b':st==='h'?'#2bb673':st==='c'?'#e08a00':st==='p'?'#9a8a70':'#1a1630';
-    g.querySelectorAll('.nh').forEach(x=>{x.setAttribute('stroke',col);if(x.getAttribute('fill')!=='#fffaf0')x.setAttribute('fill',col)});
+    g.querySelectorAll('.nh').forEach(x=>{x.setAttribute('stroke',col);if(x.getAttribute('fill')!=='none')x.setAttribute('fill',col)});
     g.querySelectorAll('line').forEach(x=>{if(+x.getAttribute('stroke-width')===2.4)x.setAttribute('stroke',col)})})}
 /* ---------- 老師自編樂譜：點選式輸入，存在 songs 集合，全部團都看得到 ---------- */
 let CUSTOM=[],ED=null;
@@ -2524,7 +2524,7 @@ function edRender(){const D=ED.D,I=TR[D.ref],sc=edSc(),clef=I.clef||'g',ref=clef
         for(let q=bot+LS;q<=y+1;q+=LS)g+=`<line x1="${nx-13}" x2="${nx+13}" y1="${q}" y2="${q}" stroke="#2a1d0a" stroke-width="1.4"/>`;
         for(let q=bot-5*LS;q>=y-1;q-=LS)g+=`<line x1="${nx-13}" x2="${nx+13}" y1="${q}" y2="${q}" stroke="#2a1d0a" stroke-width="1.4"/>`;
         const key=wn.l+wn.o,has=key in barAcc?barAcc[key]:(ks.acc[wn.l]||0);if(wn.a!==has){barAcc[key]=wn.a;g+=`<text x="${nx-22}" y="${y+6}" font-size="20" fill="${col}">${wn.a<0?'♭':wn.a>0?'♯':'♮'}</text>`}
-        g+=`<ellipse cx="${nx}" cy="${y}" rx="${st*1.25}" ry="${st*.9}" transform="rotate(-20 ${nx} ${y})" fill="${hollow?'#fffaf0':col}" stroke="${col}" stroke-width="2.2"/>`;
+        g+=`<ellipse cx="${nx}" cy="${y}" rx="${st*1.25}" ry="${st*.9}" transform="rotate(-20 ${nx} ${y})" fill="${hollow?'none':col}" stroke="${col}" stroke-width="2.2"/>`;
         if(dot)g+=`<circle cx="${nx+st*2}" cy="${(p-ref)%2===0?y-st*.8:y}" r="${st*.32}" fill="${col}"/>`;
         if(L<4){const sx=up?nx+st*1.15:nx-st*1.15,ye=up?y-7*st:y+7*st;g+=`<line x1="${sx}" y1="${y}" x2="${sx}" y2="${ye}" stroke="${col}" stroke-width="2"/>`;
           const fl=kk=>`<path d="M${sx} ${ye+(up?kk:-kk)} q${st*1.6} ${up?st*1.2:-st*1.2} ${st*.8} ${up?st*3.6:-st*3.6}" fill="none" stroke="${col}" stroke-width="2"/>`;if(L<1){g+=fl(0);if(L<=.25)g+=fl(st*1.4)}}
