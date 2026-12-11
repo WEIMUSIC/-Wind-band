@@ -2108,6 +2108,15 @@ const SONGS=[{id:'jolly',book:1,page:7,no:4,n:'Jolly Old St. Nicholas',sub:'傳�
   {id:'jingle',lines:[[1,8],[9,16]],book:1,page:19,no:2,n:'Jingle Bells',sub:'美國民謠・C大調',bpm:120,ts:[4,4],dyn:[[0,0,'f']],
    m:[[[2,1],[2,1],[2,2]],[[2,1],[2,1],[2,2]],[[2,1],[4,1],[0,1.5],[1,.5]],[[2,4]],[[3,1],[3,1],[3,1.5],[3,.5]],[[3,1],[2,1],[2,1],[2,.5],[2,.5]],[[2,1],[1,1],[1,1],[2,1]],[[1,2],[4,2]],
       [[2,1],[2,1],[2,2]],[[2,1],[2,1],[2,2]],[[2,1],[4,1],[0,1.5],[1,.5]],[[2,4]],[[3,1],[3,1],[3,1.5],[3,.5]],[[3,1],[2,1],[2,1],[2,.5],[2,.5]],[[4,1],[4,1],[3,1],[1,1]],[[0,4]]]},
+  {id:'homerange',kf:-1,pick:1,rep:{segno:9,fine:16,ds:24},lines:[[1,9],[10,17],[18,25]],lnames:['第一行','第二行（𝄋 到 Fine）','第三行（D.S.）'],book:1,page:23,no:1,n:'Home on the Range',sub:'美國民謠・D.S. al Fine',bpm:84,ts:[3,4],dyn:[[0,0,'mf']],
+   sl:[[1,0,1,1],[2,1,3,0],[4,1,5,0],[6,0,6,1],[9,0,9,1],[10,1,11,0],[14,0,14,1],[18,0,18,1],[22,0,22,1]],ti:[[7,0,8,0],[15,0,16,0],[19,0,20,0],[23,0,24,0]],
+   m:[[[0,1]],[[0,1],[3,1],[4,1]],[[5,2],[3,.5],[2,.5]],[[1,1.5],[8,.5],[8,1]],[[7,2],[5,.5],[6,.5,-1]],[[7,2],[3,.5],[3,.5]],[[3,1],[2,1],[3,1]],[[4,3]],[[4,2],[0,1]],
+      [[0,1],[3,1],[4,1]],[[5,2],[3,.5],[2,.5]],[[1,1],[8,1],[8,1]],[[7,2],[7,.5],[7,.5]],[[7,1.5],[6,.5,-1],[5,1]],[[2,1],[3,1],[4,1]],[[3,3]],[[3,3]],
+      [[7,3]],[[6,1,-1],[5,1.5],[4,.5]],[[5,3]],[[5,1],[null,1],[0,.5],[0,.5]],[[3,2],[3,.5],[3,.5]],[[3,1],[2,1],[3,1]],[[4,3]],[[4,2],[0,1]]]},
+  {id:'oldtime',kf:-1,pick:2,rep:{fine:8,dc:17},lines:[[1,9],[10,18]],book:1,page:23,no:4,n:'Give Me That Old Time Religion',sub:'美國靈歌・D.C. al Fine',bpm:112,ts:[4,4],dyn:[[0,0,'f']],
+   sl:[[11,0,11,1],[13,0,13,1],[15,0,15,1]],art:[[2,0,'.'],[2,1,'.'],[4,0,'.'],[4,1,'.'],[6,0,'.'],[6,1,'>']],
+   m:[[[0,.5],[0,.5],[1,1]],[[3,2],[3,1.5],[3,.5]],[[1,1],[0,1],[1,.5],[1,.5],[3,1]],[[4,2],[4,1.5],[5,.5]],[[4,1],[3,1],[3,.5],[3,.5],[4,1]],[[5,2],[5,1.5],[5,.5]],[[4,1],[2,2],[1,1]],[[0,1],[3,1],[3,1],[4,1]],[[3,2]],
+      [[0,1],[1,1]],[[3,1.5],[3,.5],[3,1],[3,1]],[[1,1],[0,1],[1,1],[3,1]],[[4,1.5],[4,.5],[4,1],[5,1]],[[4,1],[3,1],[3,1],[4,1]],[[5,1.5],[5,.5],[5,1],[5,1]],[[4,1],[2,2],[1,1]],[[0,1],[3,1],[3,1],[4,1]],[[3,2]]]},
   {id:'chester',lines:[[1,8],[9,16]],book:1,page:22,no:2,n:'Chester',sub:'Billings（1770）・C大調',bpm:88,ts:[4,4],
    sl:[[2,0,2,1],[5,2,5,4],[13,0,13,1]],dyn:[[0,0,'f'],[7,0,'p'],[11,0,'f']],hp:[[4,0,6,3,'>'],[8,0,10,3,'<']],
    m:[[[4,2],[5,1],[6,1]],[[7,2],[4,2]],[[5,1],[7,1],[6,1],[5,1]],[[4,4]],[[4,2],[4,1],[4,1]],[[4,1],[5,1],[4,.5],[3,.5],[2,1]],[[3,1],[2,1],[1,1],[0,1]],[[1,4]],
@@ -2227,6 +2236,7 @@ function barSeq(S,from,to){const R=S.rep||{},st=new Set(R.s||[]),en=new Set(R.e|
     seq.push(i);
     if(dcDone&&i===fine)break;
     if(i===dc&&!dcDone&&from===1&&fine!=null&&(!en.has(i)||second)){dcDone=true;second=false;i=0;continue}
+    if(i===R.ds&&!dcDone&&R.segno!=null&&R.segno>=from-1&&fine!=null&&(!en.has(i)||second)){dcDone=true;second=false;i=R.segno;continue}
     if(en.has(i)&&!second&&canBack&&!dcDone){second=true;i=start;continue}
     if(en.has(i)&&second)second=false;
     if(second&&v2.has(i)&&!v2.has(i+1))second=false;
@@ -2422,12 +2432,15 @@ function sgStaff(){const I=GS.I,S=sg.sing,Sg=GS.e.S;SG_LS=S?24:18;SG_BOT=S?240:1
   const lowY=Math.max(bot,...GS.notes.filter(n=>n.n).flatMap(n=>[n.n,...(n.chs||[])].map(q=>yOf(q.o*7+LIDX[q.l])))),fy=S?Math.max(300,lowY+34,arcLow+20,dynLow+24):0;if(S)SG_H=Math.max(420,fy+120);else SG_H=Math.max(160,lowY+30,arcLow+10,dynLow+12);
   /* 小節線、小節號、休止符（依原始譜面計算拍點） */
   {let b=0;const bpb=(Sg.ts||[4,4])[0],R=Sg.rep||{},rs=new Set(R.s||[]),v1=new Set(R.v1||[]),v2=new Set(R.v2||[]),top=bot-4*SG_LS,lw=(x,w)=>`<line x1="${x}" x2="${x}" y1="${top}" y2="${bot}" stroke="#2a1d0a" stroke-width="${w}"/>`,dots=x=>`<circle cx="${x}" cy="${bot-1.5*SG_LS}" r="${st*.36}" fill="${ink}"/><circle cx="${x}" cy="${bot-2.5*SG_LS}" r="${st*.36}" fill="${ink}"/>`;
-    SEQ.forEach((mi,k)=>{const bar=Sg.m[mi],x0=X(b),bl=x0-24,backBefore=k>0&&SEQ[k]<=SEQ[k-1],startRep=rs.has(mi)&&!backBefore;
-    if(k>0&&!backBefore&&!startRep)h+=lw(bl,1.6);
+    SEQ.forEach((mi,k)=>{const bar=Sg.m[mi],x0=X(b),bl=x0-24,jumped=k>0&&SEQ[k]<=SEQ[k-1],backBefore=jumped&&(R.e||[]).includes(SEQ[k-1]),dsJump=jumped&&!backBefore,startRep=rs.has(mi)&&!jumped;
+    if(k>0&&!jumped&&!startRep)h+=lw(bl,1.6);
+    if(dsJump)h+=lw(bl-6,1.6)+lw(bl,1.6);
     if(backBefore)h+=dots(bl-16)+lw(bl-9,1.6)+lw(bl-3,5);
     if(startRep)h+=lw(bl-8,5)+lw(bl-1,1.6)+dots(bl+6);
     {const bwx=bar.reduce((a,x)=>a+x[1],0)*PXB;if(R.fine===mi)h+=`<text x="${bl+bwx-10}" y="${top-12}" text-anchor="end" font-size="16" font-weight="900" font-style="italic" fill="#c0392b" font-family="Georgia,serif">Fine</text>`;
-      if(R.dc===mi&&SEQ.indexOf(mi)===k)h+=`<text x="${bl+bwx-10}" y="${top-12}" text-anchor="end" font-size="16" font-weight="900" font-style="italic" fill="#c0392b" font-family="Georgia,serif">D.C. al Fine</text>`}
+      if(R.dc===mi&&SEQ.indexOf(mi)===k)h+=`<text x="${bl+bwx-10}" y="${top-12}" text-anchor="end" font-size="16" font-weight="900" font-style="italic" fill="#c0392b" font-family="Georgia,serif">D.C. al Fine</text>`;
+      if(R.ds===mi&&SEQ.indexOf(mi)===k)h+=`<text x="${bl+bwx-10}" y="${top-12}" text-anchor="end" font-size="16" font-weight="900" font-style="italic" fill="#c0392b" font-family="Georgia,serif">D.S. al Fine</text>`;
+      if(R.segno===mi){const sx=bl+30,sy=top-16;h+=`<g fill="#c0392b" stroke="#c0392b"><text x="${sx}" y="${sy}" text-anchor="middle" font-size="26" font-weight="900" font-style="italic" font-family="Georgia,serif" stroke="none">S</text><line x1="${sx-9}" y1="${sy+2}" x2="${sx+9}" y2="${sy-20}" stroke-width="2"/><circle cx="${sx-9}" cy="${sy-12}" r="2.4" stroke="none"/><circle cx="${sx+9}" cy="${sy-6}" r="2.4" stroke="none"/></g>`}}
     const vv=v1.has(mi)?1:v2.has(mi)?2:0;if(vv){const bw=bar.reduce((a,x)=>a+x[1],0)*PXB;h+=`<path d="M${bl+4} ${top-18} V${top-34} H${bl+bw-8}${(vv===1?v1:v2).has(SEQ[k+1])?'':' V'+(top-18)}" fill="none" stroke="#2a1d0a" stroke-width="1.6"/><text x="${bl+10}" y="${top-21}" font-size="14" font-weight="900" fill="#2a1d0a">${vv}.</text>`}h+=`<text x="${x0-18}" y="${bot-4*SG_LS-8}" font-size="12" fill="#8a6a3a">${mi+1}</text>`;
     bar.forEach(([d,len])=>{if(d==null){const full=bar.length===1,x=full?X(b+len/2)-24:X(b),mid=bot-2*SG_LS;
       if(len>=4||(len>=bpb&&full))h+=`<rect x="${x-st}" y="${bot-3*SG_LS}" width="${st*2}" height="${st*.9}" fill="${ink}"/>`;
