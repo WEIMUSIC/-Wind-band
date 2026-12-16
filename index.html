@@ -2824,7 +2824,8 @@ document.addEventListener('keydown',e=>{if(location.hash!=='#song'||!sg.run)retu
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sgPause()});
 $('#sgQuit').addEventListener('click',()=>{sgKillAudio();$('#sgPaused').classList.add('hide');$('#sgPause').textContent='⏸ 暫停';sgFullOff();sg.run=false;cancelAnimationFrame(sg.raf);if(GS)GS.done=true;sgPre(sg.ent)});
 $('#sgResult').addEventListener('click',e=>{if(e.target.id==='sgAgain'){sgFullOff();sgPre(sg.ent)}if(e.target.id==='sgBack2'){sgFullOff();if(sg.fromTech){sg.fromTech=false;location.hash='#train';setTimeout(()=>trSetTab('tech'),30);return}renderSong()}});
-addEventListener('hashchange',()=>{if(location.hash!=='#song'&&sg.run){sg.run=false;cancelAnimationFrame(sg.raf);if(GS)GS.done=true}});
+/* 用返回鍵或上方選單離開練習頁：和按「離開」一樣，把已經排好的節拍器、示範音一起關掉 */
+addEventListener('hashchange',()=>{if(location.hash==='#song')return;const live=sg.run||(GS&&!GS.done);if(!live)return;sg.run=false;cancelAnimationFrame(sg.raf);if(GS)GS.done=true;sgKillAudio();$('#sgPaused').classList.add('hide');$('#sgPause').textContent='⏸ 暫停';$('#sgCount').classList.add('hide');try{sgFullOff()}catch(_){}});
 
 /* ---- 回條／繳費登記（指揮、指導老師） ---- */
 let items=[],itBand='',itOnlyMiss=false;
