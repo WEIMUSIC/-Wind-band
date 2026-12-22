@@ -2840,16 +2840,22 @@ let items=[],itBand='',itOnlyMiss=false,itFormF=[],itPick={},itEdF={};
 /* 回條統計欄位：c＝選項、n＝數字（加總）、t＝文字、k＝打勾（例如已歸還） */
 const IT_FT={c:'選項',n:'數字（加總）',t:'文字',k:'打勾'};
 const IT_TPL={meal:{n:'🍱 餐點',f:[{l:'餐點',t:'c',o:['葷','素','不用餐']}]},help:{n:'🙋 支援人數',f:[{l:'支援人數',t:'n'}]},
-  borrow:{n:'📦 借用物品',f:[{l:'借用物品',t:'c',o:['譜架','樂器','椅子']},{l:'數量',t:'n'},{l:'已歸還',t:'k'}]},
+  borrow:{n:'📦 借用物品',ask:1},
   join:{n:'✅ 參加與否',f:[{l:'是否參加',t:'c',o:['參加','不參加']}]}};
-const itKey=()=>'f'+rid(5);
+const itKey=()=>'f'+rid(5),itBorrowAsk=new WeakSet();
 /* 欄位編輯器（新增表單與卡片內「編輯欄位」共用） */
 function itFedHtml(fs,pre){return `<div class="r"><b class="who" style="margin-right:4px">統計欄位</b>${Object.entries(IT_TPL).map(([k,v])=>`<button type="button" class="btn sm" data-${pre}tpl="${k}">${v.n}</button>`).join('')}<button type="button" class="btn sm" data-${pre}add="1">＋ 自訂欄位</button></div>`+
+  (itBorrowAsk.has(fs)?`<div class="r" style="background:var(--panel2);border-radius:10px;padding:6px 8px"><b class="who">要借哪些物品？</b><input data-${pre}bin placeholder="用頓號分開，例如：手推車、譜架、椅子" style="flex:1 1 240px"><button type="button" class="btn sm pri" data-${pre}bok="1">加入</button><button type="button" class="btn sm" data-${pre}bno="1">取消</button><span class="who" style="font-size:12px;flex-basis:100%">每種物品各建一個數字欄（自動加總），再加一個「已歸還」打勾欄。</span></div>`:'')+
   fs.map((f,i)=>`<div class="r"><input data-${pre}fl="${i}" value="${esc(f.l)}" placeholder="欄位名稱" style="flex:0 1 140px"><select data-${pre}ft="${i}">${Object.entries(IT_FT).map(([k,v])=>`<option value="${k}" ${f.t===k?'selected':''}>${v}</option>`).join('')}</select>${f.t==='c'?`<input data-${pre}fo="${i}" value="${esc((f.o||[]).join('、'))}" placeholder="選項用頓號分開，例如：葷、素、不用餐" style="flex:1 1 220px">`:''}<button type="button" class="btn sm" data-${pre}fx="${i}" aria-label="移除這個欄位">✕</button></div>`).join('')}
-function itFedBind(box,fsOf,pre,redraw){box.addEventListener('click',e=>{const t=e.target.closest(`[data-${pre}tpl],[data-${pre}add],[data-${pre}fx]`);if(!t)return;const fs=fsOf(t);if(!fs)return;e.preventDefault();
+function itFedBind(box,fsOf,pre,redraw){box.addEventListener('click',e=>{const t=e.target.closest(`[data-${pre}tpl],[data-${pre}add],[data-${pre}fx],[data-${pre}bok],[data-${pre}bno]`);if(!t)return;const fs=fsOf(t);if(!fs)return;e.preventDefault();
+    if(t.dataset[pre+'tpl']&&IT_TPL[t.dataset[pre+'tpl']].ask){itBorrowAsk.add(fs);redraw();const i=box.querySelector(`[data-${pre}bin]`);i&&i.focus();return}
+    if(t.dataset[pre+'bno']){itBorrowAsk.delete(fs);redraw();return}
+    if(t.dataset[pre+'bok']){const i=t.parentElement.querySelector(`[data-${pre}bin]`),names=(i?i.value:'').split(/[、,，\/／\s]+/).map(x=>x.trim()).filter(Boolean);
+      if(!names.length){toast('請輸入物品名稱');return}names.forEach(n=>{if(!fs.some(f=>f.l===n))fs.push({k:itKey(),l:n,t:'n'})});if(!fs.some(f=>f.l==='已歸還'))fs.push({k:itKey(),l:'已歸還',t:'k'});itBorrowAsk.delete(fs);redraw();return}
     if(t.dataset[pre+'tpl'])IT_TPL[t.dataset[pre+'tpl']].f.forEach(f=>fs.push({k:itKey(),l:f.l,t:f.t,o:f.o?[...f.o]:undefined}));
     else if(t.dataset[pre+'add'])fs.push({k:itKey(),l:'',t:'c',o:[]});else fs.splice(+t.dataset[pre+'fx'],1);redraw()});
   box.addEventListener('input',e=>{const t=e.target,fs=fsOf(t);if(!fs)return;if(t.dataset[pre+'fl']!=null)fs[+t.dataset[pre+'fl']].l=t.value;if(t.dataset[pre+'fo']!=null)fs[+t.dataset[pre+'fo']].o=t.value.split(/[、,，\/／]/).map(x=>x.trim()).filter(Boolean)});
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset[pre+'bin']!=null){e.preventDefault();const b=e.target.parentElement.querySelector(`[data-${pre}bok]`);b&&b.click()}});
   box.addEventListener('change',e=>{const t=e.target,fs=fsOf(t);if(!fs)return;if(t.dataset[pre+'ft']!=null){const f=fs[+t.dataset[pre+'ft']];f.t=t.value;if(f.t==='c'&&!f.o)f.o=[];redraw()}})}
 const itClean=fs=>fs.filter(f=>f.l.trim()).map(f=>({k:f.k,l:f.l.trim(),t:f.t,...(f.t==='c'?{o:(f.o||[]).filter(Boolean)}:{})}));
 function itDrawForm(){const box=$('#itFormFields');if(box)box.innerHTML=itFedHtml(itFormF,'n')}
