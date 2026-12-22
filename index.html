@@ -514,7 +514,14 @@ td select,td input{min-height:38px;padding:4px 8px}
 </section>
 <style>.itgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px}
 .itrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
-.itrow input{min-height:0;width:20px;height:20px}.itrow.ok{background:#12362a;border-color:#2f7a55}</style>
+.itrow input{min-height:0;width:20px;height:20px}.itrow.ok{background:#12362a;border-color:#2f7a55}
+.itflist{display:grid;gap:4px}.itfrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:10px}.itfrow.ok{background:#12362a;border-color:#2f7a55}
+.itfrow>label:first-child{display:flex;align-items:center;gap:8px;flex:1 1 180px;cursor:pointer}.itfrow input[type=checkbox]{min-height:0;width:20px;height:20px}
+.itfrow select,.itfrow input[type=number],.itfrow input[type=text]{min-height:36px;padding:4px 8px;font-size:15px}.itfrow input[type=number]{width:76px}.itfrow input[type=text]{width:150px}
+.itans{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.itans small{color:var(--dim);font-size:12px}
+.itstat{display:grid;gap:6px;margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.itstat .chip{cursor:pointer}.itstat .chip.on{background:#ffc94d;color:#07131b;border-color:#ffc94d}.itstat b{font-size:15px}
+.itfed{display:grid;gap:6px;flex-basis:100%}.itfed .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.itfed .r input,.itfed .r select{min-height:36px;padding:4px 8px}</style>
 <section class="view hide" id="v-sign">
   <a class="btn back" href="#bridge">← 回到戰艦</a>
   <div class="rh"><h2>老師簽到表</h2><div id="shMonth" style="display:flex;gap:10px;align-items:center"></div></div>
@@ -533,7 +540,8 @@ td select,td input{min-height:38px;padding:4px 8px}
   <div class="rh"><h2>回條／繳費登記</h2><div class="tabs" id="itBands" role="tablist"></div></div>
   <form class="card form" id="itForm" style="margin-bottom:14px"><select name="kind" aria-label="類型"><option>回條</option><option>費用</option><option value="buy">🛒 購買物品（印回條）</option><option value="notice">📢 課程異動通知（印通知單）</option></select>
     <input name="title" required placeholder="項目名稱，例如：寒訓報名回條、樂器租借費" style="flex:2 1 240px"><input name="amount" type="number" min="0" placeholder="每人金額" class="hide" style="flex:0 1 120px">
-    <label class="who">截止 <input name="due" type="date" style="min-height:36px"></label><span id="itFormBands" style="display:flex;gap:10px;align-items:center"></span><button class="btn pri">新增項目</button></form>
+    <label class="who">截止 <input name="due" type="date" style="min-height:36px"></label><span id="itFormBands" style="display:flex;gap:10px;align-items:center"></span><button class="btn pri">新增項目</button>
+    <div class="itfed" id="itFormFields"></div></form>
   <label class="who" style="display:inline-flex;align-items:center;gap:6px;margin-bottom:10px"><input type="checkbox" id="itOnly" style="min-height:0;width:20px;height:20px"> 只顯示還沒交的</label>
   <div id="itList"></div>
 </section>
@@ -2828,7 +2836,59 @@ $('#sgResult').addEventListener('click',e=>{if(e.target.id==='sgAgain'){sgFullOf
 addEventListener('hashchange',()=>{if(location.hash==='#song')return;const live=sg.run||(GS&&!GS.done);if(!live)return;sg.run=false;cancelAnimationFrame(sg.raf);if(GS)GS.done=true;sgKillAudio();$('#sgPaused').classList.add('hide');$('#sgPause').textContent='⏸ 暫停';$('#sgCount').classList.add('hide');try{sgFullOff()}catch(_){}});
 
 /* ---- 回條／繳費登記（指揮、指導老師） ---- */
-let items=[],itBand='',itOnlyMiss=false;
+let items=[],itBand='',itOnlyMiss=false,itFormF=[],itPick={},itEdF={};
+/* 回條統計欄位：c＝選項、n＝數字（加總）、t＝文字、k＝打勾（例如已歸還） */
+const IT_FT={c:'選項',n:'數字（加總）',t:'文字',k:'打勾'};
+const IT_TPL={meal:{n:'🍱 餐點',f:[{l:'餐點',t:'c',o:['葷','素','不用餐']}]},help:{n:'🙋 支援人數',f:[{l:'支援人數',t:'n'}]},
+  borrow:{n:'📦 借用物品',f:[{l:'借用物品',t:'c',o:['譜架','樂器','椅子']},{l:'數量',t:'n'},{l:'已歸還',t:'k'}]},
+  join:{n:'✅ 參加與否',f:[{l:'是否參加',t:'c',o:['參加','不參加']}]}};
+const itKey=()=>'f'+rid(5);
+/* 欄位編輯器（新增表單與卡片內「編輯欄位」共用） */
+function itFedHtml(fs,pre){return `<div class="r"><b class="who" style="margin-right:4px">統計欄位</b>${Object.entries(IT_TPL).map(([k,v])=>`<button type="button" class="btn sm" data-${pre}tpl="${k}">${v.n}</button>`).join('')}<button type="button" class="btn sm" data-${pre}add="1">＋ 自訂欄位</button></div>`+
+  fs.map((f,i)=>`<div class="r"><input data-${pre}fl="${i}" value="${esc(f.l)}" placeholder="欄位名稱" style="flex:0 1 140px"><select data-${pre}ft="${i}">${Object.entries(IT_FT).map(([k,v])=>`<option value="${k}" ${f.t===k?'selected':''}>${v}</option>`).join('')}</select>${f.t==='c'?`<input data-${pre}fo="${i}" value="${esc((f.o||[]).join('、'))}" placeholder="選項用頓號分開，例如：葷、素、不用餐" style="flex:1 1 220px">`:''}<button type="button" class="btn sm" data-${pre}fx="${i}" aria-label="移除這個欄位">✕</button></div>`).join('')}
+function itFedBind(box,fsOf,pre,redraw){box.addEventListener('click',e=>{const t=e.target.closest(`[data-${pre}tpl],[data-${pre}add],[data-${pre}fx]`);if(!t)return;const fs=fsOf(t);if(!fs)return;e.preventDefault();
+    if(t.dataset[pre+'tpl'])IT_TPL[t.dataset[pre+'tpl']].f.forEach(f=>fs.push({k:itKey(),l:f.l,t:f.t,o:f.o?[...f.o]:undefined}));
+    else if(t.dataset[pre+'add'])fs.push({k:itKey(),l:'',t:'c',o:[]});else fs.splice(+t.dataset[pre+'fx'],1);redraw()});
+  box.addEventListener('input',e=>{const t=e.target,fs=fsOf(t);if(!fs)return;if(t.dataset[pre+'fl']!=null)fs[+t.dataset[pre+'fl']].l=t.value;if(t.dataset[pre+'fo']!=null)fs[+t.dataset[pre+'fo']].o=t.value.split(/[、,，\/／]/).map(x=>x.trim()).filter(Boolean)});
+  box.addEventListener('change',e=>{const t=e.target,fs=fsOf(t);if(!fs)return;if(t.dataset[pre+'ft']!=null){const f=fs[+t.dataset[pre+'ft']];f.t=t.value;if(f.t==='c'&&!f.o)f.o=[];redraw()}})}
+const itClean=fs=>fs.filter(f=>f.l.trim()).map(f=>({k:f.k,l:f.l.trim(),t:f.t,...(f.t==='c'?{o:(f.o||[]).filter(Boolean)}:{})}));
+function itDrawForm(){const box=$('#itFormFields');if(box)box.innerHTML=itFedHtml(itFormF,'n')}
+/* 統計：sts＝要統計的學生（本團或全部團） */
+function itStat(it,f,sts){const A=it.ans||{},v=s=>(A[s.id]||{})[f.k];
+  if(f.t==='c'){const m={};(f.o||[]).forEach(o=>m[o]=[]);const none=[];sts.forEach(s=>{const x=v(s);if(x==null||x==='')none.push(s);else(m[x]=m[x]||[]).push(s)});return{m,none}}
+  if(f.t==='n'){const fill=sts.filter(s=>v(s)!=null&&v(s)!=='');return{sum:fill.reduce((a,s)=>a+(+v(s)||0),0),fill,none:sts.filter(s=>!fill.includes(s))}}
+  if(f.t==='k'){const y=sts.filter(s=>v(s));return{y,none:sts.filter(s=>!v(s))}}
+  const fill=sts.filter(s=>String(v(s)||'').trim());return{fill,none:sts.filter(s=>!fill.includes(s))}}
+const itNm=s=>`${s.cls||''}${s.seat?'-'+s.seat:''} ${s.name}`.trim();
+function itAllSts(it){return it.slip?slipStudents(it,null):students.filter(s=>(it.bands||[]).includes(s.band)).sort((a,b)=>String(a.band).localeCompare(String(b.band))||SECI(a.section)-SECI(b.section)||String(a.cls||'').localeCompare(String(b.cls||'')))}
+function itStatHtml(it,list){const fs=it.fields||[];if(!fs.length)return'';const multi=(it.bands||[]).length>1,all=multi?itAllSts(it):null,pk=itPick[it.id]||'';
+  const line=(f,sts,tag)=>{const r=itStat(it,f,sts),c=(id,txt,n)=>`<span class="chip ${pk===id?'on':''}" data-itpk="${esc(it.id)}|${esc(id)}">${esc(txt)} <b class="num">${n}</b></span>`;
+    let h='';if(f.t==='c')h=Object.entries(r.m).map(([o,a])=>c(tag+f.k+'='+o,o,a.length)).join('')+(r.none.length?c(tag+f.k+'=','未填',r.none.length):'');
+    else if(f.t==='n')h=`<span class="chip">合計 <b class="num">${r.sum}</b></span>`+c(tag+f.k+'+','已填',r.fill.length)+(r.none.length?c(tag+f.k+'=','未填',r.none.length):'');
+    else if(f.t==='k')h=c(tag+f.k+'+','已勾',r.y.length)+c(tag+f.k+'=','未勾',r.none.length);
+    else h=c(tag+f.k+'+','已填',r.fill.length)+(r.none.length?c(tag+f.k+'=','未填',r.none.length):'');
+    return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="min-width:5em">${esc(f.l)}${tag?'<small class="who">（全部）</small>':''}</b>${h}</div>`};
+  let h=fs.map(f=>line(f,list,'')).join('');if(multi)h+=`<div class="who" style="font-size:13px;margin-top:4px">${esc((it.bands||[]).join('、'))} 團合計</div>`+fs.filter(f=>f.t!=='t').map(f=>line(f,all,'*')).join('');
+  if(pk){const all2=pk[0]==='*',key=all2?pk.slice(1):pk,m=key.match(/^(f\w+)([=+])(.*)$/);if(m){const f=fs.find(x=>x.k===m[1]);if(f){const sts=all2?all:list,A=it.ans||{},v=s=>(A[s.id]||{})[f.k];
+      let who;if(f.t==='c')who=m[2]==='='&&m[3]===''?sts.filter(s=>v(s)==null||v(s)===''):sts.filter(s=>v(s)===m[3]);else{const has=s=>f.t==='k'?!!v(s):(v(s)!=null&&String(v(s)).trim()!=='');who=sts.filter(s=>m[2]==='+'?has(s):!has(s))}
+      h+=`<div class="who" style="font-size:14px;line-height:1.7;border-top:1px solid var(--line);padding-top:6px"><b style="color:var(--ink)">${esc(f.l)}${m[3]?'：'+esc(m[3]):m[2]==='+'?'：已填':'：未填'}（${who.length} 人）</b>${f.t==='n'&&m[2]==='+'?'<br>'+who.map(s=>esc(itNm(s))+' '+esc(v(s))).join('、'):f.t==='t'&&m[2]==='+'?'<br>'+who.map(s=>esc(itNm(s))+'：'+esc(v(s))).join('<br>'):'<br>'+(who.map(s=>esc((all2?s.band+'團 ':'')+itNm(s))).join('、')||'—')}</div>`}}}
+  return `<div class="itstat">${h}<div class="who" style="font-size:12px">點數字可以看名單</div></div>`}
+function itSummary(it,band){const fs=it.fields||[],sts=band?(it.slip?slipStudents(it,band):students.filter(s=>s.band===band)):itAllSts(it),A=it.ans||{},v=s=>(A[s.id]||{})[f.k];let f;
+  const out=[`【${it.title}】${band?band+' 團':(it.bands||[]).join('、')+' 團'}統計（${sts.length} 人，已交 ${sts.filter(s=>(it.done||{})[s.id]).length} 人）`];
+  for(f of fs){const r=itStat(it,f,sts);out.push('');
+    if(f.t==='c'){out.push(`■ ${f.l}：`+Object.entries(r.m).map(([o,a])=>`${o} ${a.length}`).join('、')+(r.none.length?`、未填 ${r.none.length}`:''));Object.entries(r.m).forEach(([o,a])=>{if(a.length)out.push(`  ${o}：${a.map(s=>(band?'':s.band+'團 ')+itNm(s)).join('、')}`)})}
+    else if(f.t==='n'){out.push(`■ ${f.l}：合計 ${r.sum}（${r.fill.length} 人填寫）`);if(r.fill.length)out.push('  '+r.fill.map(s=>`${itNm(s)} ${v(s)}`).join('、'))}
+    else if(f.t==='k'){out.push(`■ ${f.l}：已勾 ${r.y.length}、未勾 ${r.none.length}`);if(r.none.length&&r.none.length<=40)out.push('  未勾：'+r.none.map(itNm).join('、'))}
+    else{out.push(`■ ${f.l}：`);r.fill.forEach(s=>out.push(`  ${itNm(s)}：${v(s)}`))}}
+  return out.join('\n')}
+function itCSV(it){const fs=it.fields||[],sts=itAllSts(it),A=it.ans||{},D=it.done||{},q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  const rows=[['團別','樂器','班級','座號','姓名',it.kind==='費用'?'已繳':'已交',...fs.map(f=>f.l)]].concat(sts.map(s=>[s.band,(SK[s.section]||{}).n||'',s.cls||'',s.seat||'',s.name,D[s.id]?'✓':'',...fs.map(f=>{const x=(A[s.id]||{})[f.k];return f.t==='k'?(x?'✓':''):x??''})]));
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${it.title||'回條'}統計.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function itAnsHtml(it,s){const a=(it.ans||{})[s.id]||{},id=esc(it.id),sid=esc(s.id);return (it.fields||[]).map(f=>{const v=a[f.k],dk=`data-ita="${id}|${sid}|${esc(f.k)}"`;
+  if(f.t==='c')return `<label class="who" style="font-size:13px">${esc(f.l)} <select ${dk}><option value="">—</option>${(f.o||[]).map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  if(f.t==='n')return `<label class="who" style="font-size:13px">${esc(f.l)} <input type="number" min="0" ${dk} value="${v??''}"></label>`;
+  if(f.t==='k')return `<label class="who" style="font-size:13px;display:inline-flex;align-items:center;gap:4px"><input type="checkbox" ${dk} ${v?'checked':''}>${esc(f.l)}</label>`;
+  return `<label class="who" style="font-size:13px">${esc(f.l)} <input type="text" ${dk} value="${esc(v||'')}"></label>`}).join('')}
 /* ---- 老師簽到表：指導老師每月生成，老師線上手寫簽名，可列印 ---- */
 let sheets=[],signs=[],shMonth=today().slice(0,7),shId=null,shMineOnly=true;
 const WDN=['日','一','二','三','四','五','六'];
@@ -3033,24 +3093,44 @@ function renderItems(){const bands=allowBands();if(!bands.includes(itBand))itBan
   const mine=items.filter(x=>(x.bands||[]).includes(itBand)).sort((a,b)=>(b.ts||0)-(a.ts||0));
   $('#itOnly').checked=itOnlyMiss;
   const all=list;$('#itList').innerHTML=mine.map(it=>{const list=it.slip?slipStudents(it,itBand):all,sb=it.slip&&it.slip.type==='buy',fee=s=>sb?slipBuy(it,s).f:(+it.amount||0);const done=it.done||{},n=list.filter(s=>done[s.id]).length,miss=list.filter(s=>!done[s.id]),pct=list.length?Math.round(n/list.length*100):0,isFee=it.kind==='費用';
-    const rows=(itOnlyMiss?miss:list).map(s=>{const d=done[s.id];return `<label class="itrow ${d?'ok':''}"><input type="checkbox" data-itt="${esc(it.id)}" data-sid="${esc(s.id)}" ${d?'checked':''}><span style="flex:1">${esc(s.cls||'')}${s.seat?'-'+esc(s.seat):''} ${esc(s.name)}</span><span class="who" style="font-size:12px">${esc((SK[s.section]||{}).n||'')}${sb?'・'+fee(s)+' 元':''}</span>${d&&d.t?`<span class="who" style="font-size:12px">${new Date(d.t).getMonth()+1}/${new Date(d.t).getDate()}</span>`:''}</label>`}).join('')||'<p class="who" style="margin:4px 0">全部交齊了 🎉</p>';
+    const hasF=(it.fields||[]).length;
+    const rows=hasF?(itOnlyMiss?miss:list).map(s=>{const d=done[s.id];return `<div class="itfrow ${d?'ok':''}"><label><input type="checkbox" data-itt="${esc(it.id)}" data-sid="${esc(s.id)}" ${d?'checked':''}><span>${esc(s.cls||'')}${s.seat?'-'+esc(s.seat):''} ${esc(s.name)}</span><span class="who" style="font-size:12px">${esc((SK[s.section]||{}).n||'')}</span></label><span class="itans">${itAnsHtml(it,s)}</span></div>`}).join('')||'<p class="who" style="margin:4px 0">全部交齊了 🎉</p>'
+      :(itOnlyMiss?miss:list).map(s=>{const d=done[s.id];return `<label class="itrow ${d?'ok':''}"><input type="checkbox" data-itt="${esc(it.id)}" data-sid="${esc(s.id)}" ${d?'checked':''}><span style="flex:1">${esc(s.cls||'')}${s.seat?'-'+esc(s.seat):''} ${esc(s.name)}</span><span class="who" style="font-size:12px">${esc((SK[s.section]||{}).n||'')}${sb?'・'+fee(s)+' 元':''}</span>${d&&d.t?`<span class="who" style="font-size:12px">${new Date(d.t).getMonth()+1}/${new Date(d.t).getDate()}</span>`:''}</label>`}).join('')||'<p class="who" style="margin:4px 0">全部交齊了 🎉</p>';
     return `<div class="card" style="margin-bottom:14px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pill" style="background:${isFee?'#ffd166':'#9fe4ff'};color:#07131b">${it.slip?(sb?'購買物品':it.slip.type==='notice'?'課程異動':esc(it.kind)):esc(it.kind)}</span><h3 style="margin:0;flex:1 1 200px">${esc(it.title)}${isFee&&it.amount?`<span class="who" style="font-size:15px">・每人 ${esc(it.amount)} 元</span>`:''}</h3>
       ${it.due?`<span class="who">截止 ${esc(it.due)}</span>`:''}<b class="num">${n}/${list.length}</b></div>
       <div class="bar" style="margin:8px 0"><i style="width:${pct}%;background:${n===list.length?'#5fe0a0':'#ffc94d'}"></i></div>
       ${isFee&&(it.amount||sb)?`<p class="who" style="margin:0 0 6px">已收 ${list.filter(s=>done[s.id]).reduce((a,s)=>a+fee(s),0).toLocaleString()} 元・未收 ${miss.reduce((a,s)=>a+fee(s),0).toLocaleString()} 元</p>`:''}${it.slip&&it.slip.type==='notice'?`<p class="who" style="margin:0 0 6px">對象：${esc((it.slip.to||[]).join('、'))}・${esc((it.slip.body||'').slice(0,40))}${(it.slip.body||'').length>40?'…':''}</p>`:''}
-      <div class="itgrid">${rows}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${it.slip?`<button class="btn sm pri" data-itprint="${esc(it.id)}">🖨 列印${sb?'回條':'通知單'}</button><button class="btn sm" data-itedit="${esc(it.id)}">✏️ 編輯內容</button>`:''}${miss.length?`<button class="btn sm" data-itcopy="${esc(it.id)}">複製未交名單</button>`:''}<button class="btn sm" data-itall="${esc(it.id)}">${n===list.length?'全部取消':'全部標記已交'}</button><button class="btn sm" data-itdel="${esc(it.id)}" style="margin-left:auto">刪除這個項目</button></div></div>`}).join('')||`<p class="who">${itBand} 團還沒有登記項目，用上面的表單新增。</p>`}
+      ${itStatHtml(it,list)}${itEdF[it.id]?`<div class="itfed card" data-itfedbox="${esc(it.id)}" style="margin-bottom:10px">${itFedHtml(itEdF[it.id],'e')}<div class="r"><button type="button" class="btn sm pri" data-itfsave="${esc(it.id)}">儲存欄位</button><button type="button" class="btn sm" data-itfcancel="${esc(it.id)}">取消</button><span class="who" style="font-size:12px">刪掉欄位不會刪掉已填的資料，加回同名欄位前請先確認。</span></div></div>`:''}
+      <div class="${hasF?'itflist':'itgrid'}">${rows}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${it.slip?`<button class="btn sm pri" data-itprint="${esc(it.id)}">🖨 列印${sb?'回條':'通知單'}</button><button class="btn sm" data-itedit="${esc(it.id)}">✏️ 編輯內容</button>`:''}${miss.length?`<button class="btn sm" data-itcopy="${esc(it.id)}">複製未交名單</button>`:''}${hasF?`<button class="btn sm" data-itsum="${esc(it.id)}">📋 複製統計</button><button class="btn sm" data-itcsv="${esc(it.id)}">⬇ 下載統計表（Excel）</button>`:''}<button class="btn sm" data-itfed="${esc(it.id)}">${hasF?'✏️ 編輯統計欄位':'＋ 加統計欄位'}</button><button class="btn sm" data-itall="${esc(it.id)}">${n===list.length?'全部取消':'全部標記已交'}</button><button class="btn sm" data-itdel="${esc(it.id)}" style="margin-left:auto">刪除這個項目</button></div></div>`}).join('')||`<p class="who">${itBand} 團還沒有登記項目，用上面的表單新增。</p>`}
 function itSave(it,done){if(!db){toast('尚未連線');return}it.done=done;renderItems();wq=wq.then(()=>db.doc('items/'+it.id).update({done})).catch(()=>toast('沒有存到，請再試一次'))}
 $('#itBands').addEventListener('click',e=>{const b=e.target.closest('[data-itb]');if(b){itBand=b.dataset.itb;renderItems()}});
 $('#itOnly').addEventListener('change',e=>{itOnlyMiss=e.target.checked;renderItems()});
 $('#itForm [name=kind]').addEventListener('change',e=>{$('#itForm [name=amount]').classList.toggle('hide',e.target.value!=='費用')});
 $('#itForm').addEventListener('submit',e=>{e.preventDefault();if(!db||!can('roll'))return;const v=Object.fromEntries(new FormData(e.target)),bs=[...e.target.querySelectorAll('[name=ib]:checked')].map(x=>x.value);
   if(!bs.length){toast('請勾選要登記的團');return}
-  db.doc('items/'+rid(10)).set({kind:v.kind,title:v.title.trim(),amount:v.kind==='費用'?(+v.amount||0):0,due:v.due||'',bands:bs,done:{},by:heroInfo().name||'',ts:Date.now()}).then(()=>{toast('已新增');e.target.reset();$('#itForm [name=amount]').classList.add('hide');itFormBands()},()=>toast('新增失敗（需要指揮或指導老師權限）'))});
-function itFormBands(){const bs=allowBands();$('#itFormBands').innerHTML=bs.map(b=>`<label><input type="checkbox" name="ib" value="${b}" ${b===itBand||bs.length===1?'checked':''} style="min-height:0"> ${b} 團</label>`).join('')}
-$('#itList').addEventListener('change',e=>{const c=e.target.closest('[data-itt]');if(!c)return;const it=items.find(x=>x.id===c.dataset.itt);if(!it)return;const done={...(it.done||{})};
+  const fs=itClean(itFormF);if(itFormF.some(f=>f.t==='c'&&f.l.trim()&&!(f.o||[]).length)){toast('選項欄位要填選項');return}
+  db.doc('items/'+rid(10)).set({kind:v.kind,title:v.title.trim(),amount:v.kind==='費用'?(+v.amount||0):0,due:v.due||'',bands:bs,done:{},...(fs.length?{fields:fs,ans:{}}:{}),by:heroInfo().name||'',ts:Date.now()}).then(()=>{toast('已新增');e.target.reset();itFormF=[];itDrawForm();$('#itForm [name=amount]').classList.add('hide');itFormBands()},()=>toast('新增失敗（需要指揮或指導老師權限）'))});
+itFedBind($('#itFormFields'),()=>itFormF,'n',itDrawForm);
+itFedBind($('#itList'),t=>{const b=t.closest('[data-itfedbox]');return b?itEdF[b.dataset.itfedbox]:null},'e',()=>renderItems());
+function itFormBands(){itDrawForm();const bs=allowBands();$('#itFormBands').innerHTML=bs.map(b=>`<label><input type="checkbox" name="ib" value="${b}" ${b===itBand||bs.length===1?'checked':''} style="min-height:0"> ${b} 團</label>`).join('')}
+/* 填答案：有填就自動算「已交」 */
+function itAns(el){const [id,sid,k]=el.dataset.ita.split('|'),it=items.find(x=>x.id===id);if(!it||!db)return;const f=(it.fields||[]).find(x=>x.k===k);if(!f)return;
+  const val=f.t==='k'?el.checked:f.t==='n'?(el.value===''?null:+el.value):el.value;const ans={...(it.ans||{})},a={...(ans[sid]||{})};if(val==null||val===''||val===false)delete a[k];else a[k]=val;
+  if(Object.keys(a).length)ans[sid]=a;else delete ans[sid];const done={...(it.done||{})};if(Object.keys(a).length&&!done[sid])done[sid]={t:Date.now(),by:heroInfo().name||''};
+  it.ans=ans;it.done=done;renderItems();wq=wq.then(()=>db.doc('items/'+it.id).update({ans,done})).catch(()=>toast('沒有存到，請再試一次'))}
+$('#itList').addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.ita){itAns(e.target);return}const c=e.target.closest('[data-itt]');if(!c)return;const it=items.find(x=>x.id===c.dataset.itt);if(!it)return;const done={...(it.done||{})};
   if(c.checked)done[c.dataset.sid]={t:Date.now(),by:heroInfo().name||''};else delete done[c.dataset.sid];itSave(it,done)});
-$('#itList').addEventListener('click',e=>{const b=e.target.closest('[data-itcopy],[data-itall],[data-itdel],[data-itprint],[data-itedit]');if(!b)return;const id=b.dataset.itcopy||b.dataset.itall||b.dataset.itdel||b.dataset.itprint||b.dataset.itedit,it=items.find(x=>x.id===id);if(!it)return;
+$('#itList').addEventListener('click',e=>{const x=e.target.closest('[data-itpk],[data-itsum],[data-itcsv],[data-itfed],[data-itfsave],[data-itfcancel]');if(x){const d=x.dataset;
+    if(d.itpk){const [id,k]=d.itpk.split(/\|(.*)/s);itPick[id]=itPick[id]===k?'':k;renderItems();return}
+    const it=items.find(y=>y.id===(d.itsum||d.itcsv||d.itfed||d.itfsave||d.itfcancel));if(!it)return;
+    if(d.itsum){navigator.clipboard.writeText(itSummary(it,(it.bands||[]).length>1&&!e.shiftKey?itBand:null)).then(()=>toast('已複製統計，可以貼到 LINE'),()=>toast('請手動選取複製'));return}
+    if(d.itcsv){itCSV(it);return}
+    if(d.itfed){itEdF[it.id]=JSON.parse(JSON.stringify(it.fields||[]));renderItems();const box=document.querySelector(`[data-itfedbox="${CSS.escape(it.id)}"]`);box&&box.scrollIntoView({block:'nearest'});return}
+    if(d.itfcancel){delete itEdF[it.id];renderItems();return}
+    if(d.itfsave){const fs=itEdF[it.id];if(fs.some(f=>f.t==='c'&&f.l.trim()&&!(f.o||[]).length)){toast('選項欄位要填選項');return}const cl=itClean(fs);delete itEdF[it.id];it.fields=cl;renderItems();
+      db.doc('items/'+it.id).update({fields:cl,ans:it.ans||{}}).then(()=>toast('欄位已儲存'),()=>toast('沒有存到，請再試一次'));return}}
+  const b=e.target.closest('[data-itcopy],[data-itall],[data-itdel],[data-itprint],[data-itedit]');if(!b)return;const id=b.dataset.itcopy||b.dataset.itall||b.dataset.itdel||b.dataset.itprint||b.dataset.itedit,it=items.find(x=>x.id===id);if(!it)return;
   if(b.dataset.itprint){slipPrint(it);return}if(b.dataset.itedit){slipEditor(it.slip.type,it);return}
   const list=it.slip?slipStudents(it,itBand):students.filter(s=>s.band===itBand),done=it.done||{};
   if(b.dataset.itcopy){const miss=list.filter(s=>!done[s.id]).map(s=>`${s.cls||''}${s.seat?'-'+s.seat:''} ${s.name}`);const t=`【${it.title}】${itBand} 團尚未${it.kind==='費用'?'繳費':'交回'}（${miss.length} 人）：\n`+miss.join('\n');navigator.clipboard.writeText(t).then(()=>toast('已複製，可以貼到 LINE'),()=>toast('請手動選取複製'));return}
