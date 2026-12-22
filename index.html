@@ -2883,7 +2883,9 @@ function itSummary(it,band){const fs=it.fields||[],sts=band?(it.slip?slipStudent
   return out.join('\n')}
 function itCSV(it){const fs=it.fields||[],sts=itAllSts(it),A=it.ans||{},D=it.done||{},q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
   const rows=[['團別','樂器','班級','座號','姓名',it.kind==='費用'?'已繳':'已交',...fs.map(f=>f.l)]].concat(sts.map(s=>[s.band,(SK[s.section]||{}).n||'',s.cls||'',s.seat||'',s.name,D[s.id]?'✓':'',...fs.map(f=>{const x=(A[s.id]||{})[f.k];return f.t==='k'?(x?'✓':''):x??''})]));
-  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${it.title||'回條'}統計.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+  const txt='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),fn=`${it.title||'回條'}統計.csv`;
+  if(!FB){(async()=>{try{const dl=await claude.use('downloads');if(!dl){toast('這裡無法下載，請改用「複製統計」');return}await dl.save({filename:fn,data:txt})}catch(_){toast('沒有下載，可以改用「複製統計」')}})();return}
+  const blob=new Blob([txt],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function itAnsHtml(it,s){const a=(it.ans||{})[s.id]||{},id=esc(it.id),sid=esc(s.id);return (it.fields||[]).map(f=>{const v=a[f.k],dk=`data-ita="${id}|${sid}|${esc(f.k)}"`;
   if(f.t==='c')return `<label class="who" style="font-size:13px">${esc(f.l)} <select ${dk}><option value="">—</option>${(f.o||[]).map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
   if(f.t==='n')return `<label class="who" style="font-size:13px">${esc(f.l)} <input type="number" min="0" ${dk} value="${v??''}"></label>`;
