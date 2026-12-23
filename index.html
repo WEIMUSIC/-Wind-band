@@ -605,6 +605,9 @@ td select,td input{min-height:38px;padding:4px 8px}
 .ov{position:fixed;inset:0;background:rgba(2,8,12,.6);z-index:40;display:flex;justify-content:flex-end}
 .drawer{width:min(420px,100%);height:100%;background:var(--panel);border-left:1px solid var(--line);padding:22px;overflow:auto;animation:slide .25s ease}
 @keyframes slide{from{transform:translateX(40px);opacity:0}}
+.ov.center{justify-content:center;align-items:center;padding:12px}.ov.center .drawer{width:min(600px,100%);height:auto;max-height:94vh;border:1px solid var(--line);border-radius:22px;animation:popc .22s ease}
+@keyframes popc{from{transform:scale(.95);opacity:0}}
+.ov.center #tkTun svg{max-width:460px}.ov.center #tkNote{font-size:64px!important}.ov.center #tkCents{font-size:22px!important}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#24414f;border:1px solid var(--line);padding:10px 18px;border-radius:12px;z-index:50;font-weight:700}
 </style>
 <div class="ov hide" id="ov"><div class="drawer" id="drawer" role="dialog" aria-modal="true"></div></div>
@@ -1568,7 +1571,7 @@ function chooseBand(fromHub){
   <div style="display:grid;gap:10px">${ab.map(b=>{const n=students.filter(s=>s.band===b).length,cd=conductorOf(b);return `<button class="pk" data-b="${b}" style="flex-direction:row;justify-content:flex-start;gap:14px;padding:12px 16px"><span class="bandmark">${b}</span><span style="text-align:left;color:var(--ink);font-size:16px"><b>${b} 團</b><br><span class="who">${n} 位船員${cd?'・指揮 '+esc(cd.name):''}</span></span></button>`}).join('')}</div>`,
   el=>el.querySelectorAll('[data-b]').forEach(x=>x.addEventListener('click',()=>{band=x.dataset.b;closeDrawer();if(G.sc==='rehearsal'){buildScene()}else enter('rehearsal')})));
 }
-function showPanel(html,bind){$('#drawer').innerHTML=`<div style="display:flex;justify-content:flex-end"><button class="btn sm" id="pClose">關閉</button></div>`+html;$('#ov').classList.remove('hide');$('#pClose').addEventListener('click',closeDrawer);bind&&bind($('#drawer'));$('#pClose').focus()}
+function showPanel(html,bind,center){$('#ov').classList.toggle('center',!!center);$('#drawer').innerHTML=`<div style="display:flex;justify-content:flex-end"><button class="btn sm" id="pClose">關閉</button></div>`+html;$('#ov').classList.remove('hide');$('#pClose').addEventListener('click',closeDrawer);bind&&bind($('#drawer'));$('#pClose').focus()}
 function teacherCard(t){
   const tb=t.role==='dir'?students.filter(s=>(t.bands||[]).includes(s.band)).length:t.role==='sec'?students.filter(s=>s.section===t.section&&(!(t.bands||[]).length||(t.bands||[]).includes(s.band))).length:students.length;
   showPanel(`<div style="text-align:center">${tAvatar(t,120)}<h2 style="font-size:30px;margin-top:6px">${esc(t.name)}</h2><p style="margin:6px 0"><span class="pill" style="background:var(--panel2)">${esc(roleName(t))}</span></p><p class="who">負責 ${tb} 位船員</p>${canEdit?`<button class="btn sm" id="tcLook">捏臉／換頭像</button>`:''}</div>`,el=>{const b=el.querySelector('#tcLook');if(b)b.addEventListener('click',()=>openLook(t.id))});
@@ -3253,7 +3256,7 @@ function openTools(){
     el.querySelectorAll('[data-tkm]').forEach(b=>b.addEventListener('click',()=>{tk.mode=b.dataset.tkm;el.querySelectorAll('[data-tkm]').forEach(x=>x.classList.toggle('on',x===b));
       $('#tkTun').classList.toggle('hide',tk.mode==='met');$('#tkMetC').classList.toggle('hide',tk.mode!=='met');
       if(tk.mode==='met'){tkRefStop();cancelAnimationFrame(tk.raf);tk.raf=0}else{if(tk.run){tk.run=false;clearTimeout(tk.timer);$('#tkGo').textContent='▶ 開始';tkLights(-1)}tkMic()}}));
-    tkLights(-1);if(tk.mode!=='met')tkMic()});
+    tkLights(-1);if(tk.mode!=='met')tkMic()},true);
 }
 function tkLights(b){const el=$('#tkLights');if(!el)return;const n=tk.beats;el.innerHTML=Array.from({length:n},(_,i)=>`<span style="width:24px;height:24px;border-radius:50%;background:${i===b?(i===0&&n>1?'#ff6b4a':'#5fe0a0'):'#1c3442'}"></span>`).join('')}
 function tkMet(){const c=ac();c.resume&&c.resume();tk.run=true;$('#tkGo').textContent='■ 停止';let next=c.currentTime+.1,beat=0;
