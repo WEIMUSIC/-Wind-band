@@ -607,6 +607,11 @@ td select,td input{min-height:38px;padding:4px 8px}
 @keyframes slide{from{transform:translateX(40px);opacity:0}}
 .ov.center{justify-content:center;align-items:center;padding:12px}.ov.center .drawer{width:min(600px,100%);height:auto;max-height:94vh;border:1px solid var(--line);border-radius:22px;animation:popc .22s ease}
 @keyframes popc{from{transform:scale(.95);opacity:0}}
+.ov.tkfull{padding:0;background:#07131b}.ov.tkfull .drawer{width:100%;height:100%;max-height:none;border:0;border-radius:0;display:flex;flex-direction:column;padding:2vh 3vw}
+.ov.tkfull #tkTun,.ov.tkfull #tkMetC{flex:1;display:flex;flex-direction:column;justify-content:center;margin:0}.ov.tkfull #tkTun h3,.ov.tkfull #tkMetC h3{display:none}
+.ov.tkfull #tkTun svg{max-width:min(1100px,150vh)!important;width:100%;max-height:50vh}.ov.tkfull #tkMetC [data-bpm]{min-width:72px;min-height:72px;font-size:34px;border-radius:18px}.ov.tkfull #tkMetC [data-set]{min-height:48px;font-size:18px;padding:0 16px}.ov.tkfull #tkNote{font-size:clamp(80px,14vh,170px)!important}.ov.tkfull #tkCents{font-size:clamp(26px,4vh,44px)!important}.ov.tkfull #tkHz{font-size:20px}
+.ov.tkfull #tkBpm{font-size:clamp(90px,22vh,240px)!important}.ov.tkfull #tkLights span{width:clamp(36px,7vh,80px)!important;height:clamp(36px,7vh,80px)!important}.ov.tkfull #tkLights{gap:3vw!important;margin:4vh 0!important}
+.ov.tkfull #tkGo{min-height:80px!important;font-size:26px!important;max-width:600px;margin:0 auto}.ov.tkfull .drawer>h2{display:none}
 .ov.center #tkTun svg{max-width:460px}.ov.center #tkNote{font-size:64px!important}.ov.center #tkCents{font-size:22px!important}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#24414f;border:1px solid var(--line);padding:10px 18px;border-radius:12px;z-index:50;font-weight:700}
 </style>
@@ -863,8 +868,8 @@ function openDrawer(sid){
   $('#dGo').addEventListener('click',()=>{curSid=s.id;archBand=s.band;closeDrawer()});
   $('#dClose').addEventListener('click',closeDrawer);
 }
-function closeDrawer(){$('#ov').classList.add('hide');try{toolsStop()}catch(_){}}
-$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDrawer()});
+function closeDrawer(){try{if($('#ov').classList.contains('tkfull'))tkFullOff()}catch(_){}$('#ov').classList.add('hide');try{toolsStop()}catch(_){}}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'&&!$('#ov').classList.contains('tkfull'))closeDrawer()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 
 /* ---- archive ---- */
@@ -1571,7 +1576,7 @@ function chooseBand(fromHub){
   <div style="display:grid;gap:10px">${ab.map(b=>{const n=students.filter(s=>s.band===b).length,cd=conductorOf(b);return `<button class="pk" data-b="${b}" style="flex-direction:row;justify-content:flex-start;gap:14px;padding:12px 16px"><span class="bandmark">${b}</span><span style="text-align:left;color:var(--ink);font-size:16px"><b>${b} 團</b><br><span class="who">${n} 位船員${cd?'・指揮 '+esc(cd.name):''}</span></span></button>`}).join('')}</div>`,
   el=>el.querySelectorAll('[data-b]').forEach(x=>x.addEventListener('click',()=>{band=x.dataset.b;closeDrawer();if(G.sc==='rehearsal'){buildScene()}else enter('rehearsal')})));
 }
-function showPanel(html,bind,center){$('#ov').classList.toggle('center',!!center);$('#drawer').innerHTML=`<div style="display:flex;justify-content:flex-end"><button class="btn sm" id="pClose">關閉</button></div>`+html;$('#ov').classList.remove('hide');$('#pClose').addEventListener('click',closeDrawer);bind&&bind($('#drawer'));$('#pClose').focus()}
+function showPanel(html,bind,center){$('#ov').classList.toggle('center',!!center);$('#drawer').innerHTML=`<div style="display:flex;justify-content:flex-end;gap:8px">${center==='full'?'<button class="btn sm" id="pFull">⛶ 全螢幕</button>':''}<button class="btn sm" id="pClose">關閉</button></div>`+html;$('#ov').classList.remove('hide');$('#pClose').addEventListener('click',closeDrawer);bind&&bind($('#drawer'));$('#pClose').focus()}
 function teacherCard(t){
   const tb=t.role==='dir'?students.filter(s=>(t.bands||[]).includes(s.band)).length:t.role==='sec'?students.filter(s=>s.section===t.section&&(!(t.bands||[]).length||(t.bands||[]).includes(s.band))).length:students.length;
   showPanel(`<div style="text-align:center">${tAvatar(t,120)}<h2 style="font-size:30px;margin-top:6px">${esc(t.name)}</h2><p style="margin:6px 0"><span class="pill" style="background:var(--panel2)">${esc(roleName(t))}</span></p><p class="who">負責 ${tb} 位船員</p>${canEdit?`<button class="btn sm" id="tcLook">捏臉／換頭像</button>`:''}</div>`,el=>{const b=el.querySelector('#tcLook');if(b)b.addEventListener('click',()=>openLook(t.id))});
@@ -3256,8 +3261,13 @@ function openTools(){
     el.querySelectorAll('[data-tkm]').forEach(b=>b.addEventListener('click',()=>{tk.mode=b.dataset.tkm;el.querySelectorAll('[data-tkm]').forEach(x=>x.classList.toggle('on',x===b));
       $('#tkTun').classList.toggle('hide',tk.mode==='met');$('#tkMetC').classList.toggle('hide',tk.mode!=='met');
       if(tk.mode==='met'){tkRefStop();cancelAnimationFrame(tk.raf);tk.raf=0}else{if(tk.run){tk.run=false;clearTimeout(tk.timer);$('#tkGo').textContent='▶ 開始';tkLights(-1)}tkMic()}}));
-    tkLights(-1);if(tk.mode!=='met')tkMic()},true);
+    tkLights(-1);if(tk.mode!=='met')tkMic();$('#pFull').addEventListener('click',()=>$('#ov').classList.contains('tkfull')?tkFullOff():tkFullOn())},'full');
 }
+/* 調音器・節拍器全螢幕：能用瀏覽器全螢幕就用，iPhone 等不支援的裝置改成鋪滿畫面 */
+function tkFullBtn(){const b=$('#pFull');if(b)b.textContent=$('#ov').classList.contains('tkfull')?'✕ 結束全螢幕':'⛶ 全螢幕'}
+function tkFullOn(){const o=$('#ov');o.classList.add('tkfull');tkFullBtn();const rq=o.requestFullscreen||o.webkitRequestFullscreen;if(rq&&!document.fullscreenElement){try{const r=rq.call(o);r&&r.catch&&r.catch(()=>{})}catch(_){}}try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}
+function tkFullOff(){const o=$('#ov');o.classList.remove('tkfull');tkFullBtn();if(document.fullscreenElement===o){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(_){}}}
+document.addEventListener('fullscreenchange',()=>{const o=$('#ov');if(o.classList.contains('tkfull')&&document.fullscreenElement!==o){o.classList.remove('tkfull');tkFullBtn()}});
 function tkLights(b){const el=$('#tkLights');if(!el)return;const n=tk.beats;el.innerHTML=Array.from({length:n},(_,i)=>`<span style="width:24px;height:24px;border-radius:50%;background:${i===b?(i===0&&n>1?'#ff6b4a':'#5fe0a0'):'#1c3442'}"></span>`).join('')}
 function tkMet(){const c=ac();c.resume&&c.resume();tk.run=true;$('#tkGo').textContent='■ 停止';let next=c.currentTime+.1,beat=0;
   const tick=()=>{if(!tk.run)return;while(next<c.currentTime+.12){const b=beat%tk.beats;click(next,b===0&&tk.beats>1);setTimeout(()=>tk.run&&tkLights(b),Math.max(0,(next-c.currentTime)*1000));beat++;next+=60/tk.bpm}tk.timer=setTimeout(tick,25)};tick()}
